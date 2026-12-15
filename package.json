@@ -1,0 +1,15 @@
+{
+  "name": "aprende-scratch",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "node --test --experimental-strip-types --no-warnings 'tests/**/*.test.ts'"
+  },
+  "dependencies": {
+    "astro": "7.5.1"
+  }
+}
