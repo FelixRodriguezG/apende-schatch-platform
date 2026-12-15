@@ -1,0 +1,28 @@
+{
+  "title": "Estructuras (cómo combinar bloques)",
+  "brief": "Apartado /estructuras/ («🧱 Estructuras» en la cabecera, junto a «🧩 Fichas de bloques») para un niño de 7 años: «un apartado que se expliquen los bloques y como conbinarlos para hacer estructuras de logica». Las 12 estructuras de L30 de fácil a difícil, cada una con nombre que entiende, programa dibujado con bloques reales (sombrero, pila, C, booleano), una comparación de la vida diaria, lo que pasa en el escenario, las lecciones que la usan, enlaces a las fichas de sus bloques, 🔊 con el gato y aprendida / aún no. Texto mínimo, muy visual.",
+  "feature": "odd/tasks/aprende-scratch.md",
+  "artboards": [
+    {
+      "file": "01-escalera-recetas.html",
+      "title": "Escalera de recetas",
+      "tradeoff": "Una escalera de 12 peldaños de fácil a difícil y una «receta» completa cada vez (bloques, ejemplo, escenario, fichas, lecciones y «se hace con» los peldaños anteriores): el orden de dificultad está muy claro; la combinación se ve ya hecha, no cómo crece, y la receta tiene mucho para 7 años",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "02-taller-piezas.html",
+      "title": "Taller de piezas",
+      "tradeoff": "Construye la estructura pieza a pieza («Pon la pieza»): ve un bloque, luego lo mete en un bloque C, luego pone la pregunta, y el escenario cambia; es lo que mejor enseña cómo se combinan los bloques; solo una estructura cada vez, repasar todas es más lento y necesita más clics",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "03-mapa-familias.html",
+      "title": "Mapa de familias",
+      "tradeoff": "Agrupa las estructuras en 5 familias de colores (en orden, bucles, decisiones, números, superpoderes) y muestra «Mezclas» (por siempre + si = vigilar): enseña qué se parece y cómo se mezcla; el orden de dificultad se ve menos y hay muchas cosas a la vez en pantalla",
+      "width": 1280,
+      "height": 800
+    }
+  ]
+}
