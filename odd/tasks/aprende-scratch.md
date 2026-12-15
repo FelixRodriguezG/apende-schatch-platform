@@ -24,6 +24,8 @@ Repo independiente en /home/felix/aprende-scratch. Fase actual: diseño visual.
 - S18: "quiero incluir el juego de SNAKE, flipybird, un piano musical, y el juego similar al del  Dinosayrio de Google, un juego de naves simple"
 - S19: "Tambien quiero incluir ocmo crear una felicitacion de Navidad personalizada. y un Quiz de preguntas"
 - S20: "El mensaje de Bienvenida es muy pequeño. Agrandalo. Ademas esta pagina es para Hugo."
+- S21: Handoff: "Implement the design artboard design/estructuras/01-escalera-recetas.html" — "Una escalera de 12 peldaños de fácil a difícil y una «receta» completa cada vez (bloques, ejemplo, escenario, fichas, lecciones y «se hace con» los peldaños anteriores): el orden de dificultad está muy claro; la combinación se ve ya hecha, no cómo crece, y la receta tiene mucho para 7 años". "Take colors, typography, spacing, radius and shadows from design/system.md". "This handoff itself commits nothing."
+- S22: "Quiero un apartado un poco mas tecnico donde eplicar Fisicas, como la gravedad, inercia, colisiones, etc"
 - S10: "Mi idea es que haya diferentes paths y que la dificualtad augmente progresivamentes, mientras exploramos los diferentes bloques y estructuras de jogica"
 
 ## Tasks
@@ -37,9 +39,10 @@ Repo independiente en /home/felix/aprende-scratch. Fase actual: diseño visual.
 - [x] T4 (S5, S6, S11, S13) Página de lección /leccion/<id>/ según artboard leccion-pasos/03-bloques-y-escenario: pasos con bloques dibujados + escenario, 🔊 con el gato, 3 estrellas guardadas en el progreso — worker — commit: 5ecb6cf
 - [x] T5 (S6) Estrellas / progreso guardado en el navegador — cubierto por T4 (saveStars) y T3 (mapState) — commit: 42dd42f, 5ecb6cf
 - [x] T6 (S6, S8, S17) Fichas de repaso por bloque en /fichas/ según artboard fichas-bloques/01-album-cromos (diseño en a142880) — worker — commit: 5df0a36
-- [ ] T11 (S16) Apartado "Estructuras": cómo combinar bloques en estructuras de lógica, enlazado a las fichas y a las lecciones que las usan; diseño primero — commit: pendiente
+- [ ] T11 (S16, S21) Apartado "Estructuras" en /estructuras/ según artboard estructuras/01-escalera-recetas (diseño en 9ac8184) — worker — commit: 26f3b51
 - [x] T12 (S18, S19) Añadir al temario: Snake, Flappy Bird, piano musical, corredor tipo Dinosaurio de Google, naves simple, felicitación de Navidad personalizada y Quiz de preguntas — worker — commit: 51be853
 - [x] T13 (S20) Bienvenida más grande y personalizada para Hugo — inline — commit: f2ebeb6
+- [ ] T14 (S22) Apartado técnico de Física (gravedad, inercia, colisiones…) aplicada a Scratch; diseño primero — commit: pendiente
 - [ ] T7 (S3, S5, S15) Contenido: guía de pasos para las 25 lecciones restantes, camino por camino (primero Iniciación) — worker — commit: pendiente
 
 ## Log
@@ -93,3 +96,6 @@ Repo independiente en /home/felix/aprende-scratch. Fase actual: diseño visual.
 - L41: T12 en 51be853 (worker): Animación 8 (piano-musical, felicitacion-navidad), Creador 9 (dino-corredor, naves, quiz "Quiz de preguntas", vuela-el-loro "Flappy loro", snake), categoría Música (--music #0fbd8c), 54 fichas, 32 archivos en public/scratch. Evidencia: npm test 62/62 (RED previo 11 fallos), build 37 páginas, rutas 200. Sin cactus en la biblioteca: el dino salta Rocas. Guías pendientes en T7 (ahora 25 lecciones sin guía: 7 Animación, 8 Juegos, 9 Creador + ya hechas Iniciación y el-gato-baila).
 - L42: Usuario: "El mensaje de Bienvenida es muy pequeño. Agrandalo. Ademas esta pagina es para Hugo." → saludo "¡Hola, Hugo! 👋" a 52px/800 y subtítulo 30px; nombre en src/data/learner.ts; también la voz dice "¡Hola, Hugo!". Descripción de Animación menciona música; design/system.md con --music y el saludo.
 - L43: Producción actualizada con la bienvenida de Hugo (comprobado en https://aprende-scratch.vercel.app: "¡Hola, Hugo! 👋", rutas 200). T7 Animación (7 guías) en 2bd951a por worker: npm test 67/67 (RED previo 4 fallos), build 37 páginas, las 7 lecciones 200 sin "en construcción"; HTML de las guías anteriores idéntico. Sin verificar en Scratch real: nombres de sonidos "Dog1" y "Bell Toll" y nombres de la biblioteca en inglés. Quedan guías de Juegos (8) y Creador (9).
+- L44: Handoff del canvas: elegido estructuras/01-escalera-recetas; 02-taller-piezas y 03-mapa-familias quedan como alternativas. Decisiones del padre (superyolo): una estructura está aprendida cuando alguna de sus lecciones tiene al menos una estrella (como en el artboard); enlace "🧱 Estructuras" en la cabecera junto a Fichas.
+- L45: T11 en 26f3b51 (worker): /estructuras/ con 12 estructuras (src/data/structures.ts, src/lib/structures.ts), píldora "🧱 Estructuras" en la cabecera. Evidencia: npm test 78/78 (RED previo), build 38 páginas, rutas 200; 37 páginas previas idénticas salvo la píldora. Secuencia empieza en gira-y-vuelve (usa «girar»).
+- L46: Usuario: "Quiero un apartado un poco mas tecnico donde eplicar Fisicas, como la gravedad, inercia, colisiones, etc" → T14.
