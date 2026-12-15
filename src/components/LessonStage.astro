@@ -5,6 +5,9 @@
  * first one; its second costume, when downloaded, is used for "disfraz 2".
  * Motion scenes move the main sprite with CSS (a faded copy marks where it
  * starts); with reduced motion it simply stands where it ends up.
+ * Looks and sound scenes (bubbles, hidden or appearing sprites, notes, size,
+ * colour, backdrop switch) draw every visible sprite as an "actor"; with
+ * reduced motion they show the end state without moving.
  */
 import type { StageView } from '../data/lessons.ts';
 import type { ScratchAsset } from '../data/assets.ts';
@@ -12,7 +15,17 @@ import type { ScratchAsset } from '../data/assets.ts';
 interface Props { view: StageView; assets: ScratchAsset[] }
 const { view, assets } = Astro.props;
 const sprites = assets.filter((a) => a.kind === 'sprite');
-const backdrop = assets.find((a) => a.kind === 'backdrop');
+const backdrops = assets.filter((a) => a.kind === 'backdrop');
+const shown = view.backdrop ?? 0;
+const backdrop = backdrops[shown];
+/* `backdrop` scene: the next backdrop takes over from the shown one. */
+const nextBackdrop = view.scene === 'backdrop' && backdrops.length > 1
+  ? backdrops[(shown + 1) % backdrops.length] : undefined;
+const effects = ['sound', 'grow', 'pulse', 'color'];
+const actors = effects.includes(view.scene) || view.scene === 'backdrop' || !!view.bubbles?.length
+  || !!view.hidden?.length || view.appear !== undefined;
+const focus = view.focus ?? 0;
+const cast = sprites.map((sprite, i) => ({ sprite, i })).filter(({ i }) => !view.hidden?.includes(i));
 const main = sprites[0];
 const others = sprites.slice(1);
 const second = main?.costumes?.[0];
@@ -25,7 +38,21 @@ const ghost = ['walk', 'hop', 'return'].includes(view.scene);
   role="img" aria-label={view.label} data-scene={view.scene}
   style={backdrop ? `background-image:url(${backdrop.file})` : undefined}
 >
-  {main && (view.scene === 'two-costumes' ? (
+  {nextBackdrop && <span class="next-backdrop" style={`background-image:url(${nextBackdrop.file})`}></span>}
+  {actors ? cast.map(({ sprite, i }) => {
+    const bubble = view.bubbles?.find((b) => b.sprite === i);
+    const acts = i === focus && effects.includes(view.scene);
+    return (
+      <span class:list={['actor', { many: cast.length > 2 }]}>
+        {bubble && <span class:list={['bubble', { think: bubble.think }]}>{bubble.text}</span>}
+        {acts && view.scene === 'sound' && <span class="notes" aria-hidden="true">♪ ♫</span>}
+        <img
+          class:list={['pose', acts && `fx-${view.scene}`, i === view.appear && 'fx-appear']}
+          src={sprite.file} alt="" width="120" height="126"
+        />
+      </span>
+    );
+  }) : main && (view.scene === 'two-costumes' ? (
     <>
       <figure>
         <img class="pose" src={main.file} alt="" width="120" height="126" />
@@ -51,7 +78,7 @@ const ghost = ['walk', 'hop', 'return'].includes(view.scene);
       />
     </>
   ))}
-  {view.scene !== 'two-costumes' && others.map((sprite) => (
+  {!actors && view.scene !== 'two-costumes' && others.map((sprite) => (
     <img class="pose" src={sprite.file} alt="" width="120" height="126" />
   ))}
   {view.badge && <span class="zas">{view.badge}</span>}
@@ -127,6 +154,52 @@ const ghost = ['walk', 'hop', 'return'].includes(view.scene);
     95% { transform: translate(-50%, 0) rotate(-270deg); }
     100% { transform: translate(-50%, 0) rotate(-360deg); }
   }
+  /* Looks and sound scenes: sprites as actors with bubbles and effects. */
+  .next-backdrop {
+    position: absolute; inset: 0; border-radius: 9px; background-size: cover; background-position: center;
+    animation: swap 4s steps(1) infinite;
+  }
+  @keyframes swap { 0% { opacity: 0; } 50% { opacity: 1; } }
+  .actor { position: relative; display: block; }
+  .actor .pose { display: block; }
+  .actor.many .pose { width: 96px; height: 100px; }
+  .bubble {
+    position: absolute; z-index: 2; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%);
+    width: max-content; max-width: 140px; padding: 6px 10px; text-align: center;
+    font-size: 16px; font-weight: 800; line-height: 1.25; color: var(--ink);
+    background: var(--card); border: 3px solid var(--line); border-radius: 16px;
+  }
+  /* Speech tail; a thought cloud has two little circles instead. */
+  .bubble::after {
+    content: ''; position: absolute; left: 24px; bottom: -10px; width: 14px; height: 14px;
+    background: var(--card); border-right: 3px solid var(--line); border-bottom: 3px solid var(--line);
+    transform: rotate(45deg);
+  }
+  .think { border-radius: 24px; }
+  .think::after { bottom: -16px; width: 12px; height: 12px; border: 3px solid var(--line); border-radius: 50%; transform: none; }
+  .think::before {
+    content: ''; position: absolute; left: 16px; bottom: -26px; width: 8px; height: 8px;
+    background: var(--card); border: 3px solid var(--line); border-radius: 50%;
+  }
+  .notes {
+    position: absolute; z-index: 2; top: -8px; right: -12px; font-size: 28px; font-weight: 800; color: var(--ink);
+    animation: notes 1.2s ease-out infinite;
+  }
+  @keyframes notes { 0% { transform: translateY(10px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-24px); opacity: 0; } }
+  .fx-sound { transform-origin: 50% 100%; animation: sing .6s ease-in-out infinite; }
+  @keyframes sing { 50% { transform: scale(1.06, .94); } }
+  .fx-grow { transform-origin: 50% 100%; animation: grow 3s steps(10, end) infinite; }
+  @keyframes grow { 0% { transform: none; } 80%, 100% { transform: scale(1.8); } }
+  .fx-pulse { transform-origin: 50% 100%; animation: pulse 3s ease-in-out infinite; }
+  @keyframes pulse { 0%, 10% { transform: none; } 45%, 55% { transform: scale(1.8); } 90%, 100% { transform: none; } }
+  .fx-color { transform-origin: 50% 100%; animation: pulse 3s ease-in-out infinite, tint 3s steps(10) infinite; }
+  @keyframes tint { 0% { filter: none; } 100% { filter: hue-rotate(360deg); } }
+  .fx-appear { transform-origin: 50% 100%; animation: appear 3s ease-out infinite; }
+  @keyframes appear {
+    0%, 30% { transform: scale(0); opacity: 0; }
+    45% { transform: scale(1.15); opacity: 1; }
+    55%, 100% { transform: none; }
+  }
   .see { font-size: 20px; line-height: 1.45; font-weight: 700; margin: 14px 0 0; }
   @media (prefers-reduced-motion: reduce) {
     .dance, .c1, .c2 { animation: none; }
@@ -134,10 +207,15 @@ const ghost = ['walk', 'hop', 'return'].includes(view.scene);
     .m-walk, .m-hop, .m-return, .m-turn, .m-bounce, .m-arrows { animation: none; }
     .m-walk, .m-hop { transform: translateX(100%); }
     .m-turn { transform: rotate(15deg); }
+    .next-backdrop, .notes, .fx-sound, .fx-grow, .fx-pulse, .fx-color, .fx-appear { animation: none; }
+    .next-backdrop { opacity: 1; }
+    .fx-grow { transform: scale(1.6); }
+    .fx-color { filter: hue-rotate(140deg); }
   }
   @media (max-width: 600px) {
     .stage { gap: 8px; }
     .pose { width: 84px; height: 88px; }
     .pair { width: 84px; height: 88px; }
+    .actor.many .pose { width: 70px; height: 74px; }
   }
 </style>

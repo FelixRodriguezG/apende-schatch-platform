@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { assetById } from '../src/data/assets.ts';
 import { blockCards } from '../src/data/blocks.ts';
 import { paths } from '../src/data/paths.ts';
 import type { Lesson } from '../src/data/lessons.ts';
@@ -11,6 +12,7 @@ const ordered = lessonOrder(paths);
 const indexOf = new Map(ordered.map((lesson, i) => [lesson.id, i]));
 const resolved = resolveCards(blockCards, paths);
 const iniciacion = paths.find((p) => p.id === 'iniciacion')!;
+const animacion = paths.find((p) => p.id === 'animacion')!;
 const guided = ordered.filter((lesson) => lesson.guide);
 const guideBlocks = (lesson: Lesson) => lesson.guide!.steps.flatMap((step) => step.add);
 
@@ -22,12 +24,9 @@ const finalScript = (id: string) => {
   return tree(scriptAt(steps, steps.length - 1));
 };
 
-test('every Iniciación lesson has a guide with 3-5 steps and 3 star goals', () => {
-  assert.deepEqual(
-    iniciacion.lessons.map((l) => l.id),
-    ['el-gato-camina', 'gira-y-vuelve', 'otra-vez', 'para-siempre', 'espera-un-poco', 'teclas-magicas'],
-  );
-  for (const lesson of iniciacion.lessons) {
+/** The guide rules every lesson of a finished path follows. */
+function assertGuides(lessons: Lesson[]) {
+  for (const lesson of lessons) {
     assert.ok(lesson.guide, `${lesson.id} has no guide`);
     const { steps, stars } = lesson.guide;
     assert.ok(steps.length >= 3 && steps.length <= 5, `${lesson.id}: ${steps.length} steps`);
@@ -37,6 +36,56 @@ test('every Iniciación lesson has a guide with 3-5 steps and 3 star goals', () 
     steps.forEach((step, i) => {
       assert.ok(step.speak.startsWith(`Paso ${i + 1}. `), `${lesson.id} step ${i + 1}: «${step.speak}»`);
       assert.ok(step.title && step.tab.label && step.stage.label && step.stage.see, `${lesson.id} step ${i + 1}`);
+    });
+  }
+}
+
+test('every Iniciación lesson has a guide with 3-5 steps and 3 star goals', () => {
+  assert.deepEqual(
+    iniciacion.lessons.map((l) => l.id),
+    ['el-gato-camina', 'gira-y-vuelve', 'otra-vez', 'para-siempre', 'espera-un-poco', 'teclas-magicas'],
+  );
+  assertGuides(iniciacion.lessons);
+});
+
+test('every Animación lesson has a guide with 3-5 steps and 3 star goals', () => {
+  assert.deepEqual(animacion.lessons.map((l) => l.id), [
+    'el-gato-baila', 'hola', 'miau', 'piano-musical', 'crece-y-encoge', 'cambio-de-escenario',
+    'mi-primer-cuento', 'felicitacion-navidad',
+  ]);
+  assertGuides(animacion.lessons);
+});
+
+test('a guide teaches every block its lesson introduces', () => {
+  for (const lesson of guided) {
+    const drawn = new Set(guideBlocks(lesson).flatMap((block) => cardsForBlock(blockCards, block).map((c) => c.id)));
+    for (const block of lesson.blocks.filter((b) => !b.introducedIn)) {
+      const [card] = blockCards.filter((c) => c.labels.includes(block.label));
+      assert.ok(drawn.has(card.id), `${lesson.id}: the guide never uses «${block.label}»`);
+    }
+  }
+});
+
+test('stage scenes only point at sprites and backdrops the lesson has', () => {
+  for (const lesson of guided) {
+    const kinds = lesson.assets.map((id) => assetById(id).kind);
+    const sprites = kinds.filter((k) => k === 'sprite').length;
+    const backdrops = kinds.filter((k) => k === 'backdrop').length;
+    lesson.guide!.steps.forEach((step, i) => {
+      const where = `${lesson.id} step ${i + 1}`;
+      const view = step.stage;
+      const spriteRefs = [
+        ...(view.bubbles ?? []).map((b) => b.sprite), ...(view.hidden ?? []),
+        ...(view.appear === undefined ? [] : [view.appear]), ...(view.focus === undefined ? [] : [view.focus]),
+      ];
+      for (const ref of spriteRefs) assert.ok(Number.isInteger(ref) && ref >= 0 && ref < sprites, `${where}: no sprite ${ref}`);
+      for (const bubble of view.bubbles ?? []) {
+        assert.ok(bubble.text.length > 0, where);
+        assert.ok(!(view.hidden ?? []).includes(bubble.sprite), `${where}: a hidden sprite cannot talk`);
+      }
+      if (view.backdrop !== undefined) assert.ok(view.backdrop >= 0 && view.backdrop < backdrops, `${where}: no backdrop ${view.backdrop}`);
+      if (view.scene === 'backdrop') assert.ok(backdrops >= 2, `${where}: switching needs two backdrops`);
+      if (['sound', 'grow', 'pulse', 'color'].includes(view.scene)) assert.ok(sprites > 0, `${where}: needs a sprite`);
     });
   }
 });
@@ -114,6 +163,57 @@ test('the finished Iniciación scripts do what each lesson promises', () => {
   assert.deepEqual(finalScript('teclas-magicas'), [
     ...arrow('derecha', '90'), ...arrow('izquierda', '-90'), ...arrow('arriba', '0'), ...arrow('abajo', '180'),
   ]);
+});
+
+test('the finished Animación scripts do what each lesson promises', () => {
+  const flag = 'al hacer clic en bandera verde';
+  assert.deepEqual(finalScript('hola'), [
+    flag, 'decir ¡Hola, loro! durante 2 segundos',
+    flag, 'esperar 2 segundos', 'decir ¡Hola, gato! durante 2 segundos', 'pensar Mmm… ¿jugamos?',
+  ]);
+  assert.deepEqual(finalScript('miau'), [
+    flag, ['repetir 3', ['tocar sonido Miau ▾ hasta que termine']],
+    flag, 'esperar 3 segundos', 'iniciar sonido Dog1 ▾', 'decir ¡Guau! durante 1 segundos',
+  ]);
+  const key = (letter: string, note: string) =>
+    [`al presionar tecla ${letter} ▾`, `tocar nota ${note} durante 0.25 pulsos`];
+  assert.deepEqual(finalScript('piano-musical'), [
+    flag, 'fijar instrumento a (1) Piano ▾',
+    ...key('a', '60'), ...key('s', '62'), ...key('d', '64'), ...key('f', '65'), ...key('g', '67'),
+  ]);
+  assert.deepEqual(finalScript('crece-y-encoge'), [
+    flag, 'fijar tamaño al 100 %',
+    ['repetir 10', ['cambiar tamaño por 10']],
+    ['repetir 10', ['cambiar tamaño por -10', 'cambiar efecto color ▾ por 25']],
+  ]);
+  assert.deepEqual(finalScript('cambio-de-escenario'), [
+    flag, 'cambiar fondo a Forest ▾', 'esperar 2 segundos', 'cambiar fondo a Beach Malibu ▾',
+  ]);
+  assert.deepEqual(finalScript('mi-primer-cuento'), [
+    flag, 'cambiar fondo a Jungle ▾', 'decir ¡Hola, loro! ¿Vamos al castillo? durante 2 segundos', 'enviar mensaje1 ▾',
+    'al recibir mensaje1 ▾', 'cambiar fondo a Castle 1 ▾', 'decir ¡Ya estamos en el castillo! durante 2 segundos',
+  ]);
+  assert.deepEqual(finalScript('felicitacion-navidad'), [
+    flag, 'decir ¡Feliz Navidad, mamá y papá! durante 2 segundos', 'enviar mensaje1 ▾',
+    flag, 'esconder',
+    'al recibir mensaje1 ▾', 'mostrar', 'iniciar sonido Bell Toll ▾',
+  ]);
+});
+
+test('the Animación guides explain the editor steps they need', () => {
+  const speech = (id: string) => ordered.find((l) => l.id === id)!.guide!.steps.map((s) => s.speak);
+  // The Música blocks only show up after adding the extension: the step that first uses one says how.
+  const piano = ordered.find((l) => l.id === 'piano-musical')!.guide!.steps;
+  const firstMusic = piano.findIndex((step) => step.add.some((b) => b.category === 'music'));
+  assert.match(piano[firstMusic].speak, /«Añadir extensión» y elige Música/);
+  assert.deepEqual(piano[firstMusic].hint, { category: 'music' });
+  assert.match(speech('cambio-de-escenario')[0], /«Elige un fondo».*Forest.*Beach Malibu/);
+  assert.match(speech('mi-primer-cuento')[0], /Jungle.*Castle 1.*Parrot/);
+  // The card is his: one step asks for his own message and family names, the last one shows it.
+  const card = speech('felicitacion-navidad');
+  assert.match(card[0], /Winter.*Snowman.*Reindeer.*Gift/);
+  assert.ok(card.some((text) => /tu mensaje/.test(text) && /nombres de tu familia/.test(text)), 'no step asks for names');
+  assert.match(card[card.length - 1], /pantalla completa/);
 });
 
 test('Teclas mágicas teaches «apuntar en dirección» and every arrow key is a key card', () => {

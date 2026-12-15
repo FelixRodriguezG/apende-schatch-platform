@@ -145,6 +145,13 @@ export const blockCards: BlockCard[] = [
     fxLabel: 'La mariposa crece',
   },
   {
+    id: 'set-size', category: 'looks', shape: 'stack', parts: ['fijar tamaño al', { input: '100' }, '%'],
+    labels: ['fijar tamaño al 100 %'],
+    does: 'Vuelve a su tamaño normal.',
+    fx: [{ sprite: 'mariposa', pose: 'big' }, arrow, { sprite: 'mariposa' }, { word: '📏 100 %' }],
+    fxLabel: 'La mariposa vuelve a su tamaño normal',
+  },
+  {
     id: 'effect', category: 'looks', shape: 'stack',
     parts: ['cambiar efecto', { input: 'color ▾' }, 'por', { input: '25' }],
     labels: ['cambiar efecto color por 25'],

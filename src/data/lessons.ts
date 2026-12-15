@@ -48,17 +48,39 @@ export interface ScriptBlock {
  * jumps there with pauses, `return` comes back to the centre, `turn` turns
  * ↻ a little, `bounce` goes and comes back (upside down, as in Scratch) and
  * `arrows` walks the four arrow-key directions.
+ * Looks and sound scenes act on the `focus` sprite: `sound` plays notes,
+ * `grow` grows step by step, `pulse` grows and shrinks back, `color` pulses
+ * while changing colour; `backdrop` switches to the next backdrop.
  */
 export interface StageView {
   scene:
     | 'still' | 'blink' | 'two-costumes' | 'dance'
-    | 'left' | 'walk' | 'hop' | 'return' | 'turn' | 'bounce' | 'arrows';
+    | 'left' | 'walk' | 'hop' | 'return' | 'turn' | 'bounce' | 'arrows'
+    | 'sound' | 'grow' | 'pulse' | 'color' | 'backdrop';
   /** Short tag drawn on the stage, such as "💨 ¡zas!". */
   badge?: string;
+  /** Speech («decir») or thought («pensar») bubbles over sprites. */
+  bubbles?: StageBubble[];
+  /** Sprites not on the stage yet, or hidden with «esconder» (index in the lesson's sprites). */
+  hidden?: number[];
+  /** Sprite that pops in with «mostrar» (index in the lesson's sprites). */
+  appear?: number;
+  /** Sprite the looks and sound scenes act on (index in the lesson's sprites; default the first). */
+  focus?: number;
+  /** Lesson backdrop shown (index in the lesson's backdrops; default the first). */
+  backdrop?: number;
   /** Description of the stage for screen readers. */
   label: string;
   /** "En el escenario verás" text under the stage. */
   see: string;
+}
+
+export interface StageBubble {
+  /** Index in the lesson's sprites. */
+  sprite: number;
+  text: string;
+  /** A thought cloud («pensar») instead of a speech bubble. */
+  think?: boolean;
 }
 
 export interface LessonStep {
@@ -495,6 +517,467 @@ const keysGuide: LessonGuide = {
   stars: ['Lo he construido', '¡Paseo con flechas!', 'Reto: cambia 10 por 20 en las 4'],
 };
 
+/* Drawn blocks of the Animación guides. */
+const flagAt = (id: string): ScriptBlock => ({ ...flagBlock, id });
+const sayBlock = (id: string, text: string, secs = '2'): ScriptBlock => ({
+  id, shape: 'stack', category: 'looks', parts: ['decir', { input: text }, 'durante', { input: secs }, 'segundos'],
+});
+const waitBlock = (id: string, secs: string): ScriptBlock =>
+  ({ id, shape: 'stack', category: 'control', parts: ['esperar', { input: secs }, 'segundos'] });
+const backdropBlock = (id: string, name: string): ScriptBlock =>
+  ({ id, shape: 'stack', category: 'looks', parts: ['cambiar fondo a', { input: `${name} ▾` }] });
+const startSoundBlock = (id: string, sound: string): ScriptBlock =>
+  ({ id, shape: 'stack', category: 'sound', parts: ['iniciar sonido', { input: `${sound} ▾` }] });
+const broadcastBlock: ScriptBlock = { id: 'send', shape: 'stack', category: 'events', parts: ['enviar', { input: 'mensaje1 ▾' }] };
+const receiveBlock: ScriptBlock = { id: 'receive', shape: 'hat', category: 'events', parts: ['al recibir', { input: 'mensaje1 ▾' }] };
+const sizeBlock = (id: string, by: string, inside: string): ScriptBlock =>
+  ({ id, shape: 'stack', category: 'looks', parts: ['cambiar tamaño por', { input: by }], inside });
+/** «al presionar tecla <letter>» + «tocar nota <note> durante 0.25 pulsos». */
+const noteKey = (letter: string, note: string): ScriptBlock[] => [
+  { id: `key-${letter}`, shape: 'hat', category: 'events', parts: ['al presionar tecla', { input: `${letter} ▾` }] },
+  {
+    id: `note-${letter}`, shape: 'stack', category: 'music',
+    parts: ['tocar nota', { input: note }, 'durante', { input: '0.25' }, 'pulsos'],
+  },
+];
+/** The first step (flag) with another stage, e.g. a sprite still to add. */
+const flagStepWith = (stage: Partial<StageView>): LessonStep => ({ ...flagStep, stage: { ...flagStep.stage, ...stage } });
+
+const helloGuide: LessonGuide = {
+  steps: [
+    flagStepWith({ hidden: [1] }),
+    {
+      tab: { icon: '💬', label: 'Decir' },
+      title: 'Engancha «decir ¡Hola! durante 2 segundos»',
+      speak: 'Paso 2. Ve a Apariencia, el color lila. Engancha «decir ¡Hola! durante 2 segundos» debajo de la bandera. Borra ¡Hola! y escribe: ¡Hola, loro!',
+      hint: { category: 'looks' },
+      add: [sayBlock('say', '¡Hola, loro!')],
+      newBlockId: 'say',
+      stage: {
+        scene: 'still', hidden: [1], bubbles: [{ sprite: 0, text: '¡Hola, loro!' }], badge: '⏱ 2 s',
+        label: 'El gato dice ¡Hola, loro! en un bocadillo',
+        see: 'Pulsa 🏁: el gato saluda 2 segundos y el bocadillo se va.',
+      },
+    },
+    {
+      tab: { icon: '🦜', label: 'Loro' },
+      title: 'Añade el loro: espera y contesta',
+      speak: 'Paso 3. Abajo a la derecha, pulsa «Elige un objeto» y elige el loro, Parrot. Con el loro elegido, pon la bandera. Debajo, «esperar 2 segundos», de Control. Y debajo, «decir ¡Hola, gato! durante 2 segundos».',
+      hint: { category: 'control' },
+      add: [flagAt('flag-loro'), waitBlock('wait', '2'), sayBlock('say-loro', '¡Hola, gato!')],
+      newBlockId: 'wait',
+      stage: {
+        scene: 'still', bubbles: [{ sprite: 1, text: '¡Hola, gato!' }], badge: '⏱ 2 s',
+        label: 'Después de 2 segundos, el loro contesta ¡Hola, gato!',
+        see: 'El loro espera a que el gato acabe y luego contesta.',
+      },
+    },
+    {
+      tab: { icon: '💭', label: 'Pensar' },
+      title: 'Engancha «pensar Mmm…» en el loro',
+      speak: 'Paso 4. Sigue en el loro. Ve a Apariencia. Engancha «pensar Mmm…» debajo de «decir». Escribe: Mmm… ¿jugamos?',
+      hint: { category: 'looks' },
+      add: [{ id: 'think', shape: 'stack', category: 'looks', parts: ['pensar', { input: 'Mmm… ¿jugamos?' }] }],
+      newBlockId: 'think',
+      stage: {
+        scene: 'still', bubbles: [{ sprite: 1, text: 'Mmm… ¿jugamos?', think: true }],
+        label: 'El loro piensa Mmm… ¿jugamos? en una nube',
+        see: 'Al final el loro piensa. La nube de pensar se queda.',
+      },
+    },
+    {
+      tab: { icon: '▶', label: '¡Prueba!' },
+      title: '¡Pulsa la bandera verde!',
+      speak: 'Paso 5. Pulsa la bandera verde. El gato saluda, el loro contesta y luego piensa. ¡Una conversación!',
+      hint: onStage,
+      add: [],
+      stage: {
+        scene: 'still', badge: '💬 💭',
+        bubbles: [{ sprite: 0, text: '¡Hola, loro!' }, { sprite: 1, text: 'Mmm… ¿jugamos?', think: true }],
+        label: 'El gato saluda al loro y el loro piensa',
+        see: `El gato y el loro se saludan. ${earnStars}`,
+      },
+    },
+  ],
+  stars: ['Lo he construido', '¡Se saludan!', 'Reto: escribe tus propios saludos'],
+};
+
+const meowGuide: LessonGuide = {
+  steps: [
+    flagStepWith({ hidden: [1] }),
+    {
+      tab: { icon: '🔁', label: 'Repetir 3' },
+      title: 'Engancha «repetir» y escribe 3',
+      speak: 'Paso 2. Ve a Control, el color naranja. Engancha «repetir» debajo de la bandera. Cambia el 10 por 3.',
+      hint: { category: 'control' },
+      add: [repeatBlock('3')],
+      newBlockId: 'repeat',
+      stage: { scene: 'still', hidden: [1], label: 'El gato quieto', see: 'Todavía nada: «repetir» está vacío.' },
+    },
+    {
+      tab: { icon: '🔊', label: 'Miau' },
+      title: 'Mete «tocar sonido Miau hasta que termine»',
+      speak: 'Paso 3. Ve a Sonido, el color rosa. Mete «tocar sonido Miau hasta que termine» dentro de «repetir». Sube el volumen y pulsa la bandera.',
+      hint: { category: 'sound' },
+      add: [{
+        id: 'meow', shape: 'stack', category: 'sound',
+        parts: ['tocar sonido', { input: 'Miau ▾' }, 'hasta que termine'], inside: 'repeat',
+      }],
+      newBlockId: 'meow',
+      stage: {
+        scene: 'sound', hidden: [1], badge: '🔊 Miau x3', label: 'El gato maúlla tres veces, una detrás de otra',
+        see: 'Pulsa 🏁: ¡miau, miau, miau! Cada miau espera a que acabe el anterior.',
+      },
+    },
+    {
+      tab: { icon: '🐶', label: 'Perro' },
+      title: 'Añade el perro: bandera y «esperar 3»',
+      speak: 'Paso 4. Abajo a la derecha, pulsa «Elige un objeto» y elige el perro, Dog2. Con el perro elegido, pon la bandera. Debajo, «esperar» de Control, con un 3.',
+      hint: { category: 'control' },
+      add: [flagAt('flag-perro'), waitBlock('wait', '3')],
+      newBlockId: 'wait',
+      stage: {
+        scene: 'still', badge: '⏱ 3 s', label: 'El gato y el perro',
+        see: 'El perro espera 3 segundos a que el gato acabe.',
+      },
+    },
+    {
+      tab: { icon: '🐕', label: '¡Guau!' },
+      title: 'Engancha «iniciar sonido» y «decir ¡Guau!»',
+      speak: 'Paso 5. Sigue en el perro. Ve a Sonido y engancha «iniciar sonido Dog1». Debajo, de Apariencia, «decir ¡Guau! durante 1 segundos». Pulsa la bandera: ¡el ladrido y el bocadillo salen a la vez!',
+      hint: { category: 'sound' },
+      add: [startSoundBlock('bark', 'Dog1'), sayBlock('say', '¡Guau!', '1')],
+      newBlockId: 'bark',
+      stage: {
+        scene: 'sound', focus: 1, bubbles: [{ sprite: 1, text: '¡Guau!' }], badge: '🔊 ¡Guau!',
+        label: 'El perro ladra y a la vez dice ¡Guau!',
+        see: `«iniciar sonido» no espera: suena y sigue. ${earnStars}`,
+      },
+    },
+  ],
+  stars: ['Lo he construido', '¡Miau y guau!', 'Reto: cambia 3 por 5 en «repetir»'],
+};
+
+const pianoGuide: LessonGuide = {
+  steps: [
+    {
+      ...flagStep,
+      tab: { icon: '🎹', label: 'Teclado' },
+      title: 'Añade el teclado y pon la bandera',
+      speak: 'Paso 1. Abajo a la derecha, pulsa «Elige un objeto» y elige el teclado, Keyboard. Después ve a Eventos, el color amarillo, y arrastra «al hacer clic en la bandera verde».',
+      stage: { scene: 'still', label: 'El teclado quieto', see: 'Aún no suena nada. ¡Falta más!' },
+    },
+    {
+      tab: { icon: '🧩', label: 'Música' },
+      title: 'Añade Música y pon «fijar instrumento»',
+      speak: 'Paso 2. Abajo a la izquierda, pulsa el botón azul «Añadir extensión» y elige Música. Aparece Música, el color verde. Engancha «fijar instrumento a (1) Piano» debajo de la bandera.',
+      hint: { category: 'music' },
+      add: [{ id: 'instrument', shape: 'stack', category: 'music', parts: ['fijar instrumento a', { input: '(1) Piano ▾' }] }],
+      newBlockId: 'instrument',
+      stage: {
+        scene: 'still', badge: '🎹 Piano', label: 'El teclado quieto, ahora con sonido de piano',
+        see: 'Tu teclado ya suena como un piano. Aún no toca nada.',
+      },
+    },
+    {
+      tab: { icon: '🎵', label: 'Tecla a' },
+      title: 'La tecla a toca do',
+      speak: 'Paso 3. Pon «al presionar tecla», de Eventos, y elige la letra a. Debajo, de Música, «tocar nota 60 durante 0.25 pulsos». La nota 60 es do. Haz clic en el escenario y pulsa la a.',
+      hint: { category: 'music' },
+      add: noteKey('a', '60'),
+      newBlockId: 'note-a',
+      stage: {
+        scene: 'sound', badge: '🎵 a = do', label: 'El teclado toca la nota do',
+        see: 'Pulsa la a del teclado: ¡suena do!',
+      },
+    },
+    {
+      tab: { icon: '🎶', label: 'Teclas s y d' },
+      title: 'Dos teclas más: s y d',
+      speak: 'Paso 4. Haz dos programas iguales. La tecla s con la nota 62, re. La tecla d con la nota 64, mi. Truco: clic derecho en el primero y «Duplicar».',
+      hint: { category: 'events' },
+      add: [...noteKey('s', '62'), ...noteKey('d', '64')],
+      newBlockId: 'key-s',
+      stage: {
+        scene: 'sound', badge: '🎵 do re mi', label: 'El teclado toca do, re y mi',
+        see: 'Pulsa a, s y d: do, re, mi. ¡Ya es una escala!',
+      },
+    },
+    {
+      tab: { icon: '🎹', label: '¡A tocar!' },
+      title: 'Teclas f y g, ¡y a tocar!',
+      speak: 'Paso 5. Dos más: la tecla f con la nota 65, fa. La tecla g con la nota 67, sol. Ahora toca Cumpleaños feliz: a, a, s, a, f, d. Y luego: a, a, s, a, g, f.',
+      hint: { category: 'events' },
+      add: [...noteKey('f', '65'), ...noteKey('g', '67')],
+      newBlockId: 'key-f',
+      stage: {
+        scene: 'sound', badge: '🎹 a s d f g', label: 'El teclado toca Cumpleaños feliz',
+        see: `Toca a a s a f d: ¡Cumpleaños feliz! ${earnStars}`,
+      },
+    },
+  ],
+  stars: ['Lo he construido', '¡Mi piano suena!', 'Reto: elige otro instrumento'],
+};
+
+const growGuide: LessonGuide = {
+  steps: [
+    {
+      ...flagStep,
+      speak: 'Paso 1. Abajo a la derecha, pulsa «Elige un objeto» y elige la mariposa, Butterfly 1. Ve a Eventos, el color amarillo, y arrastra «al hacer clic en la bandera verde».',
+      stage: { scene: 'still', label: 'La mariposa quieta', see: 'Aún no pasa nada. ¡Falta más!' },
+    },
+    {
+      tab: { icon: '📏', label: 'Tamaño' },
+      title: 'Engancha «fijar tamaño al 100 %»',
+      speak: 'Paso 2. Ve a Apariencia, el color lila. Engancha «fijar tamaño al 100 %» debajo de la bandera. Así siempre empieza con su tamaño normal.',
+      hint: { category: 'looks' },
+      add: [{ id: 'setsize', shape: 'stack', category: 'looks', parts: ['fijar tamaño al', { input: '100' }, '%'] }],
+      newBlockId: 'setsize',
+      stage: {
+        scene: 'still', badge: '📏 100 %', label: 'La mariposa con su tamaño normal',
+        see: 'Pulsa 🏁: la mariposa tiene su tamaño normal.',
+      },
+    },
+    {
+      tab: { icon: '⬆', label: 'Crece' },
+      title: '«repetir 10» con «cambiar tamaño por 10»',
+      speak: 'Paso 3. Ve a Control y engancha «repetir 10». Luego ve a Apariencia y mete dentro «cambiar tamaño por 10».',
+      hint: { category: 'looks' },
+      add: [repeatBlock('10'), sizeBlock('grow', '10', 'repeat')],
+      newBlockId: 'grow',
+      stage: {
+        scene: 'grow', badge: '⬆ x10', label: 'La mariposa crece poco a poco',
+        see: 'Pulsa 🏁: ¡la mariposa crece y crece!',
+      },
+    },
+    {
+      tab: { icon: '⬇', label: 'Encoge' },
+      title: 'Otro «repetir» con «cambiar tamaño por -10»',
+      speak: 'Paso 4. Engancha otro «repetir 10» debajo del primero, fuera de su boca. Mete dentro «cambiar tamaño por» y escribe menos 10.',
+      hint: { category: 'looks' },
+      add: [{ ...repeatBlock('10'), id: 'repeat-2' }, sizeBlock('shrink', '-10', 'repeat-2')],
+      newBlockId: 'shrink',
+      stage: {
+        scene: 'pulse', badge: '⬆ ⬇', label: 'La mariposa crece y luego encoge',
+        see: 'Crece y luego encoge. ¡Como si respirara!',
+      },
+    },
+    {
+      tab: { icon: '🌈', label: 'Color' },
+      title: 'Mete «cambiar efecto color por 25»',
+      speak: 'Paso 5. En Apariencia, busca «cambiar efecto color por 25». Mételo en el segundo «repetir», debajo de «cambiar tamaño». Pulsa la bandera muchas veces.',
+      hint: { category: 'looks' },
+      add: [{
+        id: 'effect', shape: 'stack', category: 'looks',
+        parts: ['cambiar efecto', { input: 'color ▾' }, 'por', { input: '25' }], inside: 'repeat-2',
+      }],
+      newBlockId: 'effect',
+      stage: {
+        scene: 'color', badge: '🌈', label: 'La mariposa crece, encoge y cambia de color',
+        see: `Crece, encoge y cambia de color. ¡Cada clic, otro color! ${earnStars}`,
+      },
+    },
+  ],
+  stars: ['Lo he construido', '¡Crece y encoge!', 'Reto: cambia 25 por 50 en el color'],
+};
+
+const backdropGuide: LessonGuide = {
+  steps: [
+    {
+      ...flagStep,
+      tab: { icon: '🖼️', label: 'Fondos' },
+      title: 'Elige dos fondos y pon la bandera',
+      speak: 'Paso 1. Abajo a la derecha, pulsa «Elige un fondo» y elige Forest. Hazlo otra vez y elige Beach Malibu. Arriba a la izquierda, pulsa la pestaña Código: este programa va en el Escenario. Ve a Eventos y arrastra la bandera.',
+      stage: {
+        scene: 'still', backdrop: 1, label: 'El escenario con la playa',
+        see: 'Ya tienes el bosque y la playa. Ahora se ve la playa.',
+      },
+    },
+    {
+      tab: { icon: '🌲', label: 'Bosque' },
+      title: 'Engancha «cambiar fondo a Forest»',
+      speak: 'Paso 2. Ve a Apariencia, el color lila. Engancha «cambiar fondo a» debajo de la bandera. Abre su menú y elige Forest.',
+      hint: { category: 'looks' },
+      add: [backdropBlock('backdrop', 'Forest')],
+      newBlockId: 'backdrop',
+      stage: { scene: 'still', badge: '🌲 Forest', label: 'El escenario con el bosque', see: 'Pulsa 🏁: ¡estás en el bosque!' },
+    },
+    {
+      tab: { icon: '⏱', label: 'Esperar' },
+      title: 'Pon «esperar 2 segundos» debajo',
+      speak: 'Paso 3. Ve a Control, el color naranja. Engancha «esperar» debajo de «cambiar fondo». Escribe 2.',
+      hint: { category: 'control' },
+      add: [waitBlock('wait', '2')],
+      newBlockId: 'wait',
+      stage: {
+        scene: 'still', badge: '⏱ 2 s', label: 'El bosque se queda 2 segundos',
+        see: 'El bosque se queda 2 segundos. ¡Falta el cambio!',
+      },
+    },
+    {
+      tab: { icon: '🏖️', label: 'Playa' },
+      title: 'Engancha «cambiar fondo a Beach Malibu»',
+      speak: 'Paso 4. Vuelve a Apariencia. Engancha otro «cambiar fondo a» debajo de «esperar». En su menú, elige Beach Malibu.',
+      hint: { category: 'looks' },
+      add: [backdropBlock('backdrop-2', 'Beach Malibu')],
+      newBlockId: 'backdrop-2',
+      stage: {
+        scene: 'backdrop', badge: '🌲 ➡ 🏖️', label: 'El fondo pasa del bosque a la playa',
+        see: 'Pulsa 🏁: bosque, espera… ¡y playa!',
+      },
+    },
+    {
+      tab: { icon: '▶', label: '¡Prueba!' },
+      title: '¡Pulsa la bandera verde!',
+      speak: 'Paso 5. Pulsa la bandera verde. Primero el bosque, 2 segundos, y luego ¡la playa! Pulsa otra vez: vuelve a empezar en el bosque.',
+      hint: onStage,
+      add: [],
+      stage: {
+        scene: 'backdrop', badge: '🏁 🌲 ➡ 🏖️', label: 'Con cada clic, del bosque a la playa',
+        see: `Del bosque a la playa con un clic. ${earnStars}`,
+      },
+    },
+  ],
+  stars: ['Lo he construido', '¡Del bosque a la playa!', 'Reto: añade un tercer fondo'],
+};
+
+const storyGuide: LessonGuide = {
+  steps: [
+    {
+      ...flagStep,
+      tab: { icon: '📖', label: 'Escena' },
+      title: 'Elige fondos, el loro y pon la bandera',
+      speak: 'Paso 1. Abajo a la derecha, pulsa «Elige un fondo» y elige Jungle. Otra vez: Castle 1. Pulsa «Elige un objeto» y elige el loro, Parrot. Ahora haz clic en el gato y pon la bandera de Eventos.',
+      stage: {
+        scene: 'still', backdrop: 1, label: 'El gato y el loro delante del castillo',
+        see: 'Ya están el gato, el loro y los dos fondos.',
+      },
+    },
+    {
+      tab: { icon: '💬', label: 'Gato' },
+      title: 'El gato: a la jungla y pregunta',
+      speak: 'Paso 2. En el gato, ve a Apariencia. Engancha «cambiar fondo a» y elige Jungle. Debajo, «decir durante 2 segundos» con: ¡Hola, loro! ¿Vamos al castillo?',
+      hint: { category: 'looks' },
+      add: [backdropBlock('backdrop', 'Jungle'), sayBlock('say', '¡Hola, loro! ¿Vamos al castillo?')],
+      newBlockId: 'say',
+      stage: {
+        scene: 'still', bubbles: [{ sprite: 0, text: '¡Hola, loro! ¿Vamos al castillo?' }],
+        label: 'En la jungla, el gato pregunta al loro si van al castillo',
+        see: 'Pulsa 🏁: la jungla, y el gato pregunta.',
+      },
+    },
+    {
+      tab: { icon: '📨', label: 'Enviar' },
+      title: 'Engancha «enviar mensaje1»',
+      speak: 'Paso 3. Ve a Eventos, el color amarillo. Engancha «enviar mensaje1» debajo de «decir». Es un aviso para el loro.',
+      hint: { category: 'events' },
+      add: [broadcastBlock],
+      newBlockId: 'send',
+      stage: {
+        scene: 'still', bubbles: [{ sprite: 0, text: '¡Hola, loro! ¿Vamos al castillo?' }], badge: '📨 mensaje1',
+        label: 'El gato pregunta y envía el aviso mensaje1',
+        see: 'El gato manda el aviso… pero el loro aún no sabe qué hacer.',
+      },
+    },
+    {
+      tab: { icon: '🦜', label: 'Al recibir' },
+      title: 'En el loro: «al recibir mensaje1»',
+      speak: 'Paso 4. Haz clic en el loro. Ve a Eventos y arrastra «al recibir mensaje1». Debajo, de Apariencia, «cambiar fondo a Castle 1».',
+      hint: { category: 'events' },
+      add: [receiveBlock, backdropBlock('backdrop-2', 'Castle 1')],
+      newBlockId: 'receive',
+      stage: {
+        scene: 'backdrop', badge: '📨 ➡ 🏰', label: 'Al loro le llega el aviso y el fondo pasa de la jungla al castillo',
+        see: 'Cuando le llega el aviso, ¡vamos al castillo!',
+      },
+    },
+    {
+      tab: { icon: '🏰', label: '¡Fin!' },
+      title: 'El loro habla y… ¡prueba!',
+      speak: 'Paso 5. Sigue en el loro. Engancha «decir durante 2 segundos» con: ¡Ya estamos en el castillo! Pulsa la bandera verde y mira tu cuento.',
+      hint: { category: 'looks' },
+      add: [sayBlock('say-loro', '¡Ya estamos en el castillo!')],
+      newBlockId: 'say-loro',
+      stage: {
+        scene: 'backdrop', bubbles: [{ sprite: 1, text: '¡Ya estamos en el castillo!' }], badge: '📖 ¡fin!',
+        label: 'El fondo pasa al castillo y el loro dice ¡Ya estamos en el castillo!',
+        see: `Pulsa 🏁: ¡tu primer cuento! ${earnStars}`,
+      },
+    },
+  ],
+  stars: ['Lo he construido', '¡Mi cuento funciona!', 'Reto: añade otra frase al cuento'],
+};
+
+const greeting = '¡Feliz Navidad, mamá y papá!';
+const christmasGuide: LessonGuide = {
+  steps: [
+    {
+      ...flagStep,
+      tab: { icon: '🎄', label: 'Escena' },
+      title: 'Elige el fondo y los objetos',
+      speak: 'Paso 1. Abajo a la derecha, pulsa «Elige un fondo» y elige Winter. Pulsa «Elige un objeto» y añade Snowman, Reindeer y Gift. Haz clic en el muñeco de nieve y pon la bandera de Eventos.',
+      stage: {
+        scene: 'still', label: 'El muñeco de nieve, el regalo y el reno en un paisaje nevado',
+        see: 'Tu tarjeta ya tiene fondo y objetos.',
+      },
+    },
+    {
+      tab: { icon: '✏️', label: 'Tu mensaje' },
+      title: 'Escribe tu mensaje con los nombres de tu familia',
+      speak: `Paso 2. Ve a Apariencia, el color lila. Engancha «decir durante 2 segundos». Borra ¡Hola! y escribe tu mensaje con los nombres de tu familia. Por ejemplo: ${greeting}`,
+      hint: { category: 'looks' },
+      add: [sayBlock('say', greeting)],
+      newBlockId: 'say',
+      stage: {
+        scene: 'still', bubbles: [{ sprite: 0, text: greeting }], badge: '✏️ ¡tus nombres!',
+        label: `El muñeco de nieve dice ${greeting}`,
+        see: 'Pulsa 🏁: el muñeco dice tu mensaje. ¡Escribe los nombres que quieras!',
+      },
+    },
+    {
+      tab: { icon: '🎁', label: 'Esconder' },
+      title: 'Avisa y esconde el regalo',
+      speak: 'Paso 3. En el muñeco, engancha «enviar mensaje1», de Eventos, debajo de «decir». Ahora haz clic en el regalo. Pon la bandera y debajo «esconder», de Apariencia.',
+      hint: { category: 'looks' },
+      add: [broadcastBlock, flagAt('flag-regalo'), { id: 'hide', shape: 'stack', category: 'looks', parts: ['esconder'] }],
+      newBlockId: 'hide',
+      stage: {
+        scene: 'still', hidden: [1], bubbles: [{ sprite: 0, text: greeting }], badge: '💨 ¿y el regalo?',
+        label: 'El muñeco habla y el regalo no se ve',
+        see: 'Pulsa 🏁: el regalo desaparece. ¡Es una sorpresa!',
+      },
+    },
+    {
+      tab: { icon: '✨', label: 'Mostrar' },
+      title: '«al recibir mensaje1»: aparece y suena',
+      speak: 'Paso 4. Sigue en el regalo. Pon «al recibir mensaje1» y debajo «mostrar». En la pestaña Sonidos, pulsa «Elige un sonido» y elige Bell Toll. Vuelve a Código y engancha «iniciar sonido Bell Toll».',
+      hint: { category: 'looks' },
+      add: [
+        receiveBlock, { id: 'show', shape: 'stack', category: 'looks', parts: ['mostrar'] },
+        startSoundBlock('bell', 'Bell Toll'),
+      ],
+      newBlockId: 'show',
+      stage: {
+        scene: 'sound', focus: 1, appear: 1, badge: '🔔 ¡sorpresa!', label: 'El regalo aparece y suena una campana',
+        see: 'Cuando el muñeco acaba de hablar, ¡aparece el regalo con una campana!',
+      },
+    },
+    {
+      tab: { icon: '📺', label: '¡Enséñala!' },
+      title: 'Pantalla completa y ¡a felicitar!',
+      speak: 'Paso 5. Arriba a la derecha del escenario, pulsa el botón de pantalla completa. Pulsa la bandera verde y enseña tu tarjeta a tu familia. ¡Feliz Navidad!',
+      hint: { icon: '📺', text: 'Arriba a la derecha del escenario' },
+      add: [],
+      stage: {
+        scene: 'still', appear: 1, bubbles: [{ sprite: 0, text: greeting }], badge: '📺 🎄',
+        label: 'La tarjeta terminada: el muñeco felicita y aparece el regalo',
+        see: `¡Enséñala en grande a tu familia! ${earnStars}`,
+      },
+    },
+  ],
+  stars: ['Lo he construido', '¡Mi tarjeta felicita!', 'Reto: que el reno también hable'],
+};
+
 type LessonData = Omit<Lesson, 'number'>;
 
 /** Numbers the lessons of a path 1..N in the order they are listed. */
@@ -598,6 +1081,7 @@ export const animacion: Lesson[] = numbered([
       flag,
     ],
     assets: ['gato', 'loro'],
+    guide: helloGuide,
   },
   {
     id: 'miau', title: 'Miau', icon: '🔊',
@@ -608,6 +1092,7 @@ export const animacion: Lesson[] = numbered([
       flag,
     ],
     assets: ['gato', 'perro'],
+    guide: meowGuide,
   },
   {
     id: 'piano-musical', title: 'Piano musical', icon: '🎹',
@@ -618,6 +1103,7 @@ export const animacion: Lesson[] = numbered([
       { label: 'al presionar tecla a', category: 'events', introducedIn: 'teclas-magicas' },
     ],
     assets: ['teclado'],
+    guide: pianoGuide,
   },
   {
     id: 'crece-y-encoge', title: 'Crece y encoge', icon: '🦋',
@@ -625,9 +1111,11 @@ export const animacion: Lesson[] = numbered([
     blocks: [
       { label: 'cambiar tamaño por 10', category: 'looks' },
       { label: 'cambiar efecto color por 25', category: 'looks' },
+      { label: 'fijar tamaño al 100 %', category: 'looks' },
       repeat,
     ],
     assets: ['mariposa'],
+    guide: growGuide,
   },
   {
     id: 'cambio-de-escenario', title: 'Cambio de escenario', icon: '🏞️',
@@ -637,6 +1125,7 @@ export const animacion: Lesson[] = numbered([
       wait,
     ],
     assets: ['bosque', 'playa'],
+    guide: backdropGuide,
   },
   {
     id: 'mi-primer-cuento', title: 'Mi primer cuento', icon: '📖',
@@ -648,6 +1137,7 @@ export const animacion: Lesson[] = numbered([
       { label: 'cambiar fondo a Playa', category: 'looks', introducedIn: 'cambio-de-escenario' },
     ],
     assets: ['gato', 'loro', 'jungla', 'castillo'],
+    guide: storyGuide,
   },
   {
     id: 'felicitacion-navidad', title: 'Felicitación de Navidad', icon: '🎄',
@@ -659,6 +1149,7 @@ export const animacion: Lesson[] = numbered([
       { label: 'al recibir mensaje1', category: 'events', introducedIn: 'mi-primer-cuento' },
     ],
     assets: ['muneco-de-nieve', 'regalo', 'reno', 'invierno'],
+    guide: christmasGuide,
   },
 ]);
 
