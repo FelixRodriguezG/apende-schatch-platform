@@ -1,0 +1,16 @@
+---
+import type { BlockCategory } from '../data/lessons.ts';
+
+interface Props { label: string; category: BlockCategory }
+const { label, category } = Astro.props;
+---
+<span class="chip" style={`--chip: var(--${category})`} data-category={category}>{label}</span>
+
+<style>
+  .chip {
+    display: inline-block; padding: 8px 12px; border-radius: 8px;
+    background: var(--chip); color: #fff; font-weight: 700;
+  }
+  /* Light categories need dark text to stay readable. */
+  .chip[data-category='events'], .chip[data-category='control'] { color: #3d2a00; }
+</style>

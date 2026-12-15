@@ -1,0 +1,52 @@
+---
+import BlockChip from './BlockChip.astro';
+import ReadAloud from './ReadAloud.astro';
+import { lessons, type Lesson } from '../data/lessons.ts';
+
+interface Props { lesson: Lesson }
+const { lesson } = Astro.props;
+const titleId = `next-title-${lesson.id}`;
+const textId = `next-text-${lesson.id}`;
+const reused = [...new Set(lesson.blocks.flatMap((b) => (b.introducedIn ? [b.introducedIn] : [])))]
+  .map((id) => lessons.find((l) => l.id === id)?.number)
+  .filter((n): n is number => n !== undefined);
+---
+<aside class="next" aria-labelledby={titleId} data-next={lesson.id} hidden>
+  <span class="tag">Lección {lesson.number}</span>
+  <h2 id={titleId}>{lesson.title}</h2>
+  <p id={textId}>{lesson.summary}</p>
+  <ul class="learn" aria-label="Bloques que vas a usar">
+    {lesson.blocks.map((block) => (
+      <li>
+        <BlockChip label={block.label} category={block.category} />
+        {block.introducedIn ? 'ya lo conoces' : '¡nuevo!'}
+      </li>
+    ))}
+  </ul>
+  {reused.length > 0 && (
+    <p class="reuse">Usarás lo que aprendiste en la lección {reused.join(' y ')}.</p>
+  )}
+  <div class="row">
+    <a class="go" href={`/leccion/${lesson.id}/`}>¡Vamos! ▶</a>
+    <ReadAloud text={`Lección ${lesson.number}. ${lesson.title}. ${lesson.summary}`} />
+  </div>
+</aside>
+
+<style>
+  .next {
+    background: var(--card); border-radius: 28px; border: 3px solid var(--line); padding: 24px;
+    align-self: start; box-shadow: 0 8px 0 var(--line);
+  }
+  .next[hidden] { display: none; }
+  .tag { display: inline-block; font-weight: 800; color: var(--accent-dark); font-size: 16px; }
+  h2 { font-size: 30px; margin: 4px 0 8px; }
+  p { font-size: 20px; line-height: 1.45; color: var(--muted); margin: 0 0 16px; }
+  .learn { list-style: none; padding: 0; margin: 0 0 20px; display: grid; gap: 10px; }
+  .learn li { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; }
+  .reuse { font-size: 16px; }
+  .row { display: flex; gap: 12px; }
+  .go {
+    flex: 1; text-align: center; text-decoration: none; font-size: 24px; font-weight: 800; padding: 18px;
+    border-radius: 22px; background: var(--accent); color: #fff; box-shadow: 0 6px 0 var(--accent-dark);
+  }
+</style>

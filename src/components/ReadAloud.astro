@@ -1,0 +1,21 @@
+---
+interface Props { text: string }
+const { text } = Astro.props;
+---
+<button class="speak" type="button" aria-label="Leer en voz alta" data-speak={text}>🔊</button>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-speak]')) {
+    if (!('speechSynthesis' in window)) {
+      button.hidden = true;
+      continue;
+    }
+    button.addEventListener('click', () => {
+      speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(button.dataset.speak);
+      utterance.lang = 'es-ES';
+      utterance.rate = 0.85;
+      speechSynthesis.speak(utterance);
+    });
+  }
+</script>

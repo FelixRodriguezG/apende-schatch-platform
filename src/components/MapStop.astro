@@ -1,0 +1,42 @@
+---
+import type { Lesson } from '../data/lessons.ts';
+
+interface Props { lesson: Lesson }
+const { lesson } = Astro.props;
+---
+<li>
+  <a
+    class="stop locked"
+    href={`/leccion/${lesson.id}/`}
+    data-lesson={lesson.id}
+    data-icon={lesson.icon}
+    style={`left:${lesson.map.x}%;top:${lesson.map.y}%`}
+  >
+    <span class="bubble" aria-hidden="true">🔒</span>
+    <b>{lesson.number}. {lesson.title}</b>
+    <span class="st" hidden></span>
+  </a>
+</li>
+
+<style>
+  .stop {
+    position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    width: 130px; transform: translate(-50%, -50%); text-decoration: none; color: var(--ink);
+  }
+  .bubble {
+    width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 34px; border: 5px solid #fff; box-shadow: 0 6px 0 rgba(0, 0, 0, .15);
+  }
+  b { font-size: 16px; text-align: center; background: rgba(255, 255, 255, .92); padding: 4px 10px; border-radius: 12px; }
+  .st { font-size: 15px; letter-spacing: 1px; }
+  .done .bubble { background: var(--ok); color: #fff; }
+  .now .bubble {
+    width: 104px; height: 104px; background: var(--accent); color: #fff; border-color: #ffe0ec;
+    animation: bob 2s ease-in-out infinite;
+  }
+  .locked .bubble { background: #e9edf5; color: var(--locked); }
+  .locked b { color: var(--muted); }
+  @keyframes bob { 50% { transform: translateY(-6px); } }
+  @media (prefers-reduced-motion: reduce) { .now .bubble { animation: none; } }
+  @media (max-width: 900px) { .stop { position: static; transform: none; width: auto; } }
+</style>
