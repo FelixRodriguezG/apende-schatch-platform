@@ -21,6 +21,8 @@ Repo independiente en /home/felix/aprende-scratch. Fase actual: diseño visual.
 - S15: "En general me gusta, pero en juegos creo que los suyo seria que hubieran mas mini juegos. Y en creador implementar juegos un poco mas complejos a partir de estructuras ya construidas en lso mini juegos"
 - S16: "y tambien hay que crear un apartado que se expliquen los bloques y como conbinarlos para hacer estructuras de logica"
 - S17: Handoff: "Implement the design artboard design/fichas-bloques/01-album-cromos.html" — "Todas las fichas a la vista por páginas de color, con filtros y «solo las que me sé»: fácil de explorar y de ver qué falta; mucha cosa en pantalla para un niño de 7 años y el repaso es pasivo (mirar, no recordar)". "Take colors, typography, spacing, radius and shadows from design/system.md". "This handoff itself commits nothing."
+- S18: "quiero incluir el juego de SNAKE, flipybird, un piano musical, y el juego similar al del  Dinosayrio de Google, un juego de naves simple"
+- S19: "Tambien quiero incluir ocmo crear una felicitacion de Navidad personalizada. y un Quiz de preguntas"
 - S10: "Mi idea es que haya diferentes paths y que la dificualtad augmente progresivamentes, mientras exploramos los diferentes bloques y estructuras de jogica"
 
 ## Tasks
@@ -35,6 +37,7 @@ Repo independiente en /home/felix/aprende-scratch. Fase actual: diseño visual.
 - [x] T5 (S6) Estrellas / progreso guardado en el navegador — cubierto por T4 (saveStars) y T3 (mapState) — commit: 42dd42f, 5ecb6cf
 - [x] T6 (S6, S8, S17) Fichas de repaso por bloque en /fichas/ según artboard fichas-bloques/01-album-cromos (diseño en a142880) — worker — commit: 5df0a36
 - [ ] T11 (S16) Apartado "Estructuras": cómo combinar bloques en estructuras de lógica, enlazado a las fichas y a las lecciones que las usan; diseño primero — commit: pendiente
+- [ ] T12 (S18, S19) Añadir al temario: Snake, Flappy Bird, piano musical, corredor tipo Dinosaurio de Google, naves simple, felicitación de Navidad personalizada y Quiz de preguntas — worker — commit: pendiente
 - [ ] T7 (S3, S5, S15) Contenido: guía de pasos para las 25 lecciones restantes, camino por camino (primero Iniciación) — worker — commit: pendiente
 
 ## Log
@@ -81,3 +84,7 @@ Repo independiente en /home/felix/aprende-scratch. Fase actual: diseño visual.
 - L36: T6 implementado por worker en 5df0a36: /fichas/ con 45 fichas (src/data/blocks.ts, src/lib/blocks.ts, ScratchBlock con formas c-else/boolean/reporter/cap). Evidencia re-ejecutada por el padre: npm test 44/44 (RED previo), build 32 páginas, /fichas/ 200; HTML de las 31 páginas previas idéntico salvo CSS (comparación con build base). Pendiente revisión visual del usuario.
 - L37: Producción actualizada con fichas (vercel deploy --prod). Tras el despliegue /fichas/ dio 404 unos segundos (propagación del alias) y las URL sin barra final daban 404: 072304d añade vercel.json con trailingSlash: true. Comprobado: /, /fichas/ 200; /fichas, /camino/juegos, /leccion/el-gato-baila redirigen 308 a la versión con barra.
 - L38: Usuario: "ok" tras el informe de fichas → T6 aprobada; se mantienen las tres decisiones (sin "¡Me lo sé!" en fichas bloqueadas, una ficha para «¿tocando…?», número de lección sin camino). Se empieza T7 por Iniciación.
+- L39: T7 Iniciación (6 guías) en a92c4c2, implementado por worker; el padre añadió el espacio entre programas en ScratchScript.astro (respuesta a la pregunta del worker). Evidencia: npm test 52/52 (RED previo), build 32 páginas, las 6 lecciones 200 sin "en construcción". Abierto: el gato se pone boca abajo al rebotar/ir a la izquierda (estilo de rotación por defecto de Scratch).
+- L40: Usuario: "quiero incluir el juego de SNAKE, flipybird, un piano musical, y el juego similar al del  Dinosayrio de Google, un juego de naves simple" y "Tambien quiero incluir ocmo crear una felicitacion de Navidad personalizada. y un Quiz de preguntas". Decisión del padre (superyolo) para colocarlos por dificultad:
+  - Animación: + Piano musical [piano-musical] (al presionar tecla + tocar nota de la extensión Música, después de miau) y + Felicitación de Navidad [felicitacion-navidad] (último de Animación tras mi-primer-cuento: fondo, decir con el nombre de la familia, sonido, disfraces, mensajes; personalizable).
+  - Creador, de menos a más difícil: atrapa-la-manzana-pro · lluvia-de-estrellas · pong · Dino corredor [dino-corredor] (reutiliza salta-la-roca; nuevo: clones de cactus que vienen) · Naves espaciales [naves] (reutiliza lluvia-de-estrellas; nuevo: disparos con clones) · Quiz de preguntas [quiz] (ya existía; se renombra "Quiz de preguntas" y permite escribir sus propias preguntas) · laberinto-niveles · Flappy Bird [vuela-el-loro, se mantiene el id; título "Flappy loro"] · Snake [snake] (el más difícil: la serpiente crece con clones o lista de posiciones; reutiliza teclas-magicas + atrapa-la-manzana + contador).
