@@ -14,6 +14,7 @@ Repo independiente en /home/felix/aprende-scratch. Fase actual: diseño visual.
 - S7: Ubicación: "Repo nuevo e independiente" en "/home/felix/aprende-scratch"
 - S8: Primer paso: "Diseño visual primero"
 - S9: "me gustaria una primera pagiana de bienvenida, donde se pueda elegir diferentes paths. Este,el actual sería el de iniciacion?"
+- S11: "me gustaria que apareciera el gato de scratch para cuando le das al boton para que la voz explique y que tambien en contenido este escrito"
 - S10: "Mi idea es que haya diferentes paths y que la dificualtad augmente progresivamentes, mientras exploramos los diferentes bloques y estructuras de jogica"
 
 ## Tasks
@@ -22,6 +23,7 @@ Repo independiente en /home/felix/aprende-scratch. Fase actual: diseño visual.
 - [ ] T2 (S3, S10) Temario por caminos (Iniciación, Animación, Juegos, Creador): lecciones encadenadas y qué enseña cada una — inline — commit: pendiente
 - [x] T3 (S4, S7) Proyecto Astro base con el diseño elegido (portada mapa de aventura, artboard 02) — inline — commit: 6019785, 42dd42f
 - [x] T8 (S9, S10) Página de bienvenida con selección de paths (artboard bienvenida-paths/01-islas); el mapa actual pasa a ser el path de iniciación — inline — commit: 693dfc3 (diseño en 09cf1a0)
+- [ ] T9 (S11) Al pulsar 🔊 aparece el gato de Scratch con un bocadillo que muestra escrito lo que dice la voz — inline — commit: 7b9d42a
 - [ ] T4 (S5, S6) Página de lección: bloques dibujados + leer en voz alta — commit: pendiente
 - [ ] T5 (S6) Estrellas / progreso guardado en el navegador — commit: pendiente
 - [ ] T6 (S6) Fichas de repaso por bloque — commit: pendiente
@@ -42,3 +44,6 @@ Repo independiente en /home/felix/aprende-scratch. Fase actual: diseño visual.
 - L11: T8 implementado sin commit. `/` = bienvenida con islas (src/pages/index.astro, components Island/LevelBars/ReadAloud/SiteHeader); el mapa pasa a `/camino/<id>/` (src/pages/camino/[path].astro) con botón "⬅ Caminos"; caminos sin lecciones muestran "¡Este camino está en construcción!". Datos en src/data/paths.ts (solo Iniciación tiene lecciones hasta T2). Lógica en src/lib/paths.ts: todos los caminos abiertos; se recomienda ("Empieza aquí") el primer camino con lecciones pendientes. Evidencia: RED observado en tests/paths.test.ts, npm test 9/9, build OK (5 páginas), rutas 200. Desviación del artboard: la etiqueta "Empieza aquí" usa --accent-dark en vez de --accent para contraste AA con texto de 15px. Sin verificar en navegador el script del lado del cliente.
 - L12: Usuario: "comitea". Rama feat/aprende-scratch: 09cf1a0 docs(design), 6019785 build (Astro 7), 42dd42f feat(map), 693dfc3 feat(paths); este documento va en el commit siguiente. T8 sigue abierta hasta la revisión visual. Sin push.
 - L13: Usuario: "todo se be bien" — revisión visual de la bienvenida y el mapa aprobada; T8 cerrada.
+- L14: Propuesta de temario (6 lecciones por camino) enviada; pendiente de respuesta del usuario.
+- L15: Usuario: "me gustaria que apareciera el gato de scratch para cuando le das al boton para que la voz explique y que tambien en contenido este escrito". Se usa el disfraz oficial del gato (cdn.assets.scratch.mit.edu, asset bcf454acf82e4504149f7ffe07081dbc.svg) en public/scratch-cat.svg; el gato de Scratch es marca de la Scratch Foundation, uso educativo privado.
+- L16: T9 implementado en 7b9d42a: src/components/CatHelper.astro (en Base layout), ReadAloud.astro muestra el gato + bocadillo, "🔁 Otra vez", cerrar con ✕ o Escape; sin síntesis de voz el texto aparece igual. Evidencia: build OK, páginas sirven #cat-helper y /scratch-cat.svg (200 image/svg+xml), npm test 9/9. Sin test automático: comportamiento solo de DOM/voz, sin navegador headless; pendiente revisión visual del usuario.
