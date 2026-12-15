@@ -1,0 +1,28 @@
+{
+  "title": "Pantalla de lección (pasos)",
+  "brief": "Pantalla de pasos de una lección para un niño de 7 años: pasos con bloques dibujados como en Scratch para construirlo en el editor real, 🔊 por paso con el gato de Scratch y su bocadillo, texto mínimo, marcar la lección y ganar hasta 3 estrellas, volver al mapa y abrir Scratch. Ejemplo: Lección 3 «¡El gato baila!».",
+  "feature": "odd/tasks/aprende-scratch.md",
+  "artboards": [
+    {
+      "file": "01-un-paso-cada-vez.html",
+      "title": "Un paso cada vez",
+      "tradeoff": "Un solo paso en pantalla con el camino de paradas arriba: máxima concentración y muy poco texto; no se ve la lección entera y repasar exige ir paso a paso",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "02-tira-de-pasos.html",
+      "title": "Tira de pasos (lista)",
+      "tradeoff": "Todos los pasos a la vista con «¡Hecho!» y el programa que se va completando al lado: ideal para repasar y ver el avance; más cosas a la vez y hay que hacer scroll",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "03-bloques-y-escenario.html",
+      "title": "Bloques y escenario",
+      "tradeoff": "Cada paso enseña lo que pones y lo que verás en el escenario: une causa y efecto; dos focos de atención y los disfraces del escenario son dibujos aproximados",
+      "width": 1280,
+      "height": 800
+    }
+  ]
+}
