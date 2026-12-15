@@ -33,9 +33,9 @@ Repo independiente en /home/felix/aprende-scratch. Fase actual: diseño visual.
 - [x] T10 (S5, S6, S11, S12) Direcciones de diseño de la pantalla de lección en design/leccion-pasos/ — worker — commit: 141e2be
 - [x] T4 (S5, S6, S11, S13) Página de lección /leccion/<id>/ según artboard leccion-pasos/03-bloques-y-escenario: pasos con bloques dibujados + escenario, 🔊 con el gato, 3 estrellas guardadas en el progreso — worker — commit: 5ecb6cf
 - [x] T5 (S6) Estrellas / progreso guardado en el navegador — cubierto por T4 (saveStars) y T3 (mapState) — commit: 42dd42f, 5ecb6cf
-- [ ] T6 (S6, S8, S17) Fichas de repaso por bloque en /fichas/ según artboard fichas-bloques/01-album-cromos (diseño en a142880) — worker — commit: 5df0a36
+- [x] T6 (S6, S8, S17) Fichas de repaso por bloque en /fichas/ según artboard fichas-bloques/01-album-cromos (diseño en a142880) — worker — commit: 5df0a36
 - [ ] T11 (S16) Apartado "Estructuras": cómo combinar bloques en estructuras de lógica, enlazado a las fichas y a las lecciones que las usan; diseño primero — commit: pendiente
-- [ ] T7 (S3) Contenido de las lecciones del temario — commit: pendiente
+- [ ] T7 (S3, S5, S15) Contenido: guía de pasos para las 25 lecciones restantes, camino por camino (primero Iniciación) — worker — commit: pendiente
 
 ## Log
 
@@ -80,3 +80,4 @@ Repo independiente en /home/felix/aprende-scratch. Fase actual: diseño visual.
 - L35: Handoff del canvas: elegido fichas-bloques/01-album-cromos; 02-memoria y 03-caja-herramientas quedan como alternativas. Preguntas abiertas sin respuesta del usuario; el padre decide (superyolo) seguir el artboard: un bloque cuenta como aprendido cuando la lección que lo enseña tiene al menos una estrella; "¡Me lo sé!" se guarda en localStorage con una clave nueva; las fichas bloqueadas muestran "❓ Sorpresa" y la lección donde se aprende.
 - L36: T6 implementado por worker en 5df0a36: /fichas/ con 45 fichas (src/data/blocks.ts, src/lib/blocks.ts, ScratchBlock con formas c-else/boolean/reporter/cap). Evidencia re-ejecutada por el padre: npm test 44/44 (RED previo), build 32 páginas, /fichas/ 200; HTML de las 31 páginas previas idéntico salvo CSS (comparación con build base). Pendiente revisión visual del usuario.
 - L37: Producción actualizada con fichas (vercel deploy --prod). Tras el despliegue /fichas/ dio 404 unos segundos (propagación del alias) y las URL sin barra final daban 404: 072304d añade vercel.json con trailingSlash: true. Comprobado: /, /fichas/ 200; /fichas, /camino/juegos, /leccion/el-gato-baila redirigen 308 a la versión con barra.
+- L38: Usuario: "ok" tras el informe de fichas → T6 aprobada; se mantienen las tres decisiones (sin "¡Me lo sé!" en fichas bloqueadas, una ficha para «¿tocando…?», número de lección sin camino). Se empieza T7 por Iniciación.
