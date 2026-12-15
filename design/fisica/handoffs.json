@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "chosen": "01-laboratorio.html",
+  "handoffs": {
+    "01-laboratorio.html": {
+      "status": "sent",
+      "queued": true,
+      "sentAt": "2026-12-15T16:26:47.058Z",
+      "startedAt": null,
+      "implementedAt": null,
+      "feature": "odd/tasks/aprende-scratch.md"
+    }
+  }
+}

@@ -7,7 +7,7 @@ import { lessonOrder } from '../src/lib/curriculum.ts';
 import { blockText } from '../src/lib/script.ts';
 import { STORAGE_KEY, parseProgress } from '../src/lib/progress.ts';
 import {
-  KNOWN_KEY, albumCounts, cardName, cardVisible, cardsForLabel, countLabels, isLearned, parseKnown,
+  KNOWN_KEY, albumCounts, cardName, cardVisible, cardsForBlock, cardsForLabel, countLabels, isLearned, parseKnown,
   resolveCards, speakText, toggleKnown,
 } from '../src/lib/blocks.ts';
 
@@ -41,6 +41,17 @@ test('the cat reads the block, what it does and where it is learned', () => {
     speakText(byId.get('key')!, false),
     'Bloque «al presionar tecla espacio». Es una sorpresa: lo aprenderás en la lección 6, Teclas mágicas.',
   );
+});
+
+test('the colour of «¿tocando el color …?» is picked like a value; other icons are part of the block', () => {
+  const colour = (icon: string, name: string) =>
+    cardsForBlock(blockCards, { shape: 'boolean', parts: ['¿tocando el color', { icon, name }, '?'] }).map((c) => c.id);
+  assert.deepEqual(colour('🟦', 'azul'), ['touching-color']);
+  assert.deepEqual(colour('🟩', 'verde'), ['touching-color']);
+  assert.deepEqual(colour('🟥', 'rojo'), ['touching-color']);
+  // ↺ is another block («girar ↺»), not a value of «girar ↻».
+  const turnLeft = { shape: 'stack' as const, parts: ['girar', { icon: '↺', name: 'a la izquierda' }, { input: '15' }, 'grados'] };
+  assert.deepEqual(cardsForBlock(blockCards, turnLeft), []);
 });
 
 test('every lesson block label maps to exactly one catalog card', () => {

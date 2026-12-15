@@ -13,12 +13,18 @@ const indexOf = new Map(ordered.map((lesson, i) => [lesson.id, i]));
 const resolved = resolveCards(blockCards, paths);
 const iniciacion = paths.find((p) => p.id === 'iniciacion')!;
 const animacion = paths.find((p) => p.id === 'animacion')!;
+const juegos = paths.find((p) => p.id === 'juegos')!;
 const guided = ordered.filter((lesson) => lesson.guide);
-const guideBlocks = (lesson: Lesson) => lesson.guide!.steps.flatMap((step) => step.add);
+/** Every drawn block of a guide, the yes/no blocks sitting in hexagon slots included. */
+const guideBlocks = (lesson: Lesson) =>
+  lesson.guide!.steps.flatMap((step) => step.add.flatMap((block) => (block.condition ? [block, block.condition] : [block])));
 
-/** The finished script as words: C-blocks as [block, [inside…]]. */
+/** The finished script as words: C-blocks as [block, [inside…]], «si … si no» as [block, [si…], 'si no', [si no…]]. */
 const tree = (nodes: ScriptNode[]): unknown[] =>
-  nodes.map((n) => (n.block.shape === 'c-block' ? [blockText(n.block), tree(n.children)] : blockText(n.block)));
+  nodes.map((n) =>
+    n.block.shape === 'c-block' ? [blockText(n.block), tree(n.children)]
+    : n.block.shape === 'c-else' ? [blockText(n.block), tree(n.children), 'si no', tree(n.otherwise ?? [])]
+    : blockText(n.block));
 const finalScript = (id: string) => {
   const steps = ordered.find((l) => l.id === id)!.guide!.steps;
   return tree(scriptAt(steps, steps.length - 1));
@@ -56,6 +62,31 @@ test('every Animación lesson has a guide with 3-5 steps and 3 star goals', () =
   assertGuides(animacion.lessons);
 });
 
+test('every Juegos lesson has a guide with 3-5 steps and 3 star goals', () => {
+  assert.deepEqual(juegos.lessons.map((l) => l.id), [
+    'no-toques-el-borde', 'atrapa-al-raton', 'atrapa-la-manzana', 'explota-globos', 'salta-la-roca',
+    'contrarreloj', 'pez-hambriento', 'laberinto',
+  ]);
+  assertGuides(juegos.lessons);
+  // Each one is a mini game: its last step is the one where you play it.
+  for (const lesson of juegos.lessons) {
+    const steps = lesson.guide!.steps;
+    const last = steps[steps.length - 1];
+    assert.equal(last.tab.label, '¡A jugar!', lesson.id);
+    assert.match(last.speak, /¡A jugar!/, lesson.id);
+  }
+});
+
+test('yes/no blocks only sit in the hexagon slot of a block that has one', () => {
+  for (const lesson of guided) {
+    for (const block of lesson.guide!.steps.flatMap((step) => step.add)) {
+      if (!block.condition) continue;
+      assert.equal(block.condition.shape, 'boolean', `${lesson.id}: ${block.id} condition`);
+      assert.ok(block.parts.some((p) => typeof p === 'object' && 'hex' in p), `${lesson.id}: ${block.id} has no slot`);
+    }
+  }
+});
+
 test('a guide teaches every block its lesson introduces', () => {
   for (const lesson of guided) {
     const drawn = new Set(guideBlocks(lesson).flatMap((block) => cardsForBlock(blockCards, block).map((c) => c.id)));
@@ -85,7 +116,17 @@ test('stage scenes only point at sprites and backdrops the lesson has', () => {
       }
       if (view.backdrop !== undefined) assert.ok(view.backdrop >= 0 && view.backdrop < backdrops, `${where}: no backdrop ${view.backdrop}`);
       if (view.scene === 'backdrop') assert.ok(backdrops >= 2, `${where}: switching needs two backdrops`);
-      if (['sound', 'grow', 'pulse', 'color'].includes(view.scene)) assert.ok(sprites > 0, `${where}: needs a sprite`);
+      if (['sound', 'grow', 'pulse', 'color', 'jump'].includes(view.scene)) assert.ok(sprites > 0, `${where}: needs a sprite`);
+      // A painted backdrop is drawn by the child: only for lessons without a library backdrop.
+      if (view.painted) assert.equal(backdrops, 0, `${where}: painted backdrop and a library one`);
+      // Variable monitors only show variables the guide gives a value with «dar a … el valor».
+      const variables = guideBlocks(lesson)
+        .filter((b) => b.parts[0] === 'dar a')
+        .map((b) => (b.parts[1] as { input: string }).input.replace(' ▾', ''));
+      for (const monitor of view.monitors ?? []) {
+        assert.ok(variables.includes(monitor.name), `${where}: no variable ${monitor.name}`);
+        assert.ok(monitor.value.length > 0, where);
+      }
     });
   }
 });
@@ -142,7 +183,12 @@ test('guide block ids are unique and blocks only go inside an earlier C-block', 
     const seen = new Map<string, string>();
     for (const block of guideBlocks(lesson)) {
       assert.ok(!seen.has(block.id), `${lesson.id}: repeated id ${block.id}`);
-      if (block.inside) assert.equal(seen.get(block.inside), 'c-block', `${lesson.id}: ${block.id} inside ${block.inside}`);
+      if (block.inside) {
+        const parent = seen.get(block.inside);
+        // The «si no» mouth only exists in a «si … si no».
+        if (block.branch === 'else') assert.equal(parent, 'c-else', `${lesson.id}: ${block.id} in the «si no» of ${block.inside}`);
+        else assert.ok(parent === 'c-block' || parent === 'c-else', `${lesson.id}: ${block.id} inside ${block.inside}`);
+      } else assert.equal(block.branch, undefined, `${lesson.id}: ${block.id} has a branch but no C-block`);
       seen.set(block.id, block.shape);
     }
   }
@@ -214,6 +260,118 @@ test('the Animación guides explain the editor steps they need', () => {
   assert.match(card[0], /Winter.*Snowman.*Reindeer.*Gift/);
   assert.ok(card.some((text) => /tu mensaje/.test(text) && /nombres de tu familia/.test(text)), 'no step asks for names');
   assert.match(card[card.length - 1], /pantalla completa/);
+});
+
+test('the finished Juegos scripts are the mini games each lesson promises', () => {
+  const flag = 'al hacer clic en bandera verde';
+  const arrow = (key: string, direction: string) => [`al presionar tecla flecha ${key} ▾`, `apuntar en dirección ${direction}`];
+  const walk = (key: string, direction: string) => [...arrow(key, direction), 'mover 5 pasos'];
+  // Gato: walks on its own; the arrows steer it; touching the border sends it back to the centre.
+  assert.deepEqual(finalScript('no-toques-el-borde'), [
+    flag, 'ir a x: 0 y: 0',
+    ['por siempre', ['mover 3 pasos', ['si ¿tocando borde ▾ ? entonces', ['decir ¡Uy! durante 1 segundos', 'ir a x: 0 y: 0']]]],
+    ...arrow('derecha', '90'), ...arrow('izquierda', '-90'), ...arrow('arriba', '0'), ...arrow('abajo', '180'),
+  ]);
+  // Gato: chases the mouse pointer; when it catches it, «¡Te pillé!» and back to the centre.
+  assert.deepEqual(finalScript('atrapa-al-raton'), [
+    flag,
+    ['por siempre', [
+      'apuntar hacia puntero del ratón ▾', 'mover 4 pasos',
+      ['si ¿tocando puntero del ratón ▾ ? entonces', ['decir ¡Te pillé! durante 1 segundos', 'ir a x: 0 y: 0']],
+    ]],
+  ]);
+  // Cuenco follows the mouse; Manzana jumps somewhere else every time the bowl catches it.
+  assert.deepEqual(finalScript('atrapa-la-manzana'), [
+    flag, ['por siempre', ['ir a puntero del ratón ▾']],
+    flag, 'ir a posición aleatoria ▾',
+    ['por siempre', [['si ¿tocando Cuenco ▾ ? entonces', ['decir ¡Ñam! durante 1 segundos', 'ir a posición aleatoria ▾']]]],
+  ]);
+  // Globo: jumps every second; each click is a point.
+  assert.deepEqual(finalScript('explota-globos'), [
+    flag, 'dar a puntos ▾ el valor 0', ['por siempre', ['ir a posición aleatoria ▾', 'esperar 1 segundos']],
+    'al hacer clic en este objeto', 'sumar a puntos ▾ 1', 'iniciar sonido Pop ▾', 'ir a posición aleatoria ▾',
+  ]);
+  // Gato jumps with space; Rocas roll until they touch the cat.
+  assert.deepEqual(finalScript('salta-la-roca'), [
+    flag, 'ir a x: 0 y: -100',
+    'al presionar tecla espacio ▾', ['repetir 15', ['cambiar y por 10']], ['repetir 15', ['cambiar y por -10']],
+    flag, 'fijar tamaño al 50 %', 'ir a x: 200 y: -150',
+    ['repetir hasta que ¿tocando Gato ▾ ?', ['mover 6 pasos', 'rebotar si toca un borde']], 'decir ¡Pum! durante 2 segundos',
+  ]);
+  // Atrapa la manzana with «puntos» and a 30 second «tiempo» that stops everything.
+  assert.deepEqual(finalScript('contrarreloj'), [
+    flag, ['por siempre', ['ir a puntero del ratón ▾']],
+    flag, 'dar a puntos ▾ el valor 0',
+    ['por siempre', ['ir a posición aleatoria ▾', 'esperar hasta que ¿tocando Cuenco ▾ ?', 'sumar a puntos ▾ 1']],
+    flag, 'dar a tiempo ▾ el valor 30', ['repetir 30', ['esperar 1 segundos', 'sumar a tiempo ▾ -1']], 'detener todos ▾',
+  ]);
+  // Cangrejo chases Pez; Pez eats (puntos) unless the crab touches it.
+  assert.deepEqual(finalScript('pez-hambriento'), [
+    flag, 'ir a x: 150 y: -100', ['por siempre', ['apuntar hacia Pez ▾', 'mover 2 pasos']],
+    flag, 'dar a puntos ▾ el valor 0',
+    ['por siempre', [
+      'apuntar hacia puntero del ratón ▾', 'mover 4 pasos',
+      ['si ¿tocando Cangrejo ▾ ? entonces', ['decir ¡Ay! durante 1 segundos', 'dar a puntos ▾ el valor 0', 'ir a x: -150 y: 0'],
+        'si no', ['sumar a puntos ▾ 1']],
+    ]],
+  ]);
+  // Murciélago: blue walls send it back to the start; the green goal wins and stops the game.
+  assert.deepEqual(finalScript('laberinto'), [
+    flag, 'fijar tamaño al 40 %', 'ir a x: -190 y: -130',
+    ['por siempre', [
+      ['si ¿tocando el color azul ? entonces', ['ir a x: -190 y: -130']],
+      ['si ¿tocando el color verde ? entonces', ['decir ¡He ganado! durante 2 segundos', 'detener todos ▾']],
+    ]],
+    ...walk('derecha', '90'), ...walk('izquierda', '-90'), ...walk('arriba', '0'), ...walk('abajo', '180'),
+  ]);
+});
+
+test('the Juegos guides explain the editor steps they need', () => {
+  const guide = (id: string) => juegos.lessons.find((l) => l.id === id)!;
+  const speech = (id: string) => guide(id).guide!.steps.map((s) => s.speak);
+  for (const lesson of juegos.lessons) {
+    const said = speech(lesson.id);
+    const sprites = lesson.assets.map(assetById).filter((a) => a.kind === 'sprite');
+    // Every library sprite (the cat is already there) is added with «Elige un objeto» and named in Spanish.
+    for (const sprite of sprites.filter((s) => s.id !== 'gato')) {
+      assert.ok(
+        said.some((t) => t.includes('«Elige un objeto»') && t.includes(sprite.library.name) && t.includes(sprite.name)),
+        `${lesson.id}: no step adds ${sprite.library.name} as ${sprite.name}`,
+      );
+    }
+    // A sprite picked in a block menu («¿tocando Cuenco?») has that name in Scratch: a step renames it in «Objeto».
+    const menus = guideBlocks(lesson).flatMap((b) => b.parts.flatMap((p) => (typeof p === 'object' && 'input' in p ? [p.input.replace(' ▾', '')] : [])));
+    for (const sprite of sprites.filter((s) => menus.includes(s.name))) {
+      assert.ok(said.some((t) => t.includes('«Objeto»') && t.includes(sprite.name)), `${lesson.id}: ${sprite.name} is never named`);
+    }
+    // With two sprites, every step that starts a script says whose script it is.
+    if (sprites.length > 1) {
+      lesson.guide!.steps.forEach((step, i) => {
+        if (!step.add.some((b) => b.shape === 'hat')) return;
+        const text = step.speak.toLowerCase();
+        assert.ok(sprites.some((s) => text.includes(s.name.toLowerCase())), `${lesson.id} step ${i + 1}: whose script?`);
+      });
+    }
+    // The first step that uses a variable says how to create it.
+    const steps = lesson.guide!.steps;
+    const variables = new Set(steps.flatMap((s) => s.add).filter((b) => b.category === 'variables')
+      .map((b) => (b.parts[1] as { input: string }).input.replace(' ▾', '')));
+    for (const variable of variables) {
+      const first = steps.find((s) => s.add.some((b) => b.category === 'variables' && blockText(b).includes(variable)))!;
+      assert.match(first.speak, /«Crear una variable»/, `${lesson.id}: how to create ${variable}`);
+      assert.ok(first.speak.includes(variable), `${lesson.id}: create ${variable}`);
+    }
+  }
+  assert.deepEqual(['explota-globos', 'contrarreloj', 'pez-hambriento'].map((id) => speech(id).some((t) => /«Crear una variable»/.test(t))), [true, true, true]);
+  // Laberinto: paint the maze backdrop first, then pick its colours with the colour picker.
+  const maze = speech('laberinto');
+  assert.match(maze[0], /«Escenario».*«Fondos».*«Rectángulo».*azul.*verde/);
+  assert.deepEqual(guide('laberinto').guide!.steps[0].add, []);
+  const steps = guide('laberinto').guide!.steps;
+  const firstColour = steps.findIndex((s) => s.add.some((b) => b.condition?.parts[0] === '¿tocando el color'));
+  assert.match(steps[firstColour].speak, /cuentagotas/);
+  // The renamed cat of Salta la roca: the rocks ask «¿tocando Gato?».
+  assert.ok(speech('salta-la-roca').some((t) => t.includes('«Objeto»') && t.includes('Gato')));
 });
 
 test('Teclas mágicas teaches «apuntar en dirección» and every arrow key is a key card', () => {

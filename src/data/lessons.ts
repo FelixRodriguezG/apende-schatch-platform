@@ -52,6 +52,8 @@ export interface ScriptBlock {
  * jumps there with pauses, `return` comes back to the centre, `turn` turns
  * ↻ a little, `bounce` goes and comes back (upside down, as in Scratch) and
  * `arrows` walks the four arrow-key directions.
+ * `jump` jumps up and down while the other (not hidden) sprites roll past
+ * underneath, from right to left.
  * Looks and sound scenes act on the `focus` sprite: `sound` plays notes,
  * `grow` grows step by step, `pulse` grows and shrinks back, `color` pulses
  * while changing colour; `backdrop` switches to the next backdrop.
@@ -59,8 +61,12 @@ export interface ScriptBlock {
 export interface StageView {
   scene:
     | 'still' | 'blink' | 'two-costumes' | 'dance'
-    | 'left' | 'walk' | 'hop' | 'return' | 'turn' | 'bounce' | 'arrows'
+    | 'left' | 'walk' | 'hop' | 'return' | 'turn' | 'bounce' | 'arrows' | 'jump'
     | 'sound' | 'grow' | 'pulse' | 'color' | 'backdrop';
+  /** Variable monitors in the top-left corner of the stage, as Scratch shows them («puntos 3»). */
+  monitors?: { name: string; value: string }[];
+  /** A backdrop the child paints in the paint editor (no library asset): `maze` has blue walls and a green goal. */
+  painted?: 'maze';
   /** Short tag drawn on the stage, such as "💨 ¡zas!". */
   badge?: string;
   /** Speech («decir») or thought («pensar») bubbles over sprites. */
@@ -982,6 +988,618 @@ const christmasGuide: LessonGuide = {
   stars: ['Lo he construido', '¡Mi tarjeta felicita!', 'Reto: que el reno también hable'],
 };
 
+/* Drawn blocks of the Juegos guides. */
+const within = (block: ScriptBlock, inside: string, branch?: 'else'): ScriptBlock =>
+  ({ ...block, inside, ...(branch ? { branch } : {}) });
+const foreverBlock = (id = 'forever'): ScriptBlock => ({ id, shape: 'c-block', category: 'control', parts: ['por siempre'] });
+/** «¿tocando …?» with a menu choice: borde, puntero del ratón or a sprite. */
+const touchingBlock = (id: string, what: string): ScriptBlock =>
+  ({ id, shape: 'boolean', category: 'sensing', parts: ['¿tocando', { input: `${what} ▾` }, '?'] });
+const colourBlock = (id: string, icon: string, name: string): ScriptBlock =>
+  ({ id, shape: 'boolean', category: 'sensing', parts: ['¿tocando el color', { icon, name }, '?'] });
+const ifBlock = (id: string, condition: ScriptBlock, inside: string): ScriptBlock =>
+  ({ id, shape: 'c-block', category: 'control', parts: ['si', { hex: '' }, 'entonces'], condition, inside });
+/** «ir a» with its menu: posición aleatoria, puntero del ratón or a sprite. */
+const goToBlock = (id: string, where: string): ScriptBlock =>
+  ({ id, shape: 'stack', category: 'motion', parts: ['ir a', { input: `${where} ▾` }] });
+const towardsBlock = (id: string, what: string): ScriptBlock =>
+  ({ id, shape: 'stack', category: 'motion', parts: ['apuntar hacia', { input: `${what} ▾` }] });
+const setVarBlock = (id: string, variable: string, value: string): ScriptBlock =>
+  ({ id, shape: 'stack', category: 'variables', parts: ['dar a', { input: `${variable} ▾` }, 'el valor', { input: value }] });
+const addVarBlock = (id: string, variable: string, by: string): ScriptBlock =>
+  ({ id, shape: 'stack', category: 'variables', parts: ['sumar a', { input: `${variable} ▾` }, { input: by }] });
+const setSizeBlock = (id: string, percent: string): ScriptBlock =>
+  ({ id, shape: 'stack', category: 'looks', parts: ['fijar tamaño al', { input: percent }, '%'] });
+const changeYBlock = (id: string, by: string, inside: string): ScriptBlock =>
+  ({ id, shape: 'stack', category: 'motion', parts: ['cambiar y por', { input: by }], inside });
+const stopBlock: ScriptBlock = { id: 'stop', shape: 'cap', category: 'control', parts: ['detener', { input: 'todos ▾' }] };
+/** «al presionar tecla flecha …» + «apuntar en dirección …» (+ «mover» when the sprite does not walk on its own). */
+const steerScript = (key: string, direction: string, steps?: string): ScriptBlock[] => [
+  keyBlock(`key-${key}`, key), pointBlock(`point-${key}`, direction),
+  ...(steps ? [moveBlock(`move-${key}`, steps)] : []),
+];
+const playMouse = { icon: '🖱️', text: 'Mueve el ratón por el escenario' };
+const playStep = (step: Omit<LessonStep, 'tab'> & { tab?: LessonStep['tab'] }): LessonStep =>
+  ({ tab: { icon: '🎮', label: '¡A jugar!' }, ...step });
+
+const borderGuide: LessonGuide = {
+  steps: [
+    {
+      tab: { icon: '♾️', label: 'Anda solo' },
+      title: 'Bandera, «ir a x: 0 y: 0» y «por siempre»',
+      speak: 'Paso 1. Esto ya lo sabes. Pon la bandera, de Eventos. Debajo, «ir a x: 0 y: 0», de Movimiento. Debajo, «por siempre», de Control, el color naranja. Mete dentro «mover» y cambia el 10 por 3.',
+      hint: { category: 'control' },
+      add: [flagBlock, gotoBlock('0', '0'), foreverBlock(), moveBlock('move', '3', 'forever')],
+      newBlockId: 'forever',
+      stage: {
+        scene: 'walk', badge: '♾ 👣', label: 'El gato anda solo hasta el borde y se queda allí',
+        see: 'Pulsa 🏁: el gato anda solo… ¡y se queda pegado al borde!',
+      },
+    },
+    {
+      tab: { icon: '🤔', label: 'Si… entonces' },
+      title: 'Mete «si ¿tocando borde? entonces»',
+      speak: 'Paso 2. Ve a Control. Mete «si entonces» dentro de «por siempre», debajo de «mover». Ve a Sensores, el color azul clarito. Arrastra «¿tocando puntero del ratón?» al hueco de «si». Abre su menú y elige «borde».',
+      hint: { category: 'control' },
+      add: [ifBlock('if', touchingBlock('touching', 'borde'), 'forever')],
+      newBlockId: 'if',
+      stage: {
+        scene: 'walk', badge: '🤔 ¿borde?', label: 'El gato anda hasta el borde; «si» pregunta, pero aún no hace nada',
+        see: 'Ahora el gato pregunta: ¿toco el borde? Pero «si» está vacío.',
+      },
+    },
+    {
+      tab: { icon: '🎯', label: '¡Al centro!' },
+      title: 'Dentro de «si»: «¡Uy!» y al centro',
+      speak: 'Paso 3. Ve a Apariencia. Mete dentro de «si» «decir ¡Uy! durante 1 segundos». Debajo, de Movimiento, otro «ir a x: 0 y: 0». Pulsa la bandera: si toca el borde, ¡vuelve al centro!',
+      hint: { category: 'looks' },
+      add: [within(sayBlock('uy', '¡Uy!', '1'), 'if'), within({ ...gotoBlock('0', '0'), id: 'back' }, 'if')],
+      newBlockId: 'uy',
+      stage: {
+        scene: 'still', bubbles: [{ sprite: 0, text: '¡Uy!' }], badge: '🧱 ➜ 🎯',
+        label: 'El gato toca el borde, dice ¡Uy! y vuelve al centro',
+        see: 'Si toca el borde, dice «¡Uy!» y vuelve al centro.',
+      },
+    },
+    {
+      tab: { icon: '⬆', label: 'Flechas' },
+      title: 'Las 4 flechas cambian hacia dónde va',
+      speak: 'Paso 4. Como en Teclas mágicas: pon «al presionar tecla flecha derecha», de Eventos, y debajo «apuntar en dirección 90». Haz lo mismo con flecha izquierda y menos 90, flecha arriba y 0, flecha abajo y 180. Esta vez sin «mover»: ¡el gato ya anda solo!',
+      hint: { category: 'events' },
+      add: [...steerScript('derecha', '90'), ...steerScript('izquierda', '-90'), ...steerScript('arriba', '0'), ...steerScript('abajo', '180')],
+      newBlockId: 'key-derecha',
+      stage: {
+        scene: 'arrows', badge: '⬆ ⬇ ⬅ ➡', label: 'El gato anda solo y cambia de camino con las flechas',
+        see: 'Con las flechas, el gato cambia de camino. Hacia la izquierda va boca abajo: es normal.',
+      },
+    },
+    playStep({
+      title: 'Juego: ¡no toques el borde!',
+      speak: 'Paso 5. ¡A jugar! Pulsa la bandera y haz clic en el escenario. Con las flechas, lleva al gato sin tocar el borde. Si lo tocas, dice ¡Uy! y vuelve al centro. ¿Puedes dar una vuelta entera al escenario?',
+      hint: { icon: '⌨️', text: 'Flechas del teclado' },
+      add: [],
+      stage: {
+        scene: 'arrows', badge: '🎮 ¡a jugar!', label: 'El gato da una vuelta al escenario sin tocar el borde',
+        see: `Da una vuelta entera sin tocar el borde. ${earnStars}`,
+      },
+    }),
+  ],
+  stars: ['Lo he construido', '¡Doy la vuelta sin tocar el borde!', 'Reto: cambia 3 por 6 en «mover»'],
+};
+
+const chaseGuide: LessonGuide = {
+  steps: [
+    {
+      ...flagStep,
+      title: 'Bandera y «por siempre»',
+      speak: 'Paso 1. Ve a Eventos, el color amarillo, y arrastra la bandera. Debajo, de Control, el color naranja, engancha «por siempre».',
+      hint: { category: 'control' },
+      add: [flagBlock, foreverBlock()],
+      newBlockId: 'forever',
+      stage: { scene: 'still', label: 'El gato quieto', see: 'Aún no pasa nada: «por siempre» está vacío.' },
+    },
+    {
+      tab: { icon: '🖱️', label: 'Persigue' },
+      title: 'Mete «apuntar hacia puntero del ratón» y «mover 4 pasos»',
+      speak: 'Paso 2. Ve a Movimiento, el color azul. Mete «apuntar hacia puntero del ratón» dentro de «por siempre». Debajo, «mover» con un 4. Pulsa la bandera y mueve el ratón por el escenario.',
+      hint: { category: 'motion' },
+      add: [within(towardsBlock('towards', 'puntero del ratón'), 'forever'), moveBlock('move', '4', 'forever')],
+      newBlockId: 'towards',
+      stage: {
+        scene: 'walk', badge: '🐱 ➡ 🖱️', label: 'El gato va hacia el puntero del ratón',
+        see: '¡El gato sigue al ratón! Si va a la izquierda, va boca abajo: es normal.',
+      },
+    },
+    {
+      tab: { icon: '🤔', label: 'Si… entonces' },
+      title: 'Mete «si ¿tocando puntero del ratón? entonces»',
+      speak: 'Paso 3. Ve a Control. Mete «si entonces» dentro de «por siempre», debajo de «mover». Ve a Sensores, el color azul clarito. Arrastra «¿tocando puntero del ratón?» al hueco de «si».',
+      hint: { category: 'control' },
+      add: [ifBlock('if', touchingBlock('touching', 'puntero del ratón'), 'forever')],
+      newBlockId: 'if',
+      stage: {
+        scene: 'walk', badge: '🤔 ¿te toca?', label: 'El gato va hacia el ratón; «si» pregunta, pero aún no hace nada',
+        see: 'El gato pregunta: ¿toco el ratón? Pero «si» está vacío.',
+      },
+    },
+    {
+      tab: { icon: '💬', label: '¡Te pillé!' },
+      title: 'Dentro de «si»: «¡Te pillé!» y al centro',
+      speak: 'Paso 4. Ve a Apariencia. Mete dentro de «si» «decir ¡Te pillé! durante 1 segundos». Debajo, de Movimiento, «ir a x: 0 y: 0».',
+      hint: { category: 'looks' },
+      add: [within(sayBlock('caught', '¡Te pillé!', '1'), 'if'), within(gotoBlock('0', '0'), 'if')],
+      newBlockId: 'caught',
+      stage: {
+        scene: 'still', bubbles: [{ sprite: 0, text: '¡Te pillé!' }], badge: '🖱️ ✅',
+        label: 'El gato toca el puntero del ratón y dice ¡Te pillé!',
+        see: 'Si te alcanza, dice «¡Te pillé!» y vuelve al centro.',
+      },
+    },
+    playStep({
+      title: 'Juego: ¡que no te pille!',
+      speak: 'Paso 5. ¡A jugar! Pulsa la bandera. Mueve el ratón por el escenario y huye del gato. Si te toca, te ha pillado. ¿Aguantas 10 segundos sin que te pille?',
+      hint: playMouse,
+      add: [],
+      stage: {
+        scene: 'walk', badge: '🎮 ¡huye!', label: 'El gato persigue al ratón por el escenario',
+        see: `Aguanta 10 segundos sin que te pille. ${earnStars}`,
+      },
+    }),
+  ],
+  stars: ['Lo he construido', '¡Aguanto 10 segundos!', 'Reto: cambia 4 por 6 en «mover»'],
+};
+
+/** The bowl of Atrapa la manzana and Contrarreloj: it follows the mouse. */
+const bowlScript: ScriptBlock[] = [flagBlock, foreverBlock(), within(goToBlock('follow', 'puntero del ratón'), 'forever')];
+
+const appleGuide: LessonGuide = {
+  steps: [
+    {
+      tab: { icon: '🥣', label: 'Cuenco' },
+      title: 'Elige la manzana y el cuenco',
+      speak: 'Paso 1. Abajo a la derecha, pulsa «Elige un objeto» y elige Apple. En la casilla «Objeto», cámbiale el nombre por Manzana. Haz lo mismo con Bowl y llámalo Cuenco. Con el cuenco elegido, pon la bandera y «por siempre». Mete dentro «ir a posición aleatoria», de Movimiento, y en su menú elige «puntero del ratón».',
+      hint: { category: 'motion' },
+      add: bowlScript,
+      newBlockId: 'follow',
+      stage: {
+        scene: 'still', badge: '🥣 ➡ 🖱️', label: 'La manzana y el cuenco; el cuenco sigue al ratón',
+        see: 'Pulsa 🏁 y mueve el ratón: ¡el cuenco lo sigue!',
+      },
+    },
+    {
+      tab: { icon: '🎲', label: 'Al azar' },
+      title: 'En la manzana: «ir a posición aleatoria»',
+      speak: 'Paso 2. Haz clic en la manzana. Pon la bandera y debajo, de Movimiento, «ir a posición aleatoria». Pulsa la bandera muchas veces: ¡cada vez sale en otro sitio!',
+      hint: { category: 'motion' },
+      add: [flagAt('flag-manzana'), goToBlock('random', 'posición aleatoria')],
+      newBlockId: 'random',
+      stage: {
+        scene: 'still', appear: 0, badge: '🎲', label: 'La manzana aparece en un sitio al azar',
+        see: 'Cada vez que pulsas 🏁, la manzana sale en otro sitio.',
+      },
+    },
+    {
+      tab: { icon: '🤔', label: 'Si… entonces' },
+      title: '«por siempre» con «si ¿tocando Cuenco? entonces»',
+      speak: 'Paso 3. Sigue en la manzana. De Control, engancha «por siempre» y mete dentro «si entonces». Ve a Sensores, el color azul clarito. Arrastra «¿tocando puntero del ratón?» al hueco de «si». Abre su menú y elige Cuenco.',
+      hint: { category: 'control' },
+      add: [foreverBlock('forever-manzana'), ifBlock('if', touchingBlock('touching', 'Cuenco'), 'forever-manzana')],
+      newBlockId: 'if',
+      stage: {
+        scene: 'still', badge: '🤔 ¿cuenco?', label: 'La manzana pregunta si la toca el cuenco',
+        see: 'La manzana pregunta todo el rato: ¿me toca el cuenco? Pero «si» está vacío.',
+      },
+    },
+    {
+      tab: { icon: '😋', label: '¡Ñam!' },
+      title: 'Dentro de «si»: «¡Ñam!» y a otro sitio',
+      speak: 'Paso 4. Ve a Apariencia. Mete dentro de «si» «decir ¡Ñam! durante 1 segundos». Debajo, de Movimiento, otro «ir a posición aleatoria».',
+      hint: { category: 'looks' },
+      add: [within(sayBlock('nam', '¡Ñam!', '1'), 'if'), within(goToBlock('random-2', 'posición aleatoria'), 'if')],
+      newBlockId: 'nam',
+      stage: {
+        scene: 'still', bubbles: [{ sprite: 0, text: '¡Ñam!' }], badge: '🥣 ✅ 🍎',
+        label: 'El cuenco toca la manzana: la manzana dice ¡Ñam! y salta a otro sitio',
+        see: 'Cuando el cuenco la toca: «¡Ñam!» y la manzana salta a otro sitio.',
+      },
+    },
+    playStep({
+      title: 'Juego: ¡atrapa 10 manzanas!',
+      speak: 'Paso 5. ¡A jugar! Pulsa la bandera. Mueve el ratón para llevar el cuenco hasta la manzana. Cuenta las manzanas que atrapas. ¿Llegas a 10?',
+      hint: playMouse,
+      add: [],
+      stage: {
+        scene: 'still', appear: 0, badge: '🎮 🍎 x10', label: 'La manzana salta a otro sitio cada vez que la atrapa el cuenco',
+        see: `Atrapa 10 manzanas con el cuenco. ${earnStars}`,
+      },
+    }),
+  ],
+  stars: ['Lo he construido', '¡Atrapo 10 manzanas!', 'Reto: pon «fijar tamaño al 50 %» en el cuenco'],
+};
+
+const balloonGuide: LessonGuide = {
+  steps: [
+    {
+      ...flagStep,
+      tab: { icon: '🎈', label: 'Globo' },
+      title: 'El globo y la variable puntos',
+      speak: 'Paso 1. Abajo a la derecha, pulsa «Elige un objeto» y elige Balloon1. En la casilla «Objeto», llámalo Globo. Ve a Variables, el color naranja oscuro. Pulsa «Crear una variable», escribe puntos y pulsa «Aceptar». Pon la bandera y debajo «dar a puntos el valor 0».',
+      hint: { category: 'variables' },
+      add: [flagBlock, setVarBlock('set', 'puntos', '0')],
+      newBlockId: 'set',
+      stage: {
+        scene: 'still', monitors: [{ name: 'puntos', value: '0' }], badge: '🏆 0',
+        label: 'El globo y el marcador de puntos a 0',
+        see: 'Arriba a la izquierda ves «puntos». Al pulsar 🏁 se pone a 0.',
+      },
+    },
+    {
+      tab: { icon: '🎲', label: 'Salta' },
+      title: '«por siempre»: a otro sitio cada segundo',
+      speak: 'Paso 2. Ve a Control y engancha «por siempre». Mete dentro «ir a posición aleatoria», de Movimiento, y debajo «esperar 1 segundos».',
+      hint: { category: 'control' },
+      add: [foreverBlock(), within(goToBlock('random', 'posición aleatoria'), 'forever'), within(waitBlock('wait', '1'), 'forever')],
+      newBlockId: 'forever',
+      stage: {
+        scene: 'still', appear: 0, monitors: [{ name: 'puntos', value: '0' }], badge: '🎲 ⏱ 1 s',
+        label: 'El globo salta a otro sitio cada segundo',
+        see: 'Pulsa 🏁: ¡el globo salta de sitio cada segundo!',
+      },
+    },
+    {
+      tab: { icon: '👆', label: 'Clic' },
+      title: '«al hacer clic en este objeto»: ¡suma 1!',
+      speak: 'Paso 3. Ve a Eventos y arrastra «al hacer clic en este objeto». Debajo, de Variables, «sumar a puntos 1». Pulsa la bandera y pincha el globo.',
+      hint: { category: 'events' },
+      add: [
+        { id: 'clickme', shape: 'hat', category: 'events', parts: ['al hacer clic en este objeto'] },
+        addVarBlock('add', 'puntos', '1'),
+      ],
+      newBlockId: 'clickme',
+      stage: {
+        scene: 'still', monitors: [{ name: 'puntos', value: '1' }], badge: '👆 +1',
+        label: 'Pinchas el globo y puntos sube a 1',
+        see: 'Cada vez que pinchas el globo, ¡puntos sube 1!',
+      },
+    },
+    {
+      tab: { icon: '💥', label: '¡Pum!' },
+      title: '«iniciar sonido Pop» y a otro sitio',
+      speak: 'Paso 4. Ve a Sonido, el color rosa. Engancha «iniciar sonido Pop» debajo de «sumar». Debajo, de Movimiento, «ir a posición aleatoria».',
+      hint: { category: 'sound' },
+      add: [startSoundBlock('pop', 'Pop'), goToBlock('random-2', 'posición aleatoria')],
+      newBlockId: 'pop',
+      stage: {
+        scene: 'sound', monitors: [{ name: 'puntos', value: '2' }], badge: '💥 ¡pum!',
+        label: 'El globo suena pop y salta a otro sitio',
+        see: '¡Pum! Suena y el globo se escapa a otro sitio.',
+      },
+    },
+    playStep({
+      title: 'Juego: ¡consigue 10 puntos!',
+      speak: 'Paso 5. ¡A jugar! Pulsa la bandera y pincha el globo muchas veces. Cada globo es un punto. ¿Llegas a 10 puntos?',
+      hint: { icon: '👆', text: 'Pincha el globo en el escenario' },
+      add: [],
+      stage: {
+        scene: 'still', appear: 0, monitors: [{ name: 'puntos', value: '10' }], badge: '🎮 🏆 10',
+        label: 'El globo salta y el marcador llega a 10 puntos',
+        see: `Consigue 10 puntos. ${earnStars}`,
+      },
+    }),
+  ],
+  stars: ['Lo he construido', '¡Consigo 10 puntos!', 'Reto: cambia 1 por 0.5 en «esperar»'],
+};
+
+const rockGuide: LessonGuide = {
+  steps: [
+    {
+      tab: { icon: '🐱', label: 'Gato' },
+      title: 'Llama Gato al gato y ponlo en el suelo',
+      speak: 'Paso 1. Con el gato elegido, en la casilla «Objeto», cámbiale el nombre por Gato. Pon la bandera y debajo, de Movimiento, «ir a x: 0 y: -100». Así empieza abajo, en el suelo.',
+      hint: { category: 'motion' },
+      add: [flagBlock, gotoBlock('0', '-100')],
+      newBlockId: 'goto',
+      stage: {
+        scene: 'still', hidden: [1], badge: '🎯 y: -100', label: 'El gato abajo, en el suelo',
+        see: 'Pulsa 🏁: el gato se pone abajo.',
+      },
+    },
+    {
+      tab: { icon: '⬆', label: 'Saltar' },
+      title: 'Espacio: sube y baja con «cambiar y»',
+      speak: 'Paso 2. Sigue en el gato. Pon «al presionar tecla espacio», de Eventos. Debajo, «repetir» con un 15. Dentro, de Movimiento, «cambiar y por 10»: sube. Debajo, otro «repetir 15» con «cambiar y por menos 10»: baja.',
+      hint: { category: 'motion' },
+      add: [
+        { id: 'key', shape: 'hat', category: 'events', parts: ['al presionar tecla', { input: 'espacio ▾' }] },
+        repeatBlock('15'), changeYBlock('up', '10', 'repeat'),
+        { ...repeatBlock('15'), id: 'repeat-2' }, changeYBlock('down', '-10', 'repeat-2'),
+      ],
+      newBlockId: 'up',
+      stage: {
+        scene: 'jump', hidden: [1], badge: '⬆ ⬇', label: 'El gato salta: sube y baja',
+        see: 'Pulsa la barra espaciadora: ¡el gato salta!',
+      },
+    },
+    {
+      tab: { icon: '🪨', label: 'Rocas' },
+      title: 'Elige las rocas: pequeñas y a la derecha',
+      speak: 'Paso 3. Pulsa «Elige un objeto» y elige Rocks. En la casilla «Objeto», llámalas Rocas. Con las rocas elegidas, pon la bandera. Debajo, de Apariencia, «fijar tamaño al 50 %». Y de Movimiento, «ir a x: 200 y: -150».',
+      hint: { category: 'looks' },
+      add: [flagAt('flag-rocas'), setSizeBlock('size', '50'), { ...gotoBlock('200', '-150'), id: 'goto-rocas' }],
+      newBlockId: 'size',
+      stage: {
+        scene: 'still', badge: '🪨 50 %', label: 'El gato y las rocas, pequeñas, a la derecha',
+        see: 'Pulsa 🏁: las rocas se hacen pequeñas y se ponen a la derecha.',
+      },
+    },
+    {
+      tab: { icon: '🔁', label: 'Hasta que' },
+      title: '«repetir hasta que ¿tocando Gato?»',
+      speak: 'Paso 4. Sigue en las rocas. Ve a Control y engancha «repetir hasta que». Ve a Sensores y mete «¿tocando puntero del ratón?» en su hueco; en el menú, elige Gato. Dentro, «mover 6 pasos» y «rebotar si toca un borde». Debajo, fuera, «decir ¡Pum! durante 2 segundos».',
+      hint: { category: 'control' },
+      add: [
+        {
+          id: 'until', shape: 'c-block', category: 'control', parts: ['repetir hasta que', { hex: '' }],
+          condition: touchingBlock('touching', 'Gato'),
+        },
+        moveBlock('move', '6', 'until'),
+        { id: 'bounce', shape: 'stack', category: 'motion', parts: ['rebotar si toca un borde'], inside: 'until' },
+        sayBlock('pum', '¡Pum!'),
+      ],
+      newBlockId: 'until',
+      stage: {
+        scene: 'jump', badge: '🪨 ⬅ hasta el gato', label: 'Las rocas ruedan hacia el gato y el gato salta por encima',
+        see: 'Las rocas ruedan hasta que tocan al gato. A la vuelta van boca abajo: es normal.',
+      },
+    },
+    playStep({
+      title: 'Juego: ¡salta las rocas!',
+      speak: 'Paso 5. ¡A jugar! Pulsa la bandera y haz clic en el escenario. Pulsa la barra espaciadora para saltar las rocas. Si te tocan, dicen ¡Pum! y se paran: has perdido. ¿Saltas 10 veces seguidas?',
+      hint: { icon: '⌨️', text: 'La barra espaciadora' },
+      add: [],
+      stage: {
+        scene: 'jump', badge: '🎮 ¡salta!', label: 'El gato salta las rocas que pasan por debajo',
+        see: `Salta las rocas 10 veces seguidas. ${earnStars}`,
+      },
+    }),
+  ],
+  stars: ['Lo he construido', '¡Salto 10 rocas seguidas!', 'Reto: cambia 6 por 8 en las rocas'],
+};
+
+const clockGuide: LessonGuide = {
+  steps: [
+    {
+      tab: { icon: '🥣', label: 'Cuenco' },
+      title: 'Manzana y cuenco: el cuenco sigue al ratón',
+      speak: 'Paso 1. Como en Atrapa la manzana: pulsa «Elige un objeto» y elige Apple. En la casilla «Objeto», llámala Manzana. Elige Bowl y llámalo Cuenco. En el cuenco, pon la bandera y «por siempre» con «ir a puntero del ratón» dentro.',
+      hint: { category: 'motion' },
+      add: bowlScript,
+      newBlockId: 'follow',
+      stage: {
+        scene: 'still', badge: '🥣 ➡ 🖱️', label: 'La manzana y el cuenco; el cuenco sigue al ratón',
+        see: 'Pulsa 🏁 y mueve el ratón: el cuenco lo sigue.',
+      },
+    },
+    {
+      tab: { icon: '🏆', label: 'Puntos' },
+      title: 'En la manzana: puntos a 0 y a cualquier sitio',
+      speak: 'Paso 2. Haz clic en la manzana. Ve a Variables, pulsa «Crear una variable» y escribe puntos. Pon la bandera, «dar a puntos el valor 0» y «por siempre» con «ir a posición aleatoria» dentro.',
+      hint: { category: 'variables' },
+      add: [
+        flagAt('flag-manzana'), setVarBlock('set', 'puntos', '0'), foreverBlock('forever-manzana'),
+        within(goToBlock('random', 'posición aleatoria'), 'forever-manzana'),
+      ],
+      newBlockId: 'set',
+      stage: {
+        scene: 'still', appear: 0, monitors: [{ name: 'puntos', value: '0' }], badge: '🎲 💨',
+        label: 'La manzana salta de sitio sin parar',
+        see: 'Pulsa 🏁: ¡la manzana salta sin parar! Le falta esperar.',
+      },
+    },
+    {
+      tab: { icon: '⏳', label: 'Esperar hasta' },
+      title: '«esperar hasta que ¿tocando Cuenco?» y suma 1',
+      speak: 'Paso 3. Ve a Control. Mete «esperar hasta que» debajo de «ir a posición aleatoria». Ve a Sensores y mete «¿tocando puntero del ratón?» en su hueco; en el menú, elige Cuenco. Debajo, de Variables, «sumar a puntos 1».',
+      hint: { category: 'control' },
+      add: [
+        {
+          id: 'until', shape: 'stack', category: 'control', parts: ['esperar hasta que', { hex: '' }],
+          condition: touchingBlock('touching', 'Cuenco'), inside: 'forever-manzana',
+        },
+        within(addVarBlock('add', 'puntos', '1'), 'forever-manzana'),
+      ],
+      newBlockId: 'until',
+      stage: {
+        scene: 'still', appear: 0, monitors: [{ name: 'puntos', value: '1' }], badge: '🥣 ✅ +1',
+        label: 'La manzana espera al cuenco; cuando la toca, puntos sube 1 y la manzana salta',
+        see: 'La manzana espera quieta hasta que llega el cuenco. Entonces: ¡puntos + 1 y a otro sitio!',
+      },
+    },
+    {
+      tab: { icon: '⏱', label: 'Tiempo' },
+      title: 'La variable tiempo: de 30 a 0',
+      speak: 'Paso 4. Sigue en la manzana. Pulsa «Crear una variable» y escribe tiempo. Pon otra bandera, «dar a tiempo el valor 30» y «repetir 30». Dentro, «esperar 1 segundos» y «sumar a tiempo menos 1».',
+      hint: { category: 'variables' },
+      add: [
+        flagAt('flag-tiempo'), setVarBlock('set-time', 'tiempo', '30'), repeatBlock('30'),
+        within(waitBlock('wait', '1'), 'repeat'), within(addVarBlock('add-time', 'tiempo', '-1'), 'repeat'),
+      ],
+      newBlockId: 'add-time',
+      stage: {
+        scene: 'still', monitors: [{ name: 'puntos', value: '3' }, { name: 'tiempo', value: '27' }], badge: '⏱ 30, 29, 28…',
+        label: 'El tiempo baja de uno en uno',
+        see: 'Cada segundo, tiempo baja 1: 30, 29, 28…',
+      },
+    },
+    playStep({
+      title: '«detener todos» y ¡a jugar!',
+      speak: 'Paso 5. Engancha «detener todos», de Control, debajo de «repetir 30», fuera de su boca. ¡A jugar! Pulsa la bandera y atrapa manzanas con el cuenco. Cuando tiempo llega a 0, todo se para. ¿Consigues 15 puntos?',
+      hint: { category: 'control' },
+      add: [stopBlock],
+      newBlockId: 'stop',
+      stage: {
+        scene: 'still', monitors: [{ name: 'puntos', value: '15' }, { name: 'tiempo', value: '0' }], badge: '🛑 ¡tiempo!',
+        label: 'El tiempo llega a 0 y el juego se para con 15 puntos',
+        see: `Consigue 15 puntos antes de que tiempo llegue a 0. ${earnStars}`,
+      },
+    }),
+  ],
+  stars: ['Lo he construido', '¡15 puntos a tiempo!', 'Reto: cambia 30 por 20 en los dos sitios'],
+};
+
+const fishGuide: LessonGuide = {
+  steps: [
+    {
+      tab: { icon: '🦀', label: 'Cangrejo' },
+      title: 'El pez y el cangrejo, que persigue al pez',
+      speak: 'Paso 1. Pulsa «Elige un objeto» y elige Fish. En la casilla «Objeto», llámalo Pez. Elige Crab y llámalo Cangrejo. En el cangrejo, pon la bandera, «ir a x: 150 y: -100» y «por siempre». Dentro, «apuntar hacia», con Pez en su menú, y «mover 2 pasos».',
+      hint: { category: 'motion' },
+      add: [
+        flagBlock, gotoBlock('150', '-100'), foreverBlock(),
+        within(towardsBlock('towards', 'Pez'), 'forever'), moveBlock('move', '2', 'forever'),
+      ],
+      newBlockId: 'towards',
+      stage: {
+        scene: 'still', badge: '🦀 ➡ 🐟', label: 'El cangrejo va despacito hacia el pez',
+        see: 'Pulsa 🏁: el cangrejo va despacito hacia el pez.',
+      },
+    },
+    {
+      tab: { icon: '🐟', label: 'Pez' },
+      title: 'El pez: puntos a 0 y sigue al ratón',
+      speak: 'Paso 2. Haz clic en el pez. Ve a Variables, pulsa «Crear una variable» y escribe puntos. Pon la bandera y «dar a puntos el valor 0». Debajo, «por siempre» con «apuntar hacia puntero del ratón» y «mover 4 pasos».',
+      hint: { category: 'variables' },
+      add: [
+        flagAt('flag-pez'), setVarBlock('set', 'puntos', '0'), foreverBlock('forever-pez'),
+        within(towardsBlock('towards-pez', 'puntero del ratón'), 'forever-pez'), moveBlock('move-pez', '4', 'forever-pez'),
+      ],
+      newBlockId: 'set',
+      stage: {
+        scene: 'walk', monitors: [{ name: 'puntos', value: '0' }], badge: '🐟 ➡ 🖱️',
+        label: 'El pez nada hacia el puntero del ratón',
+        see: 'Mueve el ratón: ¡el pez lo sigue!',
+      },
+    },
+    {
+      tab: { icon: '🔀', label: 'Si… si no' },
+      title: '«si ¿tocando Cangrejo? entonces … si no»',
+      speak: 'Paso 3. Ve a Control. Mete «si entonces, si no» dentro de «por siempre», debajo de «mover». Ve a Sensores y mete «¿tocando puntero del ratón?» en su hueco; en el menú, elige Cangrejo. En la boca de arriba: «decir ¡Ay! durante 1 segundos», «dar a puntos el valor 0» e «ir a x: -150 y: 0».',
+      hint: { category: 'control' },
+      add: [
+        {
+          id: 'ifelse', shape: 'c-else', category: 'control', parts: ['si', { hex: '' }, 'entonces'],
+          condition: touchingBlock('touching', 'Cangrejo'), inside: 'forever-pez',
+        },
+        within(sayBlock('ay', '¡Ay!', '1'), 'ifelse'), within(setVarBlock('reset', 'puntos', '0'), 'ifelse'),
+        within({ ...gotoBlock('-150', '0'), id: 'start' }, 'ifelse'),
+      ],
+      newBlockId: 'ifelse',
+      stage: {
+        scene: 'still', bubbles: [{ sprite: 0, text: '¡Ay!' }], monitors: [{ name: 'puntos', value: '0' }], badge: '🦀 ✅ ¡Ay!',
+        label: 'El cangrejo toca al pez: el pez dice ¡Ay! y puntos vuelve a 0',
+        see: 'Si el cangrejo lo toca: «¡Ay!», puntos a 0 y el pez vuelve a empezar.',
+      },
+    },
+    {
+      tab: { icon: '😋', label: 'Si no: come' },
+      title: 'En «si no»: «sumar a puntos 1»',
+      speak: 'Paso 4. Ve a Variables. Mete «sumar a puntos 1» en la boca de abajo, la de «si no». Si el cangrejo no lo toca, el pez come: ¡suma puntos!',
+      hint: { category: 'variables' },
+      add: [within(addVarBlock('add', 'puntos', '1'), 'ifelse', 'else')],
+      newBlockId: 'add',
+      stage: {
+        scene: 'walk', monitors: [{ name: 'puntos', value: '120' }], badge: '❌ 🦀 ➜ +1',
+        label: 'El pez nada lejos del cangrejo y puntos sube sin parar',
+        see: 'Mientras el cangrejo no lo toca, ¡puntos sube y sube!',
+      },
+    },
+    playStep({
+      title: 'Juego: ¡que no te toque el cangrejo!',
+      speak: 'Paso 5. ¡A jugar! Pulsa la bandera. Mueve el ratón para que el pez nade lejos del cangrejo. Si te toca, puntos vuelve a 0. ¿Llegas a 500 puntos?',
+      hint: playMouse,
+      add: [],
+      stage: {
+        scene: 'walk', monitors: [{ name: 'puntos', value: '500' }], badge: '🎮 🏆 500',
+        label: 'El pez nada lejos del cangrejo y llega a 500 puntos',
+        see: `Llega a 500 puntos sin que te toque el cangrejo. ${earnStars}`,
+      },
+    }),
+  ],
+  stars: ['Lo he construido', '¡Llego a 500 puntos!', 'Reto: cambia 2 por 3 en el cangrejo'],
+};
+
+const mazeStart = (id: string): ScriptBlock => ({ ...gotoBlock('-190', '-130'), id });
+const mazeGuide: LessonGuide = {
+  steps: [
+    {
+      tab: { icon: '🖌️', label: 'Pinta' },
+      title: 'Pinta tu laberinto',
+      speak: 'Paso 1. Abajo a la derecha, haz clic en «Escenario». Arriba, pulsa la pestaña «Fondos». Elige el «Rectángulo», pon el «Relleno» azul y dibuja las paredes. Deja caminos anchos. Pinta un cuadrado verde: la meta.',
+      hint: { icon: '🖌️', text: 'Escenario, pestaña Fondos' },
+      add: [],
+      stage: {
+        scene: 'still', painted: 'maze', hidden: [0], label: 'Un laberinto pintado: paredes azules y una meta verde',
+        see: 'Paredes azules, caminos anchos y una meta verde.',
+      },
+    },
+    {
+      tab: { icon: '🦇', label: 'Murciélago' },
+      title: 'El murciélago, pequeño, en la salida',
+      speak: 'Paso 2. Pulsa «Elige un objeto» y elige Bat. En la casilla «Objeto», llámalo Murciélago. Pon la bandera y, de Apariencia, «fijar tamaño al 40 %». Arrástralo a la salida y engancha «ir a x: y:», de Movimiento: ya trae los números de ese sitio.',
+      hint: { category: 'motion' },
+      add: [flagBlock, setSizeBlock('size', '40'), gotoBlock('-190', '-130')],
+      newBlockId: 'goto',
+      stage: {
+        scene: 'left', painted: 'maze', badge: '🦇 salida', label: 'El murciélago pequeño en la salida del laberinto',
+        see: 'Pulsa 🏁: el murciélago se hace pequeño y va a la salida.',
+      },
+    },
+    {
+      tab: { icon: '🟦', label: 'Paredes' },
+      title: '«si ¿tocando el color azul?»: ¡a la salida!',
+      speak: 'Paso 3. De Control, engancha «por siempre» y mete dentro «si entonces». Ve a Sensores y mete «¿tocando el color?» en su hueco. Haz clic en su color, pulsa el cuentagotas de abajo y toca una pared azul. Dentro de «si», «ir a x: y:» con los números de la salida.',
+      hint: { category: 'control' },
+      add: [foreverBlock(), ifBlock('wall', colourBlock('wall-colour', '🟦', 'azul'), 'forever'), within(mazeStart('restart'), 'wall')],
+      newBlockId: 'wall',
+      stage: {
+        scene: 'left', painted: 'maze', badge: '🟦 ➜ salida', label: 'Si el murciélago toca una pared azul, vuelve a la salida',
+        see: 'Pulsa 🏁 y arrastra el murciélago a una pared: ¡vuelve a la salida!',
+      },
+    },
+    {
+      tab: { icon: '⬆', label: 'Flechas' },
+      title: 'Las 4 flechas mueven al murciélago',
+      speak: 'Paso 4. Como en Teclas mágicas: «al presionar tecla flecha derecha», «apuntar en dirección 90» y «mover 5 pasos». Haz lo mismo con flecha izquierda y menos 90, flecha arriba y 0, flecha abajo y 180. Truco: clic derecho y «Duplicar».',
+      hint: { category: 'events' },
+      add: [
+        ...steerScript('derecha', '90', '5'), ...steerScript('izquierda', '-90', '5'),
+        ...steerScript('arriba', '0', '5'), ...steerScript('abajo', '180', '5'),
+      ],
+      newBlockId: 'key-derecha',
+      stage: {
+        scene: 'arrows', painted: 'maze', badge: '⬆ ⬇ ⬅ ➡', label: 'El murciélago vuela por el laberinto con las flechas',
+        see: 'Con las flechas, el murciélago vuela por los caminos.',
+      },
+    },
+    playStep({
+      title: 'La meta verde y ¡a jugar!',
+      speak: 'Paso 5. Mete otro «si entonces» dentro de «por siempre», con «¿tocando el color?». Con el cuentagotas, toca la meta verde. Dentro, «decir ¡He ganado! durante 2 segundos» y «detener todos». ¡A jugar! Lleva al murciélago a la meta sin tocar las paredes.',
+      hint: { category: 'control' },
+      add: [
+        ifBlock('goal', colourBlock('goal-colour', '🟩', 'verde'), 'forever'),
+        within(sayBlock('won', '¡He ganado!'), 'goal'), within(stopBlock, 'goal'),
+      ],
+      newBlockId: 'goal',
+      stage: {
+        scene: 'still', painted: 'maze', bubbles: [{ sprite: 0, text: '¡He ganado!' }], badge: '🟩 ¡meta!',
+        label: 'El murciélago llega a la meta verde y dice ¡He ganado!',
+        see: `Llega a la meta sin tocar las paredes. ${earnStars}`,
+      },
+    }),
+  ],
+  stars: ['Lo he construido', '¡Llego a la meta!', 'Reto: pinta un laberinto más difícil'],
+};
+
 type LessonData = Omit<Lesson, 'number'>;
 
 /** Numbers the lessons of a path 1..N in the order they are listed. */
@@ -1168,6 +1786,7 @@ export const juegos: Lesson[] = numbered([
       forever,
     ],
     assets: ['gato'],
+    guide: borderGuide,
   },
   {
     id: 'atrapa-al-raton', title: 'Atrapa al ratón', icon: '🖱️',
@@ -1178,6 +1797,7 @@ export const juegos: Lesson[] = numbered([
       ifThen,
     ],
     assets: ['gato'],
+    guide: chaseGuide,
   },
   {
     id: 'atrapa-la-manzana', title: 'Atrapa la manzana', icon: '🍎',
@@ -1188,6 +1808,7 @@ export const juegos: Lesson[] = numbered([
       ifThen,
     ],
     assets: ['manzana', 'cuenco'],
+    guide: appleGuide,
   },
   {
     id: 'explota-globos', title: 'Explota globos', icon: '🎈',
@@ -1198,6 +1819,7 @@ export const juegos: Lesson[] = numbered([
       { label: 'sumar a puntos 1', category: 'variables' },
     ],
     assets: ['globo'],
+    guide: balloonGuide,
   },
   {
     id: 'salta-la-roca', title: 'Salta la roca', icon: '🪨',
@@ -1208,6 +1830,7 @@ export const juegos: Lesson[] = numbered([
       { label: 'al presionar tecla espacio', category: 'events', introducedIn: 'teclas-magicas' },
     ],
     assets: ['gato', 'rocas'],
+    guide: rockGuide,
   },
   {
     id: 'contrarreloj', title: 'Contrarreloj', icon: '⏳',
@@ -1218,6 +1841,7 @@ export const juegos: Lesson[] = numbered([
       addToVar('tiempo', '-1'),
     ],
     assets: ['manzana', 'cuenco'],
+    guide: clockGuide,
   },
   {
     id: 'pez-hambriento', title: 'Pez hambriento', icon: '🐟',
@@ -1227,6 +1851,7 @@ export const juegos: Lesson[] = numbered([
       { label: '¿tocando Cangrejo?', category: 'sensing', introducedIn: 'atrapa-la-manzana' },
     ],
     assets: ['pez', 'cangrejo'],
+    guide: fishGuide,
   },
   {
     id: 'laberinto', title: 'Laberinto', icon: '🌀',
@@ -1237,6 +1862,7 @@ export const juegos: Lesson[] = numbered([
       ifThen,
     ],
     assets: ['murcielago'],
+    guide: mazeGuide,
   },
 ]);
 

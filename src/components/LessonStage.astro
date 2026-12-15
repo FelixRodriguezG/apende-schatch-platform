@@ -8,6 +8,10 @@
  * Looks and sound scenes (bubbles, hidden or appearing sprites, notes, size,
  * colour, backdrop switch) draw every visible sprite as an "actor"; with
  * reduced motion they show the end state without moving.
+ * Games add variable monitors (top left, like Scratch), a backdrop the child
+ * paints (`painted`) and the `jump` scene, where the other sprites roll past
+ * under the jumping main sprite; with reduced motion it stays in the air
+ * with the obstacle right underneath.
  */
 import type { StageView } from '../data/lessons.ts';
 import type { ScratchAsset } from '../data/assets.ts';
@@ -22,23 +26,29 @@ const backdrop = backdrops[shown];
 const nextBackdrop = view.scene === 'backdrop' && backdrops.length > 1
   ? backdrops[(shown + 1) % backdrops.length] : undefined;
 const effects = ['sound', 'grow', 'pulse', 'color'];
-const actors = effects.includes(view.scene) || view.scene === 'backdrop' || !!view.bubbles?.length
-  || !!view.hidden?.length || view.appear !== undefined;
+/* `jump` is a motion scene even when a sprite is still hidden. */
+const actors = view.scene !== 'jump' && (effects.includes(view.scene) || view.scene === 'backdrop'
+  || !!view.bubbles?.length || !!view.hidden?.length || view.appear !== undefined);
 const focus = view.focus ?? 0;
 const cast = sprites.map((sprite, i) => ({ sprite, i })).filter(({ i }) => !view.hidden?.includes(i));
 const main = sprites[0];
-const others = sprites.slice(1);
+const others = sprites.slice(1).filter((_, i) => !view.hidden?.includes(i + 1));
 const second = main?.costumes?.[0];
-const motion = ['left', 'walk', 'hop', 'return', 'turn', 'bounce', 'arrows'].includes(view.scene);
+const motion = ['left', 'walk', 'hop', 'return', 'turn', 'bounce', 'arrows', 'jump'].includes(view.scene);
 const ghost = ['walk', 'hop', 'return'].includes(view.scene);
 ---
 <div class="stage-bar" aria-hidden="true"><span>🏁</span><span>🛑</span></div>
 <div
-  class:list={['stage', { backdrop: !!backdrop }]}
+  class:list={['stage', { backdrop: !!backdrop, maze: view.painted === 'maze' }]}
   role="img" aria-label={view.label} data-scene={view.scene}
   style={backdrop ? `background-image:url(${backdrop.file})` : undefined}
 >
   {nextBackdrop && <span class="next-backdrop" style={`background-image:url(${nextBackdrop.file})`}></span>}
+  {!!view.monitors?.length && (
+    <span class="monitors">
+      {view.monitors.map((monitor) => <span class="monitor">{monitor.name} <b>{monitor.value}</b></span>)}
+    </span>
+  )}
   {actors ? cast.map(({ sprite, i }) => {
     const bubble = view.bubbles?.find((b) => b.sprite === i);
     const acts = i === focus && effects.includes(view.scene);
@@ -79,7 +89,7 @@ const ghost = ['walk', 'hop', 'return'].includes(view.scene);
     </>
   ))}
   {!actors && view.scene !== 'two-costumes' && others.map((sprite) => (
-    <img class="pose" src={sprite.file} alt="" width="120" height="126" />
+    <img class:list={['pose', { roll: view.scene === 'jump' }]} src={sprite.file} alt="" width="120" height="126" />
   ))}
   {view.badge && <span class="zas">{view.badge}</span>}
 </div>
@@ -143,6 +153,12 @@ const ghost = ['walk', 'hop', 'return'].includes(view.scene);
     95% { transform: translateX(-100%) rotate(180deg); }
     100% { transform: translateX(-100%) rotate(0deg); }
   }
+  /* Jump: up and down while the obstacle rolls under it (right under at ~50%). */
+  .stage[data-scene='jump'] { overflow: hidden; }
+  .m-jump { animation: jump 3s ease-in-out infinite; }
+  .roll { object-position: bottom; animation: roll 3s linear infinite; }
+  @keyframes jump { 0%, 32% { transform: none; } 44%, 56% { transform: translateY(-70%); } 68%, 100% { transform: none; } }
+  @keyframes roll { 0% { transform: translateX(140%); } 100% { transform: translateX(-380%); } }
   @keyframes arrows {
     0% { transform: translate(-50%, 0) rotate(0deg); }
     20% { transform: translate(50%, 0) rotate(0deg); }
@@ -200,11 +216,31 @@ const ghost = ['walk', 'hop', 'return'].includes(view.scene);
     45% { transform: scale(1.15); opacity: 1; }
     55%, 100% { transform: none; }
   }
+  /* Variable monitors, as Scratch draws them in the stage corner: name + orange value. */
+  .monitors { position: absolute; z-index: 3; top: 10px; left: 10px; display: grid; gap: 6px; justify-items: start; }
+  .monitor {
+    display: inline-flex; align-items: center; gap: 8px; padding: 3px 4px 3px 10px;
+    font-size: 16px; font-weight: 800; color: var(--ink);
+    background: var(--card); border: 2px solid var(--line); border-radius: 8px;
+  }
+  .monitor b { min-width: 40px; padding: 1px 8px; text-align: center; border-radius: 6px; background: var(--variables); }
+  /* The maze the child paints: blue walls (a zigzag path) and a green goal top right. */
+  .stage.maze {
+    --wall: #2f6fdf; --goal: #2fa84f;
+    background:
+      linear-gradient(var(--wall), var(--wall)) 0 62% / 70% 7% no-repeat,
+      linear-gradient(var(--wall), var(--wall)) 100% 30% / 70% 7% no-repeat,
+      linear-gradient(var(--goal), var(--goal)) 96% 6% / 14% 18% no-repeat,
+      var(--card);
+  }
+  .maze .pose { width: 64px; height: 66px; }
   .see { font-size: 20px; line-height: 1.45; font-weight: 700; margin: 14px 0 0; }
   @media (prefers-reduced-motion: reduce) {
     .dance, .c1, .c2 { animation: none; }
     .c2 { opacity: 0; }
-    .m-walk, .m-hop, .m-return, .m-turn, .m-bounce, .m-arrows { animation: none; }
+    .m-walk, .m-hop, .m-return, .m-turn, .m-bounce, .m-arrows, .m-jump, .roll { animation: none; }
+    .m-jump { transform: translateY(-70%); }
+    .roll { transform: translateX(-117%); }
     .m-walk, .m-hop { transform: translateX(100%); }
     .m-turn { transform: rotate(15deg); }
     .next-backdrop, .notes, .fx-sound, .fx-grow, .fx-pulse, .fx-color, .fx-appear { animation: none; }

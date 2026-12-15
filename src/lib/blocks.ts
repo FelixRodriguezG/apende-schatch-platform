@@ -30,12 +30,19 @@ export function cardsForLabel(cards: BlockCard[], label: string): BlockCard[] {
   return cards.filter((card) => card.labels.includes(label));
 }
 
+/**
+ * Colour swatches, as in «¿tocando el color 🟦?»: the colour is picked in the
+ * editor like any other value, so it is an input, not part of the block.
+ */
+const colourSwatches = new Set(['🟥', '🟧', '🟨', '🟩', '🟦', '🟪', '🟫', '⬛', '⬜']);
+
 /** A drawn block without its input values: its shape, words, icons and slots. */
 function blockSkeleton(shape: BlockShape, parts: BlockPart[]): string {
   const piece = (part: BlockPart) =>
     typeof part === 'string' ? `w:${part}`
     : 'input' in part ? 'input'
     : 'hex' in part ? 'hex'
+    : colourSwatches.has(part.icon) ? 'input'
     : `icon:${part.icon}`;
   return [shape, ...parts.map(piece)].join('|');
 }
