@@ -1,0 +1,58 @@
+---
+/*
+ * Scratch Cat helper: appears when a read-aloud button is pressed and shows,
+ * written in a speech bubble, the same text the voice says.
+ * The Scratch Cat (public/scratch-cat.svg, official Scratch costume) is a
+ * trademark of the Scratch Foundation; used here for private teaching.
+ */
+---
+<div class="helper" id="cat-helper" hidden>
+  <div class="bubble" role="status" aria-live="polite">
+    <p id="cat-helper-text"></p>
+    <div class="actions">
+      <button type="button" id="cat-helper-again" aria-label="Escuchar otra vez">🔁 Otra vez</button>
+      <button type="button" class="close" id="cat-helper-close" aria-label="Cerrar">✕</button>
+    </div>
+  </div>
+  <img class="cat" src="/scratch-cat.svg" alt="" width="150" height="158" />
+</div>
+
+<style>
+  .helper {
+    position: fixed; right: 24px; bottom: 16px; z-index: 10;
+    display: flex; align-items: flex-end; gap: 8px; max-width: min(560px, calc(100vw - 32px));
+    animation: enter .25s ease-out;
+  }
+  .helper[hidden] { display: none; }
+  .bubble {
+    position: relative; background: var(--card); border: 3px solid var(--line); border-radius: 28px;
+    padding: 18px 20px; box-shadow: 0 8px 0 var(--line); margin-bottom: 70px;
+  }
+  /* Tail pointing at the cat. */
+  .bubble::after {
+    content: ''; position: absolute; right: -16px; bottom: 26px; width: 24px; height: 24px;
+    background: var(--card); border-right: 3px solid var(--line); border-bottom: 3px solid var(--line);
+    transform: rotate(-45deg);
+  }
+  p { margin: 0 0 12px; font-size: 24px; font-weight: 700; line-height: 1.4; color: var(--ink); }
+  .actions { display: flex; gap: 10px; }
+  button {
+    font: inherit; font-size: 18px; font-weight: 800; min-height: 48px; padding: 0 16px;
+    border-radius: 18px; border: 3px solid var(--line); background: #fff; color: var(--ink); cursor: pointer;
+  }
+  button[hidden] { display: none; }
+  .close { margin-left: auto; min-width: 48px; }
+  .cat { width: 150px; height: auto; flex: none; }
+  .talking .cat { animation: talk .6s ease-in-out infinite; }
+  @keyframes enter { from { transform: translateY(40px); opacity: 0; } }
+  @keyframes talk { 50% { transform: translateY(-6px) rotate(-3deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .helper, .talking .cat { animation: none; }
+  }
+  @media (max-width: 600px) {
+    .helper { right: 8px; left: 8px; bottom: 8px; max-width: none; }
+    .cat { width: 96px; }
+    .bubble { margin-bottom: 44px; }
+    p { font-size: 20px; }
+  }
+</style>

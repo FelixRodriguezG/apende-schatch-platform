@@ -5,17 +5,54 @@ const { text } = Astro.props;
 <button class="speak" type="button" aria-label="Leer en voz alta" data-speak={text}>🔊</button>
 
 <script>
+  // The Scratch Cat helper (CatHelper.astro, in the Base layout) shows the
+  // text written while the voice reads it. Without speech synthesis the cat
+  // still appears with the written text.
+  const helper = document.getElementById('cat-helper');
+  const textEl = document.getElementById('cat-helper-text');
+  const again = document.getElementById('cat-helper-again');
+  const close = document.getElementById('cat-helper-close');
+  const canSpeak = 'speechSynthesis' in window;
+  let lastButton: HTMLButtonElement | null = null;
+  let current = '';
+
+  function speak(text: string) {
+    if (!canSpeak || !helper) return;
+    speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'es-ES';
+    utterance.rate = 0.85;
+    utterance.onstart = () => helper.classList.add('talking');
+    utterance.onend = utterance.onerror = () => helper.classList.remove('talking');
+    speechSynthesis.speak(utterance);
+  }
+
+  function show(text: string) {
+    if (!helper || !textEl) return;
+    current = text;
+    textEl.textContent = text;
+    helper.hidden = false;
+    speak(text);
+  }
+
+  function hide() {
+    if (!helper || helper.hidden) return;
+    if (canSpeak) speechSynthesis.cancel();
+    helper.classList.remove('talking');
+    helper.hidden = true;
+    lastButton?.focus();
+  }
+
   for (const button of document.querySelectorAll<HTMLButtonElement>('[data-speak]')) {
-    if (!('speechSynthesis' in window)) {
-      button.hidden = true;
-      continue;
-    }
     button.addEventListener('click', () => {
-      speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(button.dataset.speak);
-      utterance.lang = 'es-ES';
-      utterance.rate = 0.85;
-      speechSynthesis.speak(utterance);
+      lastButton = button;
+      show(button.dataset.speak ?? '');
     });
   }
+  if (again) again.hidden = !canSpeak;
+  again?.addEventListener('click', () => speak(current));
+  close?.addEventListener('click', hide);
+  document.addEventListener('keydown', ({ key }) => {
+    if (key === 'Escape') hide();
+  });
 </script>
