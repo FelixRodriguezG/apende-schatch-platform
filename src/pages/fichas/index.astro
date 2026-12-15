@@ -1,0 +1,406 @@
+---
+/*
+ * Block review cards (artboard design/fichas-bloques/01-album-cromos):
+ * every block of the curriculum as a card, in album pages by Scratch color.
+ * A card is learned when the lesson that first teaches it has a star; the
+ * child marks the ones he knows with "¡Me lo sé!" (src/lib/blocks.ts).
+ */
+import Base from '../../layouts/Base.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import ReadAloud from '../../components/ReadAloud.astro';
+import ScratchBlock from '../../components/ScratchBlock.astro';
+import { blockCards, paletteOrder, type FxPart } from '../../data/blocks.ts';
+import { categoryNames } from '../../data/lessons.ts';
+import { assetById } from '../../data/assets.ts';
+import { paths } from '../../data/paths.ts';
+import { cardName, countLabels, resolveCards, speakText } from '../../lib/blocks.ts';
+
+const cards = resolveCards(blockCards, paths);
+const pages = paletteOrder
+  .map((category) => ({ category, name: categoryNames[category], cards: cards.filter((c) => c.category === category) }))
+  .filter((page) => page.cards.length > 0);
+const pathLessons = paths.map((p) => ({ id: p.id, lessonIds: p.lessons.map((l) => l.id) }));
+const [haveText, knownText] = countLabels({ total: cards.length, learned: 0, known: 0 });
+const intro =
+  'Este es tu álbum de bloques. Cada ficha es un bloque de Scratch. ' +
+  'Pulsa el altavoz de una ficha para oír qué hace. Si ya te lo sabes, pulsa «¡Me lo sé!».';
+
+type SpritePart = Extract<FxPart, { sprite: string }>;
+const sprite = (part: SpritePart) => {
+  const asset = assetById(part.sprite);
+  const file = part.costume ? asset.costumes?.[part.costume - 1] ?? asset.file : asset.file;
+  return { file, backdrop: asset.kind === 'backdrop' };
+};
+---
+<Base title="Fichas de bloques">
+  <SiteHeader
+    title="🧩 Fichas de bloques"
+    kicker="Repaso"
+    stars="⭐ 0"
+    starsLabel="Tienes 0 estrellas"
+    back={{ href: '/', label: '⬅ Caminos' }}
+  />
+
+  <main class="album" data-album data-paths={JSON.stringify(pathLessons)}>
+    <div class="intro">
+      <h2>📒 Mi álbum de bloques</h2>
+      <ReadAloud text={intro} />
+      <p class="count"><span id="count-have">{haveText}</span><span id="count-known">{knownText}</span></p>
+    </div>
+
+    <div class="filters" role="group" aria-label="Ver fichas por color">
+      <button class="chip all" type="button" data-filter="all" aria-pressed="true">
+        Todas <span class="n">{cards.length}</span>
+      </button>
+      {pages.map((page) => (
+        <button class="chip" type="button" data-filter={page.category} data-name={page.name} aria-pressed="false" style={`--c: var(--${page.category})`}>
+          {page.name} <span class="n">{page.cards.length}</span>
+        </button>
+      ))}
+      <button class="know known-only" type="button" id="known-only" aria-pressed="false">
+        <span class="ic" aria-hidden="true">⭐</span> Solo las que me sé
+      </button>
+    </div>
+    <p class="status" id="status" hidden>
+      <span id="status-text"></span>
+      <button class="btn" type="button" id="clear">✕ Ver todas</button>
+    </p>
+    <p class="visually-hidden" role="status" id="status-live"></p>
+
+    <section class="panel empty" id="empty" aria-labelledby="empty-title" hidden>
+      <img class="empty-cat" src="/scratch/cat-a.svg" alt="" width="84" height="88" />
+      <div>
+        <h3 id="empty-title">Aún no has marcado ninguna ficha<span data-where></span>.</h3>
+        <p id="empty-hint">Pulsa «⭐ ¡Me lo sé!» en las fichas que ya sepas.</p>
+        <button class="btn" type="button" id="show-all-known">Ver todas las fichas<span data-where></span></button>
+      </div>
+    </section>
+
+    <div id="album" tabindex="-1">
+      {pages.map((page) => (
+        <section class="page" data-page={page.category} aria-labelledby={`h-${page.category}`} style={`--c: var(--${page.category})`}>
+          <h2 id={`h-${page.category}`}>
+            <span class="dot" aria-hidden="true"></span>{page.name}
+            <small>· <span data-page-learned>0</span> de {page.cards.length} aprendidas</small>
+          </h2>
+          <div class="grid">
+            {page.cards.map((card) => {
+              const name = cardName(card);
+              const lessonHref = `/leccion/${card.lesson.id}/`;
+              const lessonText = `lección ${card.lesson.number} · ${card.lesson.title}`;
+              return (
+                <article
+                  class="card locked" id={card.id} data-card={card.id} data-lesson={card.lesson.id}
+                  data-category={card.category} aria-labelledby={`t-${card.id}`}
+                >
+                  <p class="top">
+                    <span class="dot" aria-hidden="true"></span>{categoryNames[card.category]}
+                    <span class="lockt when-locked">🔒 Aún no</span>
+                    <span class="sticker">⭐ ¡Me la sé!</span>
+                  </p>
+                  <h3 class="visually-hidden" id={`t-${card.id}`}>{name}</h3>
+                  <div class="art" aria-hidden="true">
+                    <ScratchBlock
+                      node={{ block: { id: card.id, shape: card.shape, category: card.category, parts: card.parts }, children: [] }}
+                      emptyText="🧩 aquí dentro"
+                    />
+                  </div>
+                  <div class="when-learned">
+                    <p class="does">👉 {card.does}</p>
+                    <div class="fx" role="img" aria-label={card.fxLabel}>
+                      {card.fx.map((part) => {
+                        if ('sprite' in part) {
+                          const { file, backdrop } = sprite(part);
+                          return <img class:list={['mini', part.pose, { backdrop }]} src={file} alt="" width="52" height="52" loading="lazy" />;
+                        }
+                        if ('icon' in part) return <span>{part.icon}</span>;
+                        if ('word' in part) return <span class="word">{part.word}</span>;
+                        if ('bubble' in part) return <span class="bub">{part.bubble}</span>;
+                        return <kbd>{part.key}</kbd>;
+                      })}
+                    </div>
+                    <p class="from">📘 Lo aprendiste en: <a href={lessonHref}>{lessonText}</a></p>
+                    <div class="acts">
+                      <ReadAloud text={speakText(card, true)} label={`Leer en voz alta: ${name}`} />
+                      <button class="know" type="button" data-know={card.id} aria-pressed="false">
+                        <span class="ic" aria-hidden="true">☆</span> ¡Me lo sé!
+                      </button>
+                    </div>
+                  </div>
+                  <div class="when-locked">
+                    <p class="fx mystery">❓ Sorpresa</p>
+                    <p class="reason">🔒 Lo aprenderás en la <a href={lessonHref}>{lessonText}</a></p>
+                    <div class="acts">
+                      <ReadAloud text={speakText(card, false)} label={`Leer en voz alta: ${name}`} />
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+    </div>
+  </main>
+</Base>
+
+<script>
+  import { parseProgress, STORAGE_KEY } from '../../lib/progress.ts';
+  import { pathSummaries } from '../../lib/paths.ts';
+  import {
+    KNOWN_KEY, albumCounts, cardVisible, countLabels, isLearned, parseKnown, toggleKnown, type AlbumFilter,
+  } from '../../lib/blocks.ts';
+
+  const root = document.querySelector<HTMLElement>('[data-album]')!;
+  const album = document.getElementById('album')!;
+  const cards = [...root.querySelectorAll<HTMLElement>('[data-card]')];
+  const pages = [...root.querySelectorAll<HTMLElement>('[data-page]')];
+  const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const knownOnly = document.getElementById('known-only')!;
+  const status = document.getElementById('status')!;
+  const statusText = document.getElementById('status-text')!;
+  const statusLive = document.getElementById('status-live')!;
+  const empty = document.getElementById('empty')!;
+  const ids = cards.map((card) => card.dataset.card!);
+  const categoryName = (id: string) => chips.find((c) => c.dataset.filter === id)?.dataset.name ?? id;
+
+  function read(key: string): string | null {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null; // Storage blocked: show the album with no progress.
+    }
+  }
+
+  const progress = parseProgress(read(STORAGE_KEY));
+  let known = parseKnown(read(KNOWN_KEY), ids);
+  const filter: AlbumFilter = { category: 'all', knownOnly: false };
+
+  const total = document.getElementById('total')!;
+  const stars = pathSummaries(JSON.parse(root.dataset.paths!), progress).totalStars;
+  total.textContent = `⭐ ${stars}`;
+  total.setAttribute('aria-label', `Tienes ${stars} estrellas`);
+
+  function render() {
+    const counts = albumCounts(cards.map((c) => ({ id: c.dataset.card!, lessonId: c.dataset.lesson! })), progress, known);
+    const [have, knownText] = countLabels(counts);
+    document.getElementById('count-have')!.textContent = have;
+    document.getElementById('count-known')!.textContent = knownText;
+    for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.dataset.filter === filter.category));
+    knownOnly.setAttribute('aria-pressed', String(filter.knownOnly));
+
+    let shown = 0;
+    for (const card of cards) {
+      const learned = isLearned(card.dataset.lesson!, progress);
+      const isKnown = known.includes(card.dataset.card!);
+      card.classList.toggle('locked', !learned);
+      card.classList.toggle('known', learned && isKnown);
+      const button = card.querySelector<HTMLButtonElement>('[data-know]')!;
+      button.setAttribute('aria-pressed', String(isKnown));
+      button.querySelector('.ic')!.textContent = isKnown ? '⭐' : '☆';
+      const visible = cardVisible({ category: card.dataset.category!, learned, known: isKnown }, filter);
+      card.hidden = !visible;
+      if (visible) shown++;
+    }
+    for (const page of pages) {
+      const own = cards.filter((c) => c.dataset.category === page.dataset.page);
+      page.hidden = own.every((c) => c.hidden);
+      page.querySelector('[data-page-learned]')!.textContent = String(own.filter((c) => !c.classList.contains('locked')).length);
+    }
+
+    const where = filter.category === 'all' ? '' : ` de ${categoryName(filter.category)}`;
+    empty.hidden = shown > 0;
+    for (const span of empty.querySelectorAll('[data-where]')) span.textContent = where;
+    document.getElementById('empty-hint')!.textContent = counts.learned > 0
+      ? 'Pulsa «⭐ ¡Me lo sé!» en las fichas que ya sepas.'
+      : 'Gana una ⭐ en una lección y sus fichas se abrirán aquí.';
+
+    const active = filter.category !== 'all' || filter.knownOnly;
+    status.hidden = !active;
+    const what = (filter.category === 'all' ? 'Todas' : categoryName(filter.category)) + (filter.knownOnly ? ' · solo las que me sé' : '');
+    const text = `Viendo: ${what} · ${shown} ${shown === 1 ? 'ficha' : 'fichas'}`;
+    statusText.textContent = text;
+    statusLive.textContent = active ? text : '';
+  }
+
+  function showAll() {
+    filter.category = 'all';
+    filter.knownOnly = false;
+    render();
+  }
+
+  for (const chip of chips) {
+    chip.addEventListener('click', () => {
+      filter.category = chip.dataset.filter!;
+      render();
+    });
+  }
+  knownOnly.addEventListener('click', () => {
+    filter.knownOnly = !filter.knownOnly;
+    render();
+  });
+  document.getElementById('clear')!.addEventListener('click', () => {
+    showAll();
+    chips[0].focus();
+  });
+  document.getElementById('show-all-known')!.addEventListener('click', () => {
+    filter.knownOnly = false;
+    render();
+    album.focus();
+  });
+
+  for (const button of root.querySelectorAll<HTMLButtonElement>('[data-know]')) {
+    button.addEventListener('click', () => {
+      known = toggleKnown(known, button.dataset.know!, ids);
+      try {
+        localStorage.setItem(KNOWN_KEY, JSON.stringify(known));
+      } catch {
+        // Storage blocked: the mark lasts until the page is closed.
+      }
+      render();
+      if (button.closest<HTMLElement>('[data-card]')!.hidden) album.focus();
+    });
+  }
+
+  // /fichas/#<id> (links from Estructuras): make sure the card is on view.
+  function reveal() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const card = cards.find((c) => c.id === id);
+    if (!card) return;
+    if (card.hidden) showAll();
+    card.scrollIntoView({ block: 'start' });
+  }
+  window.addEventListener('hashchange', reveal);
+
+  render();
+  if (location.hash) reveal();
+</script>
+
+<style>
+  .album { display: grid; gap: 20px; padding: 0 32px 40px; }
+  .panel { background: var(--card); border: 3px solid var(--line); border-radius: 28px; box-shadow: 0 8px 0 var(--line); }
+  .dot {
+    display: inline-block; flex: none; width: 24px; height: 24px; border-radius: 50%;
+    background: var(--c); box-shadow: inset 0 -3px rgba(0, 0, 0, .15);
+  }
+  [hidden] { display: none !important; }
+
+  .intro { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .intro h2 { margin: 0; font-size: 26px; }
+  .count { margin: 0 0 0 auto; display: flex; gap: 10px; flex-wrap: wrap; }
+  .count span {
+    background: var(--card); border: 3px solid var(--line); border-radius: 12px; padding: 6px 14px;
+    font-size: 18px; font-weight: 800;
+  }
+
+  .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 19px; font-weight: 800;
+    min-height: 52px; padding: 6px 14px; border-radius: 8px; border: 3px solid transparent;
+    background: var(--c, var(--card)); color: var(--ink); cursor: pointer; box-shadow: inset 0 -4px rgba(0, 0, 0, .15);
+  }
+  .chip.all { --c: var(--card); border-color: var(--line); box-shadow: none; }
+  .chip .n { background: var(--card); border-radius: 999px; padding: 0 10px; font-size: 17px; }
+  /* Chosen filter: dark border + check mark (never color alone). */
+  .chip[aria-pressed='true'] { border-color: var(--ink); }
+  .chip[aria-pressed='true']::before { content: '✓'; }
+  .known-only { margin-left: auto; }
+
+  .know, .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-weight: 800;
+    min-height: 56px; border: 3px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer;
+  }
+  .know { font-size: 19px; padding: 8px 16px; border-radius: 18px; }
+  .know .ic { font-size: 24px; }
+  .know[aria-pressed='true'] { border-color: var(--ok); }
+  .know[aria-pressed='true']::after { content: '✓'; color: var(--ok); font-size: 22px; }
+  .btn { font-size: 20px; padding: 10px 20px; border-radius: 22px; }
+
+  .status {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0; min-height: 56px;
+    font-size: 18px; font-weight: 700; color: var(--muted);
+  }
+
+  .empty { display: flex; align-items: center; gap: 18px; padding: 22px 26px; flex-wrap: wrap; }
+  .empty-cat { width: 84px; height: 88px; flex: none; object-fit: contain; }
+  .empty h3 { margin: 0 0 6px; font-size: 22px; }
+  .empty p { margin: 0 0 12px; font-size: 19px; line-height: 1.4; }
+
+  #album { display: grid; gap: 20px; }
+  #album:focus-visible { outline-offset: 8px; }
+  .page h2 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0 14px; font-size: 24px; }
+  .page h2 small { font-size: 17px; font-weight: 800; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; }
+
+  .card {
+    position: relative; display: flex; flex-direction: column; gap: 12px; padding: 16px 18px 18px;
+    background: var(--card); border: 3px solid var(--line); border-radius: 28px; box-shadow: 0 8px 0 var(--line);
+    scroll-margin-top: 16px;
+  }
+  .card.known { border-color: var(--ok); }
+  .card.locked { border-style: dashed; box-shadow: none; }
+  /* Arriving from /fichas/#<id>: ring the card. */
+  .card:target { outline: 4px dashed var(--focus); outline-offset: 4px; }
+  .when-learned, .when-locked { display: flex; flex-direction: column; gap: 12px; flex: 1; }
+  .card.locked .when-learned, .card:not(.locked) .when-locked, .card:not(.known) .sticker { display: none; }
+  .top { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; margin: 0; }
+  .sticker, .lockt {
+    margin-left: auto; font-size: 16px; font-weight: 800; background: var(--card);
+    border: 3px solid var(--line); border-radius: 12px; padding: 2px 10px;
+  }
+  .sticker { color: var(--ok); border-color: var(--ok); }
+  .lockt { color: var(--muted); }
+
+  /* Drawn block: wraps inside the card instead of overflowing it. */
+  .art { min-height: 116px; display: flex; align-items: center; padding: 12px 6px 16px; max-width: 100%; }
+  .art :global(.blk) { white-space: normal; flex-wrap: wrap; max-width: 100%; }
+  .art :global(.hat) { min-width: min(220px, 100%); }
+  .art :global(.c-top), .art :global(.c-bot) { min-width: min(190px, 100%); }
+  .art :global(.c-bot) { width: min(190px, 100%); }
+  /* Not learned yet: greyed drawing (white + --line edge, --muted text). */
+  .locked .art :global(.blk), .locked .art :global(.c-bot) {
+    background: var(--card); color: var(--muted); box-shadow: inset 0 0 0 3px var(--line);
+  }
+  .locked .art :global(.boolean) { background: var(--line); box-shadow: none; color: var(--ink); }
+  .locked .art :global(.c-mouth) { border-left-color: var(--line); }
+  .locked .art :global(.in) { box-shadow: inset 0 0 0 2px var(--line); color: var(--muted); }
+
+  .does { margin: 0; font-size: 20px; line-height: 1.35; font-weight: 700; }
+  /* Effect strip: tiny stage drawing of what the block does. */
+  .fx {
+    display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 10px;
+    min-height: 88px; margin: 0; padding: 8px 12px; background: var(--sky); border-radius: 12px;
+    font-size: 24px; font-weight: 800;
+  }
+  .mini { width: 52px; height: 52px; flex: none; object-fit: contain; }
+  .mini.backdrop { width: 72px; height: 54px; object-fit: cover; border-radius: 8px; }
+  .faded { opacity: .35; }
+  .turn { transform: rotate(15deg); }
+  .back { transform: scaleX(-1); }
+  .up { transform: translateY(-14px); }
+  .small { transform: scale(.6); }
+  .big { transform: scale(1.2); }
+  .tint { filter: hue-rotate(150deg); }
+  .word, .bub, kbd {
+    font: inherit; font-size: 17px; background: var(--card); border: 3px solid var(--line); padding: 2px 10px;
+  }
+  .word { border-radius: 12px; }
+  .bub { border-radius: 14px; align-self: flex-start; }
+  kbd { border-bottom-width: 6px; border-radius: 10px; padding: 2px 12px; }
+  .fx.mystery { color: var(--muted); font-size: 18px; background: var(--card); border: 3px dashed var(--line); }
+
+  .from, .reason { margin: 0; font-size: 17px; font-weight: 800; color: var(--muted); }
+  .reason { color: var(--ink); background: var(--sky); border-radius: 12px; padding: 4px 12px; }
+  .from a, .reason a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-underline-offset: 3px; }
+  .acts { display: flex; gap: 10px; align-items: center; margin-top: auto; flex-wrap: wrap; }
+
+  @media (max-width: 900px) {
+    .album { padding: 0 16px 28px; }
+    .count, .known-only { margin-left: 0; }
+    .grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .filters { flex-wrap: nowrap; overflow-x: auto; padding: 6px 4px 10px; }
+    .chip, .known-only { flex: none; }
+  }
+</style>

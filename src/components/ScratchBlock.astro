@@ -1,31 +1,46 @@
 ---
 /*
- * A Scratch-looking drawn block: hat, stack or C-block (with the blocks
- * inside its mouth). Text is always --ink for contrast on every category.
+ * A Scratch-looking drawn block: hat, stack, cap, boolean (hexagon),
+ * reporter (rounded) or C-block (with the blocks inside its mouth; `c-else`
+ * adds the «si no» arm with a second, empty mouth). Text is always --ink
+ * for contrast on every category.
  * The block marked new gets a dashed accent ring plus a "¡nuevo!" tag.
  */
 import type { ScriptNode } from '../lib/script.ts';
 
-interface Props { node: ScriptNode; newId?: string }
-const { node, newId } = Astro.props;
+interface Props {
+  node: ScriptNode;
+  newId?: string;
+  /** Words in an empty C-block mouth. */
+  emptyText?: string;
+}
+const { node, newId, emptyText = 'aquí dentro, luego' } = Astro.props;
 const { block, children } = node;
 const isNew = block.id === newId;
 const color = `--c: var(--${block.category})`;
+const isC = block.shape === 'c-block' || block.shape === 'c-else';
 ---
-{block.shape === 'c-block' ? (
+{isC ? (
   <div class:list={['cblk', { new: isNew }]} style={color} data-category={block.category}>
     <div class="blk c-top">
       {block.parts.map((part) =>
         typeof part === 'string' ? <span>{part}</span>
         : 'input' in part ? <span class="in">{part.input}</span>
+        : 'hex' in part ? <span class="hex">{part.hex}</span>
         : <span aria-hidden="true">{part.icon}</span>)}
       {isNew && <span class="newtag">¡nuevo!</span>}
     </div>
     <div class="c-mouth">
       {children.length > 0
-        ? children.map((child) => <Astro.self node={child} newId={newId} />)
-        : <span class="slot">aquí dentro, luego</span>}
+        ? children.map((child) => <Astro.self node={child} newId={newId} emptyText={emptyText} />)
+        : <span class="slot">{emptyText}</span>}
     </div>
+    {block.shape === 'c-else' && (
+      <>
+        <div class="blk c-top c-mid"><span>si no</span></div>
+        <div class="c-mouth"><span class="slot">{emptyText}</span></div>
+      </>
+    )}
     <div class="c-bot"></div>
   </div>
 ) : (
@@ -33,6 +48,7 @@ const color = `--c: var(--${block.category})`;
     {block.parts.map((part) =>
       typeof part === 'string' ? <span>{part}</span>
       : 'input' in part ? <span class="in">{part.input}</span>
+      : 'hex' in part ? <span class="hex">{part.hex}</span>
       : <span aria-hidden="true">{part.icon}</span>)}
     {isNew && <span class="newtag">¡nuevo!</span>}
   </div>
@@ -50,12 +66,25 @@ const color = `--c: var(--${block.category})`;
     background: inherit; border-radius: 0 0 8px 8px; z-index: 1;
   }
   .hat { min-width: 250px; padding-top: 24px; border-radius: 48px 48px 8px 8px / 28px 28px 8px 8px; }
+  /* Cap blocks end a script: nothing hooks below. */
+  .cap::after, .boolean::after, .reporter::after { display: none; }
+  .boolean {
+    border-radius: 0; padding: 10px 30px; box-shadow: none;
+    clip-path: polygon(22px 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 22px 100%, 0 50%);
+  }
+  .reporter { border-radius: 999px; padding: 10px 22px; }
   .in {
     background: var(--card); color: var(--ink); border-radius: 999px; padding: 2px 14px;
     min-width: 44px; text-align: center;
   }
+  /* Hexagon slot where a yes/no block goes. */
+  .hex {
+    display: inline-block; min-width: 52px; min-height: 30px; padding: 2px 16px; background: rgba(0, 0, 0, .15);
+    clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%);
+  }
   .cblk { position: relative; display: flex; flex-direction: column; align-items: flex-start; }
   .c-top { min-width: 210px; border-bottom-left-radius: 0; }
+  .c-mid { border-top-left-radius: 0; }
   .c-mouth {
     border-left: 24px solid var(--c); padding: 8px 0; min-height: 60px;
     display: flex; flex-direction: column; align-items: flex-start;

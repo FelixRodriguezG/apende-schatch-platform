@@ -24,10 +24,14 @@ export function scriptAt(steps: { add: ScriptBlock[] }[], stepIndex: number): Sc
   return top;
 }
 
-/** Words of a block, as read aloud: inputs by value, icons by name. */
-export function blockText(block: ScriptBlock): string {
+/** Words of a block, as read aloud: inputs by value, icons by name, empty hexagon slots as "…". */
+export function blockText(block: Pick<ScriptBlock, 'parts'>): string {
   return block.parts
-    .map((part) => (typeof part === 'string' ? part : 'input' in part ? part.input : part.name))
+    .map((part) =>
+      typeof part === 'string' ? part
+      : 'input' in part ? part.input
+      : 'hex' in part ? part.hex || '…'
+      : part.name)
     .join(' ');
 }
 

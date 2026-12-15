@@ -14,10 +14,19 @@ export const categoryNames: Record<BlockCategory, string> = {
   sensing: 'Sensores', operators: 'Operadores', variables: 'Variables', myblocks: 'Mis bloques',
 };
 
-export type BlockShape = 'hat' | 'stack' | 'c-block';
+/**
+ * Drawn block shapes. `c-else` is the two-mouth «si … si no»; `cap` ends a
+ * script (no notch below); `boolean` and `reporter` are the hexagon and the
+ * rounded value blocks that fit inside other blocks.
+ */
+export type BlockShape = 'hat' | 'stack' | 'c-block' | 'c-else' | 'boolean' | 'reporter' | 'cap';
 
-/** Piece of a drawn block: plain words, a white input bubble, or an icon read aloud by its name. */
-export type BlockPart = string | { input: string } | { icon: string; name: string };
+/**
+ * Piece of a drawn block: plain words, a white input bubble, an icon read
+ * aloud by its name, or a hexagon slot where a yes/no block goes (read as
+ * its text, or "…" when empty).
+ */
+export type BlockPart = string | { input: string } | { icon: string; name: string } | { hex: string };
 
 /** A block the child adds to the script in one step. */
 export interface ScriptBlock {

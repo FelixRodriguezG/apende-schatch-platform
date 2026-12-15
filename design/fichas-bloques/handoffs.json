@@ -3,10 +3,10 @@
   "chosen": "01-album-cromos.html",
   "handoffs": {
     "01-album-cromos.html": {
-      "status": "sent",
+      "status": "in_progress",
       "queued": true,
       "sentAt": "2026-12-15T14:27:20.248Z",
-      "startedAt": null,
+      "startedAt": "2026-12-15T14:48:34.141Z",
       "implementedAt": null,
       "feature": "odd/tasks/aprende-scratch.md"
     }
