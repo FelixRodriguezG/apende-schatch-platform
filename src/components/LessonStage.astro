@@ -3,6 +3,8 @@
  * "En el escenario verás": a drawn Scratch stage with the lesson's official
  * Scratch sprites (and backdrop, when it uses one). The main sprite is the
  * first one; its second costume, when downloaded, is used for "disfraz 2".
+ * Motion scenes move the main sprite with CSS (a faded copy marks where it
+ * starts); with reduced motion it simply stands where it ends up.
  */
 import type { StageView } from '../data/lessons.ts';
 import type { ScratchAsset } from '../data/assets.ts';
@@ -14,6 +16,8 @@ const backdrop = assets.find((a) => a.kind === 'backdrop');
 const main = sprites[0];
 const others = sprites.slice(1);
 const second = main?.costumes?.[0];
+const motion = ['left', 'walk', 'hop', 'return', 'turn', 'bounce', 'arrows'].includes(view.scene);
+const ghost = ['walk', 'hop', 'return'].includes(view.scene);
 ---
 <div class="stage-bar" aria-hidden="true"><span>🏁</span><span>🛑</span></div>
 <div
@@ -39,7 +43,13 @@ const second = main?.costumes?.[0];
       <img class="pose c2" src={second} alt="" width="120" height="126" />
     </span>
   ) : (
-    <img class:list={['pose', { dance: view.scene === 'dance' }]} src={main.file} alt="" width="120" height="126" />
+    <>
+      {ghost && <img class:list={['pose', 'ghost', `g-${view.scene}`]} src={main.file} alt="" width="120" height="126" />}
+      <img
+        class:list={['pose', { dance: view.scene === 'dance' }, motion && `m-${view.scene}`]}
+        src={main.file} alt="" width="120" height="126"
+      />
+    </>
   ))}
   {view.scene !== 'two-costumes' && others.map((sprite) => (
     <img class="pose" src={sprite.file} alt="" width="120" height="126" />
@@ -78,10 +88,52 @@ const second = main?.costumes?.[0];
   .c2 { animation: show-second 1s steps(1) infinite; }
   @keyframes show-first { 50% { opacity: 0; } }
   @keyframes show-second { 0% { opacity: 0; } 50% { opacity: 1; } }
+  /* Motion scenes: approximate moves of the main sprite (rotate = Scratch direction). */
+  .ghost { position: absolute; left: 16px; bottom: 14px; opacity: .3; }
+  .g-return { bottom: auto; top: 16px; }
+  .m-left { transform: translateX(-100%); }
+  .m-walk { animation: walk 2.4s ease-in-out infinite; }
+  .m-hop { animation: hop 5s linear infinite; }
+  .m-return { animation: return 2.4s ease-in-out infinite; }
+  .m-turn { animation: turn 2.4s ease-in-out infinite; }
+  .m-bounce { animation: bounce 4s linear infinite; }
+  .m-arrows { animation: arrows 6s linear infinite; }
+  @keyframes walk { 0%, 15% { transform: translateX(-100%); } 75%, 100% { transform: translateX(100%); } }
+  @keyframes hop {
+    0%, 15% { transform: translateX(-100%); }
+    17%, 30% { transform: translateX(-60%); }
+    32%, 45% { transform: translateX(-20%); }
+    47%, 60% { transform: translateX(20%); }
+    62%, 75% { transform: translateX(60%); }
+    77%, 100% { transform: translateX(100%); }
+  }
+  @keyframes return { 0%, 20% { transform: translate(-100%, -60%); } 70%, 100% { transform: none; } }
+  @keyframes turn { 0%, 20% { transform: none; } 60%, 100% { transform: rotate(15deg); } }
+  @keyframes bounce {
+    0% { transform: translateX(-100%) rotate(0deg); }
+    45% { transform: translateX(100%) rotate(0deg); }
+    50% { transform: translateX(100%) rotate(180deg); }
+    95% { transform: translateX(-100%) rotate(180deg); }
+    100% { transform: translateX(-100%) rotate(0deg); }
+  }
+  @keyframes arrows {
+    0% { transform: translate(-50%, 0) rotate(0deg); }
+    20% { transform: translate(50%, 0) rotate(0deg); }
+    25% { transform: translate(50%, 0) rotate(-90deg); }
+    45% { transform: translate(50%, -60%) rotate(-90deg); }
+    50% { transform: translate(50%, -60%) rotate(-180deg); }
+    70% { transform: translate(-50%, -60%) rotate(-180deg); }
+    75% { transform: translate(-50%, -60%) rotate(-270deg); }
+    95% { transform: translate(-50%, 0) rotate(-270deg); }
+    100% { transform: translate(-50%, 0) rotate(-360deg); }
+  }
   .see { font-size: 20px; line-height: 1.45; font-weight: 700; margin: 14px 0 0; }
   @media (prefers-reduced-motion: reduce) {
     .dance, .c1, .c2 { animation: none; }
     .c2 { opacity: 0; }
+    .m-walk, .m-hop, .m-return, .m-turn, .m-bounce, .m-arrows { animation: none; }
+    .m-walk, .m-hop { transform: translateX(100%); }
+    .m-turn { transform: rotate(15deg); }
   }
   @media (max-width: 600px) {
     .stage { gap: 8px; }

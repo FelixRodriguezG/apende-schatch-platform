@@ -38,9 +38,18 @@ export interface ScriptBlock {
   inside?: string;
 }
 
-/** What the stage shows after a step (the costumes are approximate drawings). */
+/**
+ * What the stage shows after a step (the costumes are approximate drawings).
+ * Costume scenes: still, blink, two-costumes, dance. Motion scenes move the
+ * main sprite: `left` stands at the left, `walk` glides to the right, `hop`
+ * jumps there with pauses, `return` comes back to the centre, `turn` turns
+ * ↻ a little, `bounce` goes and comes back (upside down, as in Scratch) and
+ * `arrows` walks the four arrow-key directions.
+ */
 export interface StageView {
-  scene: 'still' | 'blink' | 'two-costumes' | 'dance';
+  scene:
+    | 'still' | 'blink' | 'two-costumes' | 'dance'
+    | 'left' | 'walk' | 'hop' | 'return' | 'turn' | 'bounce' | 'arrows';
   /** Short tag drawn on the stage, such as "💨 ¡zas!". */
   badge?: string;
   /** Description of the stage for screen readers. */
@@ -157,6 +166,332 @@ const danceGuide: LessonGuide = {
   stars: ['Lo he construido', '¡El gato baila!', 'Reto: cambia 0.5 por 0.2'],
 };
 
+/* Drawn blocks of the Iniciación guides. Ids are unique inside each guide. */
+const flagBlock: ScriptBlock = {
+  id: 'flag', shape: 'hat', category: 'events', parts: ['al hacer clic en', { icon: '🏁', name: 'bandera verde' }],
+};
+const moveBlock = (id: string, steps: string, inside?: string): ScriptBlock =>
+  ({ id, shape: 'stack', category: 'motion', parts: ['mover', { input: steps }, 'pasos'], ...(inside ? { inside } : {}) });
+const gotoBlock = (x: string, y: string): ScriptBlock =>
+  ({ id: 'goto', shape: 'stack', category: 'motion', parts: ['ir a x:', { input: x }, 'y:', { input: y }] });
+const repeatBlock = (times: string): ScriptBlock =>
+  ({ id: 'repeat', shape: 'c-block', category: 'control', parts: ['repetir', { input: times }] });
+const keyBlock = (id: string, key: string): ScriptBlock =>
+  ({ id, shape: 'hat', category: 'events', parts: ['al presionar tecla', { input: `flecha ${key} ▾` }] });
+const pointBlock = (id: string, direction: string): ScriptBlock =>
+  ({ id, shape: 'stack', category: 'motion', parts: ['apuntar en dirección', { input: direction }] });
+
+const flagStep: LessonStep = {
+  tab: { icon: '🏁', label: 'Bandera' },
+  title: 'Pon el bloque de la bandera',
+  speak: 'Paso 1. Ve a Eventos, el color amarillo. Arrastra el bloque «al hacer clic en la bandera verde».',
+  hint: { category: 'events' },
+  add: [flagBlock],
+  newBlockId: 'flag',
+  stage: { scene: 'still', label: 'El gato quieto', see: 'Aún no pasa nada. ¡Falta más!' },
+};
+const onStage = { icon: '🏁', text: 'Encima del escenario' };
+const earnStars = 'Ahora gana tus estrellas 👇';
+
+const walkGuide: LessonGuide = {
+  steps: [
+    flagStep,
+    {
+      tab: { icon: '👣', label: 'Mover' },
+      title: 'Engancha «mover 10 pasos» debajo',
+      speak: 'Paso 2. Ve a Movimiento, el color azul. Engancha «mover 10 pasos» debajo de la bandera, bien pegadito.',
+      hint: { category: 'motion' },
+      add: [moveBlock('move', '10')],
+      newBlockId: 'move',
+      stage: {
+        scene: 'walk', badge: '👣 10', label: 'El gato avanza un poquito hacia la derecha',
+        see: 'Pulsa 🏁: el gato da un pasito hacia delante.',
+      },
+    },
+    {
+      tab: { icon: '➕', label: 'Otro más' },
+      title: 'Engancha otro «mover 10 pasos»',
+      speak: 'Paso 3. Vuelve a Movimiento. Engancha otro «mover 10 pasos» debajo del primero.',
+      hint: { category: 'motion' },
+      add: [moveBlock('move-2', '10')],
+      newBlockId: 'move-2',
+      stage: {
+        scene: 'walk', badge: '👣 10 + 10', label: 'El gato avanza el doble',
+        see: 'Ahora avanza el doble: 10 y 10 son 20 pasos.',
+      },
+    },
+    {
+      tab: { icon: '▶', label: '¡Prueba!' },
+      title: '¡Pulsa la bandera muchas veces!',
+      speak: 'Paso 4. Pulsa la bandera verde una vez, y otra, y otra. ¡El gato camina! Si llega al borde, arrástralo al centro con el ratón.',
+      hint: onStage,
+      add: [],
+      stage: {
+        scene: 'walk', badge: '🏁 🏁 🏁', label: 'El gato avanza un poco con cada clic',
+        see: `Cada clic, el gato avanza. Si llega al borde, arrástralo al centro. ${earnStars}`,
+      },
+    },
+  ],
+  stars: ['Lo he construido', '¡El gato camina!', 'Reto: cambia 10 por 50'],
+};
+
+const turnGuide: LessonGuide = {
+  steps: [
+    flagStep,
+    {
+      tab: { icon: '🎯', label: 'Al centro' },
+      title: 'Engancha «ir a x: 0 y: 0» debajo',
+      speak: 'Paso 2. Ve a Movimiento, el color azul. Engancha «ir a x, y» debajo de la bandera. Escribe 0 en la x y 0 en la y.',
+      hint: { category: 'motion' },
+      add: [gotoBlock('0', '0')],
+      newBlockId: 'goto',
+      stage: {
+        scene: 'return', badge: '🎯 x: 0 y: 0', label: 'El gato vuelve al centro del escenario',
+        see: 'Arrastra al gato a una esquina y pulsa 🏁: ¡vuelve al centro!',
+      },
+    },
+    {
+      tab: { icon: '↻', label: 'Girar' },
+      title: 'Engancha «girar ↻ 15 grados»',
+      speak: 'Paso 3. Sigue en Movimiento. Engancha «girar 15 grados», el de la flecha hacia la derecha, debajo de «ir a».',
+      hint: { category: 'motion' },
+      add: [{
+        id: 'turn', shape: 'stack', category: 'motion',
+        parts: ['girar', { icon: '↻', name: 'a la derecha' }, { input: '15' }, 'grados'],
+      }],
+      newBlockId: 'turn',
+      stage: {
+        scene: 'turn', badge: '↻ 15', label: 'El gato gira un poquito',
+        see: 'Cada vez que pulsas 🏁 gira un poquito más.',
+      },
+    },
+    {
+      tab: { icon: '▶', label: '¡Prueba!' },
+      title: 'Arrástralo lejos y pulsa la bandera',
+      speak: 'Paso 4. Arrastra al gato lejos con el ratón. Pulsa la bandera verde: ¡vuelve al centro y gira! Pulsa muchas veces y da la vuelta entera.',
+      hint: onStage,
+      add: [],
+      stage: {
+        scene: 'turn', badge: '🎯 ↻ ↻ ↻', label: 'El gato vuelve al centro y gira un poco más con cada clic',
+        see: `Vuelve al centro y gira un poco más con cada clic. ${earnStars}`,
+      },
+    },
+  ],
+  stars: ['Lo he construido', '¡Gira y vuelve!', 'Reto: añade «mover 50 pasos»'],
+};
+
+const startLeft = (step: number): LessonStep => ({
+  tab: { icon: '⬅', label: 'Salida' },
+  title: 'Engancha «ir a x: -150 y: 0»',
+  speak: `Paso ${step}. Ve a Movimiento, el color azul. Engancha «ir a x, y» debajo de la bandera. Escribe menos 150 en la x y 0 en la y.`,
+  hint: { category: 'motion' },
+  add: [gotoBlock('-150', '0')],
+  newBlockId: 'goto',
+  stage: {
+    scene: 'left', badge: '🎯 x: -150', label: 'El gato a la izquierda del escenario',
+    see: 'Pulsa 🏁: el gato salta a la izquierda. Ahí empieza.',
+  },
+});
+
+const repeatGuide: LessonGuide = {
+  steps: [
+    flagStep,
+    startLeft(2),
+    {
+      tab: { icon: '🔁', label: 'Repetir' },
+      title: 'Engancha «repetir 10» debajo',
+      speak: 'Paso 3. Ve a Control, el color naranja. Engancha «repetir» debajo de «ir a». Deja el número 10.',
+      hint: { category: 'control' },
+      add: [repeatBlock('10')],
+      newBlockId: 'repeat',
+      stage: { scene: 'left', label: 'El gato quieto a la izquierda', see: 'Todavía no anda: «repetir» está vacío.' },
+    },
+    {
+      tab: { icon: '👣', label: 'Mover' },
+      title: 'Mete «mover 10 pasos» dentro',
+      speak: 'Paso 4. Ve a Movimiento. Mete «mover 10 pasos» dentro de la boca de «repetir».',
+      hint: { category: 'motion' },
+      add: [moveBlock('move', '10', 'repeat')],
+      newBlockId: 'move',
+      stage: {
+        scene: 'walk', badge: '👣 x10', label: 'El gato camina de izquierda a derecha',
+        see: 'Pulsa 🏁: ¡camina 10 veces seguidas con un solo clic!',
+      },
+    },
+    {
+      tab: { icon: '▶', label: '¡Prueba!' },
+      title: '¡Pulsa la bandera verde!',
+      speak: 'Paso 5. Pulsa la bandera verde. El gato vuelve a la izquierda y camina solo. ¡Sin poner 10 bloques!',
+      hint: onStage,
+      add: [],
+      stage: {
+        scene: 'walk', badge: '🔁 x10', label: 'El gato camina 10 veces seguidas',
+        see: `Un clic y 10 pasos: ¡eso hace «repetir»! ${earnStars}`,
+      },
+    },
+  ],
+  stars: ['Lo he construido', '¡Camina solo!', 'Reto: cambia 10 por 20 en «repetir»'],
+};
+
+const foreverGuide: LessonGuide = {
+  steps: [
+    flagStep,
+    {
+      tab: { icon: '♾️', label: 'Por siempre' },
+      title: 'Engancha «por siempre» debajo',
+      speak: 'Paso 2. Ve a Control, el color naranja. Engancha «por siempre» debajo de la bandera.',
+      hint: { category: 'control' },
+      add: [{ id: 'forever', shape: 'c-block', category: 'control', parts: ['por siempre'] }],
+      newBlockId: 'forever',
+      stage: { scene: 'still', label: 'El gato quieto', see: 'Todavía nada: «por siempre» está vacío.' },
+    },
+    {
+      tab: { icon: '👣', label: 'Mover' },
+      title: 'Mete «mover 10 pasos» dentro',
+      speak: 'Paso 3. Ve a Movimiento, el color azul. Mete «mover 10 pasos» dentro de «por siempre».',
+      hint: { category: 'motion' },
+      add: [moveBlock('move', '10', 'forever')],
+      newBlockId: 'move',
+      stage: {
+        scene: 'walk', badge: '♾ 👣', label: 'El gato camina hasta el borde y se queda allí',
+        see: 'Pulsa 🏁: camina sin parar… ¡y se queda pegado al borde! Pulsa 🛑 para parar.',
+      },
+    },
+    {
+      tab: { icon: '↩', label: 'Rebotar' },
+      title: 'Mete «rebotar si toca un borde» debajo',
+      speak: 'Paso 4. Sigue en Movimiento. Mete «rebotar si toca un borde» debajo de «mover», dentro de «por siempre».',
+      hint: { category: 'motion' },
+      add: [{ id: 'bounce', shape: 'stack', category: 'motion', parts: ['rebotar si toca un borde'], inside: 'forever' }],
+      newBlockId: 'bounce',
+      stage: {
+        scene: 'bounce', badge: '↩ ¡boing!', label: 'El gato va y viene, rebota en los bordes',
+        see: '¡Rebota y vuelve! De vuelta va boca abajo: en Scratch es normal.',
+      },
+    },
+    {
+      tab: { icon: '▶', label: '¡Prueba!' },
+      title: '¡Pulsa la bandera verde!',
+      speak: 'Paso 5. Pulsa la bandera verde. El gato va y viene para siempre. Para pararlo, pulsa el botón rojo.',
+      hint: onStage,
+      add: [],
+      stage: {
+        scene: 'bounce', badge: '♾ sin parar', label: 'El gato va y viene sin parar',
+        see: `Va y viene sin parar. Pulsa 🛑 para pararlo. ${earnStars}`,
+      },
+    },
+  ],
+  stars: ['Lo he construido', '¡Rebota sin parar!', 'Reto: cambia 10 por 20'],
+};
+
+const waitGuide: LessonGuide = {
+  steps: [
+    flagStep,
+    startLeft(2),
+    {
+      tab: { icon: '🔁', label: 'Repetir 5' },
+      title: 'Engancha «repetir» y escribe 5',
+      speak: 'Paso 3. Ve a Control, el color naranja. Engancha «repetir» debajo de «ir a». Cambia el 10 por 5.',
+      hint: { category: 'control' },
+      add: [repeatBlock('5')],
+      newBlockId: 'repeat',
+      stage: { scene: 'left', label: 'El gato quieto a la izquierda', see: 'Todavía no anda: «repetir» está vacío.' },
+    },
+    {
+      tab: { icon: '👣', label: 'Mover 50' },
+      title: 'Mete «mover 50 pasos» dentro',
+      speak: 'Paso 4. Ve a Movimiento, el color azul. Mete «mover» dentro de «repetir». Cambia el 10 por 50.',
+      hint: { category: 'motion' },
+      add: [moveBlock('move', '50', 'repeat')],
+      newBlockId: 'move',
+      stage: {
+        scene: 'walk', badge: '💨 ¡zas!', label: 'El gato cruza muy rápido',
+        see: 'Pulsa 🏁: ¡zas! Cruza tan rápido que no ves los saltos.',
+      },
+    },
+    {
+      tab: { icon: '⏱', label: 'Esperar' },
+      title: 'Pon «esperar 1 segundos» debajo',
+      speak: 'Paso 5. Vuelve a Control. Pon «esperar 1 segundos» debajo de «mover», dentro de «repetir». Pulsa la bandera: ¡salto, pausa, salto!',
+      hint: { category: 'control' },
+      add: [{
+        id: 'wait', shape: 'stack', category: 'control', parts: ['esperar', { input: '1' }, 'segundos'], inside: 'repeat',
+      }],
+      newBlockId: 'wait',
+      stage: {
+        scene: 'hop', badge: '⏱ 1 s', label: 'El gato da 5 saltos con una pausa entre cada uno',
+        see: `¡Ahora sí! Salta, espera, salta… 5 saltos. ${earnStars}`,
+      },
+    },
+  ],
+  stars: ['Lo he construido', '¡Va despacito!', 'Reto: cambia 1 por 0.5'],
+};
+
+const arrowScript = (key: string, direction: string): ScriptBlock[] =>
+  [keyBlock(`key-${key}`, key), pointBlock(`point-${key}`, direction), moveBlock(`move-${key}`, '10')];
+
+const keysGuide: LessonGuide = {
+  steps: [
+    {
+      tab: { icon: '➡', label: 'Tecla' },
+      title: 'Pon «al presionar tecla flecha derecha»',
+      speak: 'Paso 1. Ve a Eventos, el color amarillo. Arrastra «al presionar tecla». Abre su menú y elige «flecha derecha».',
+      hint: { category: 'events' },
+      add: [keyBlock('key-derecha', 'derecha')],
+      newBlockId: 'key-derecha',
+      stage: { scene: 'still', label: 'El gato quieto', see: 'Aún no pasa nada. ¡Falta más!' },
+    },
+    {
+      tab: { icon: '🧭', label: 'Mira y anda' },
+      title: 'Engancha «apuntar en dirección 90» y «mover»',
+      speak: 'Paso 2. Ve a Movimiento, el color azul. Engancha «apuntar en dirección 90» y debajo «mover 10 pasos». Haz clic en el escenario y pulsa la flecha derecha del teclado.',
+      hint: { category: 'motion' },
+      add: [pointBlock('point-derecha', '90'), moveBlock('move-derecha', '10')],
+      newBlockId: 'point-derecha',
+      stage: {
+        scene: 'walk', badge: '➡', label: 'El gato mira a la derecha y avanza',
+        see: 'Pulsa ➡ en el teclado: el gato mira a la derecha y anda.',
+      },
+    },
+    {
+      tab: { icon: '⬅', label: 'Izquierda' },
+      title: 'Otro programa para la flecha izquierda',
+      speak: 'Paso 3. Pon otro «al presionar tecla» con «flecha izquierda». Debajo, «apuntar en dirección menos 90» y «mover 10 pasos». Truco: clic derecho en el primero y «Duplicar».',
+      hint: { category: 'events' },
+      add: arrowScript('izquierda', '-90'),
+      newBlockId: 'key-izquierda',
+      stage: {
+        scene: 'bounce', badge: '➡ ⬅', label: 'El gato va a la derecha y vuelve a la izquierda',
+        see: 'Pulsa ⬅ y ➡: va y vuelve. Hacia la izquierda va boca abajo: es normal.',
+      },
+    },
+    {
+      tab: { icon: '⬆', label: 'Arriba y abajo' },
+      title: 'Dos programas más: arriba y abajo',
+      speak: 'Paso 4. Haz lo mismo dos veces más. «Flecha arriba» con «apuntar en dirección 0». «Flecha abajo» con «apuntar en dirección 180».',
+      hint: { category: 'events' },
+      add: [...arrowScript('arriba', '0'), ...arrowScript('abajo', '180')],
+      newBlockId: 'key-arriba',
+      stage: {
+        scene: 'arrows', badge: '⬆ ⬇ ⬅ ➡', label: 'El gato pasea hacia los cuatro lados',
+        see: '¡Ya tienes las 4 flechas! El gato va hacia donde le dices.',
+      },
+    },
+    {
+      tab: { icon: '🎮', label: '¡A jugar!' },
+      title: 'Juego: Paseo con flechas',
+      speak: 'Paso 5. ¡A jugar! Haz clic en el escenario. Usa las flechas del teclado para llevar al gato a las cuatro esquinas.',
+      hint: { icon: '⌨️', text: 'Flechas del teclado' },
+      add: [],
+      stage: {
+        scene: 'arrows', badge: '🎮 ¡a jugar!', label: 'El gato pasea con las flechas',
+        see: `Lleva al gato a las 4 esquinas. ${earnStars}`,
+      },
+    },
+  ],
+  stars: ['Lo he construido', '¡Paseo con flechas!', 'Reto: cambia 10 por 20 en las 4'],
+};
+
 type LessonData = Omit<Lesson, 'number'>;
 
 /** Numbers the lessons of a path 1..N in the order they are listed. */
@@ -181,6 +516,7 @@ export const iniciacion: Lesson[] = numbered([
       { label: 'mover 10 pasos', category: 'motion' },
     ],
     assets: ['gato'],
+    guide: walkGuide,
   },
   {
     id: 'gira-y-vuelve', title: 'Gira y vuelve', icon: '🔄',
@@ -191,6 +527,7 @@ export const iniciacion: Lesson[] = numbered([
       move,
     ],
     assets: ['gato'],
+    guide: turnGuide,
   },
   {
     id: 'otra-vez', title: 'Otra vez y otra vez', icon: '🔁',
@@ -200,6 +537,7 @@ export const iniciacion: Lesson[] = numbered([
       move,
     ],
     assets: ['gato'],
+    guide: repeatGuide,
   },
   {
     id: 'para-siempre', title: 'Para siempre', icon: '♾️',
@@ -210,6 +548,7 @@ export const iniciacion: Lesson[] = numbered([
       move,
     ],
     assets: ['gato'],
+    guide: foreverGuide,
   },
   {
     id: 'espera-un-poco', title: 'Espera un poco', icon: '⏱️',
@@ -219,16 +558,18 @@ export const iniciacion: Lesson[] = numbered([
       repeat,
     ],
     assets: ['gato'],
+    guide: waitGuide,
   },
   {
     id: 'teclas-magicas', title: 'Teclas mágicas', icon: '⌨️',
     summary: 'Mueve al gato con las flechas. Juego: Paseo con flechas.',
     blocks: [
       { label: 'al presionar tecla flecha derecha', category: 'events' },
+      { label: 'apuntar en dirección 90', category: 'motion' },
       move,
-      { label: 'girar ↻ 15 grados', category: 'motion', introducedIn: 'gira-y-vuelve' },
     ],
     assets: ['gato'],
+    guide: keysGuide,
   },
 ]);
 

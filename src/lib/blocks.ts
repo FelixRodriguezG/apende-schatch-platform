@@ -2,7 +2,7 @@
  * Block review cards (/fichas/): which lesson first teaches each block,
  * which cards are learned, and the "¡Me lo sé!" marks kept in the browser.
  */
-import type { BlockCategory, Lesson } from '../data/lessons.ts';
+import type { BlockCategory, BlockPart, BlockShape, Lesson } from '../data/lessons.ts';
 import type { BlockCard } from '../data/blocks.ts';
 import { lessonOrder } from './curriculum.ts';
 import { lessonStars, type Progress } from './progress.ts';
@@ -28,6 +28,28 @@ interface PathLike { title: string; level: number; lessons: Lesson[] }
 /** Cards that a lesson block label is (the catalog keeps it at exactly one). */
 export function cardsForLabel(cards: BlockCard[], label: string): BlockCard[] {
   return cards.filter((card) => card.labels.includes(label));
+}
+
+/** A drawn block without its input values: its shape, words, icons and slots. */
+function blockSkeleton(shape: BlockShape, parts: BlockPart[]): string {
+  const piece = (part: BlockPart) =>
+    typeof part === 'string' ? `w:${part}`
+    : 'input' in part ? 'input'
+    : 'hex' in part ? 'hex'
+    : `icon:${part.icon}`;
+  return [shape, ...parts.map(piece)].join('|');
+}
+
+/**
+ * Cards that a drawn guide block is: same shape, words and icons; the
+ * numbers and menu choices typed in its inputs may differ.
+ */
+export function cardsForBlock(
+  cards: BlockCard[],
+  block: { shape: BlockShape; parts: BlockPart[] },
+): BlockCard[] {
+  const wanted = blockSkeleton(block.shape, block.parts);
+  return cards.filter((card) => blockSkeleton(card.shape, card.parts) === wanted);
 }
 
 /**

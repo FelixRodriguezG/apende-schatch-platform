@@ -15,4 +15,6 @@ const label = `Así queda: ${blocks.map(blockText).join(', ')}.` + (added ? ` Nu
 
 <style>
   .script { display: flex; flex-direction: column; align-items: flex-start; }
+  /* A hat block after the first one starts a separate script: leave a gap. */
+  .script > :global(.hat:not(:first-child)) { margin-top: 28px; }
 </style>

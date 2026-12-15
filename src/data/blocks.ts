@@ -76,6 +76,12 @@ export const blockCards: BlockCard[] = [
     fxLabel: 'El gato llega a la pared y se da la vuelta',
   },
   {
+    id: 'point-direction', category: 'motion', shape: 'stack', parts: ['apuntar en dirección', { input: '90' }],
+    labels: ['apuntar en dirección 90'],
+    does: 'El gato mira hacia ese lado.',
+    fx: [{ word: '🧭 90' }, arrow, cat], fxLabel: 'Noventa: el gato mira a la derecha',
+  },
+  {
     id: 'point-towards', category: 'motion', shape: 'stack',
     parts: ['apuntar hacia', { input: 'puntero del ratón ▾' }],
     labels: ['apuntar hacia puntero del ratón'],
