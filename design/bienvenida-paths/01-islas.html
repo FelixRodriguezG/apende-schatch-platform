@@ -1,0 +1,35 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bienvenida · Islas — Aprende Scratch</title>
+<style>:root{--sky:#dff3ff;--grass:#bfe8a6;--ink:#1f2a44;--muted:#4a5578;--card:#fff;--accent:#e0457b;--accent-dark:#a82a59;--ok:#1d7a46;--locked:#8a93ad;--line:#cfd8ea;--focus:#6b3fd6;--motion:#4c97ff;--looks:#9966ff;--sound:#cf63cf;--events:#ffbf00;--control:#ffab19;--sensing:#5cb1d6;--operators:#59c059;--variables:#ff8c1a;--myblocks:#ff6680;--font:ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:var(--font);color:var(--ink);background:linear-gradient(var(--sky) 0 55%,var(--grass) 55%)}
+:focus-visible{outline:4px solid var(--focus);outline-offset:4px;border-radius:14px}
+.pill{background:var(--card);border-radius:18px;padding:10px 18px;font-size:20px;font-weight:800;border:3px solid var(--line);margin:0;text-decoration:none;color:var(--ink)}
+.speak{font:inherit;font-size:26px;min-width:64px;min-height:56px;border-radius:22px;border:3px solid var(--line);background:#fff;cursor:pointer}
+.chip{display:inline-block;padding:6px 10px;border-radius:8px;color:#fff;font-weight:700;font-size:15px}
+.lvl{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:16px}
+.lvl .bars{display:inline-flex;gap:3px;align-items:flex-end}.lvl .bars i{width:8px;border-radius:3px;background:#e9edf5;border:2px solid var(--ink)}
+.lvl .bars i:nth-child(1){height:10px}.lvl .bars i:nth-child(2){height:15px}.lvl .bars i:nth-child(3){height:20px}.lvl .bars i:nth-child(4){height:25px}
+.lvl .bars i.on{background:var(--ink)}
+header{display:flex;align-items:center;gap:16px;padding:18px 32px;flex-wrap:wrap}h1{font-size:34px;margin:0}header .pill:first-of-type{margin-left:auto}
+.hello{display:flex;align-items:center;gap:12px;padding:0 32px;font-size:22px;color:var(--muted)}.hello p{margin:0}
+.world{position:relative;height:620px;margin:8px 32px 32px}
+.world svg{position:absolute;inset:0;width:100%;height:100%}
+.isle{position:absolute;transform:translate(-50%,-50%);width:250px;display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:var(--ink)}
+.land{width:200px;height:130px;border-radius:50% 50% 46% 54%/60% 60% 40% 40%;display:grid;place-items:center;font-size:64px;border:6px solid #fff;box-shadow:0 10px 0 rgba(0,0,0,.15);background:var(--c)}
+.isle:hover .land{transform:translateY(-4px)}
+.isle b{font-size:24px;background:#fff;padding:6px 16px;border-radius:14px}
+.meta{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.92);padding:6px 12px;border-radius:12px;font-size:16px;font-weight:700}
+.isle.rec .land{width:230px;height:150px;border-color:#ffe0ec;animation:bob 2.4s ease-in-out infinite}
+.flag{font-size:15px;font-weight:800;color:#fff;background:var(--accent);padding:4px 12px;border-radius:999px}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.isle.rec .land{animation:none}.isle:hover .land{transform:none}}
+@media (max-width:900px){.world{height:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:24px;margin:16px}.world svg{display:none}.isle{position:static;transform:none;width:auto}}
+</style></head><body>
+<header><h1>🐱 Aprende Scratch</h1><p class="pill" aria-label="Tienes 7 estrellas">⭐ 7</p><a class="pill" href="#">🧩 Fichas de bloques</a></header>
+<div class="hello"><p>¡Hola! Elige una isla para explorar.</p><button class="speak" type="button" aria-label="Leer en voz alta" data-speak="¡Hola! Elige un camino. Empieza por Iniciación y, cuando quieras, prueba los demás. Cada camino es un poco más difícil que el anterior.">🔊</button></div>
+<nav class="world" aria-label="Caminos">
+<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M14 72 C 26 58, 30 45, 38 40 S 58 74, 64 66 S 80 30, 86 28" fill="none" stroke="#fff" stroke-dasharray="3 2" stroke-linecap="round" vector-effect="non-scaling-stroke" style="stroke-width:12px"/></svg>
+<a class="isle rec" href="#" style="left:14%;top:70%;--c:color-mix(in srgb,var(--motion) 35%,#fff)"><span class="flag">Empieza aquí</span><span class="land" aria-hidden="true">🐣</span><b>Iniciación</b><span class="meta"><span class="lvl" aria-label="Nivel 1 de 4"><span class="bars" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span>Nivel 1</span> · ⭐ 7 / 18</span></a>
+<a class="isle" href="#" style="left:38%;top:34%;--c:color-mix(in srgb,var(--looks) 35%,#fff)"><span class="land" aria-hidden="true">🎨</span><b>Animación</b><span class="meta"><span class="lvl" aria-label="Nivel 2 de 4"><span class="bars" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></span>Nivel 2</span> · 0 hechas</span></a>
+<a class="isle" href="#" style="left:64%;top:68%;--c:color-mix(in srgb,var(--sensing) 35%,#fff)"><span class="land" aria-hidden="true">🎮</span><b>Juegos</b><span class="meta"><span class="lvl" aria-label="Nivel 3 de 4"><span class="bars" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span>Nivel 3</span> · 0 hechas</span></a>
+<a class="isle" href="#" style="left:86%;top:28%;--c:color-mix(in srgb,var(--myblocks) 35%,#fff)"><span class="land" aria-hidden="true">🚀</span><b>Creador</b><span class="meta"><span class="lvl" aria-label="Nivel 4 de 4"><span class="bars" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>Nivel 4</span> · 0 hechas</span></a>
+</nav><script>document.querySelectorAll("[data-speak]").forEach(b=>{if(!("speechSynthesis" in window)){b.hidden=true;return}b.addEventListener("click",()=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(b.dataset.speak);u.lang="es-ES";u.rate=.85;speechSynthesis.speak(u)})})</script></body></html>

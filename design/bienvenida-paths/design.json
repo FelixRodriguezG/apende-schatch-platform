@@ -1,0 +1,10 @@
+{
+  "title": "Bienvenida con caminos",
+  "brief": "Página de bienvenida para un niño de 7 años: elegir entre 4 caminos (Iniciación, Animación, Juegos, Creador), todos abiertos, con dificultad visible y creciente; el mapa actual es el camino de Iniciación",
+  "feature": "odd/tasks/aprende-scratch.md",
+  "artboards": [
+    { "file": "01-islas.html", "title": "Islas", "tradeoff": "Mundo de juego coherente con el mapa, muy motivador; muestra poca información de cada camino", "width": 1440, "height": 900 },
+    { "file": "02-escalera.html", "title": "Escalera de tarjetas", "tradeoff": "La dificultad se ve como altura y cada tarjeta dice qué bloques enseña; menos juguetón", "width": 1440, "height": 900 },
+    { "file": "03-gato-guia.html", "title": "Gato guía", "tradeoff": "Lleva directo a seguir el camino actual con un guía que habla; los demás caminos quedan en segundo plano", "width": 1440, "height": 900 }
+  ]
+}

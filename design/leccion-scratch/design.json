@@ -1,0 +1,10 @@
+{
+  "title": "Lección de Scratch para un niño de 7 años",
+  "brief": "Web en Astro donde un niño de 7 años repasa y practica Scratch con mini tutoriales encadenados: bloques dibujados como en Scratch, botón de leer en voz alta, estrellas de progreso, fichas de repaso por bloque y texto mínimo.",
+  "feature": "odd/tasks/aprende-scratch.md",
+  "artboards": [
+    { "file": "01-paso-a-paso.html", "title": "Paso a paso", "tradeoff": "Un paso por pantalla, máxima concentración y muy poco texto; cuesta ver la lección entera para repasar", "width": 1280, "height": 800 },
+    { "file": "02-mapa-aventura.html", "title": "Mapa de aventura", "tradeoff": "Portada tipo juego que muestra el camino y las estrellas, muy motivador; más decoración y hace falta otra pantalla para los pasos", "width": 1280, "height": 800 },
+    { "file": "03-tira-y-fichas.html", "title": "Tira cómica + fichas", "tradeoff": "Toda la lección a la vista con las fichas de sus bloques al lado, ideal para repasar; más elementos a la vez para un niño de 7 años", "width": 1280, "height": 800 }
+  ]
+}

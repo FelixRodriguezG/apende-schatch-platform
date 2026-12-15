@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lección 3 · ¡El gato baila! — Paso a paso</title>
+<style>
+  :root {
+    --bg: #f3f6ff; --ink: #1f2a44; --muted: #4a5578; --card: #ffffff;
+    --accent: #6b3fd6; --accent-ink: #ffffff; --ok: #1d7a46; --line: #d6ddf2;
+    --motion: #4C97FF; --looks: #9966FF; --events: #FFBF00; --control: #FFAB19;
+    --font: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--bg); }
+  a { color: inherit; }
+  :focus-visible { outline: 4px solid #ff4fa3; outline-offset: 3px; border-radius: 10px; }
+
+  header { display: flex; align-items: center; gap: 16px; padding: 16px 32px; }
+  .back { text-decoration: none; font-weight: 700; font-size: 18px; padding: 10px 16px; border-radius: 14px; background: var(--card); border: 2px solid var(--line); }
+  .lesson-name { font-size: 22px; font-weight: 800; margin: 0; }
+  .lesson-name small { display: block; font-size: 15px; font-weight: 600; color: var(--muted); }
+  .stars { margin-left: auto; font-size: 24px; letter-spacing: 2px; }
+  .stars span { font-size: 15px; color: var(--muted); letter-spacing: 0; margin-left: 6px; vertical-align: middle; }
+
+  main { display: grid; grid-template-columns: 1fr; justify-items: center; padding: 8px 32px 32px; }
+  .dots { display: flex; gap: 10px; list-style: none; padding: 0; margin: 0 0 16px; }
+  .dots li { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: var(--card); border: 3px solid var(--line); color: var(--muted); }
+  .dots li.done { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .dots li.now { border-color: var(--accent); color: var(--accent); transform: scale(1.12); }
+
+  .step { width: min(860px, 100%); background: var(--card); border-radius: 28px; border: 3px solid var(--line); padding: 32px 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; box-shadow: 0 8px 0 var(--line); }
+  .step h2 { font-size: 34px; line-height: 1.2; margin: 0 0 12px; }
+  .step p { font-size: 22px; line-height: 1.5; margin: 0 0 20px; color: var(--muted); }
+  .speak { display: inline-flex; align-items: center; gap: 10px; font: inherit; font-size: 20px; font-weight: 800; padding: 14px 22px; border-radius: 18px; border: 3px solid var(--accent); background: #f0eaff; color: var(--accent); cursor: pointer; min-height: 56px; }
+  .speak[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+  .workspace { background: #f9f9fb; border: 2px dashed #c8cde0; border-radius: 20px; min-height: 260px; padding: 24px; display: flex; flex-direction: column; align-items: flex-start; }
+  .new { outline: 4px solid #ff4fa3; outline-offset: 4px; border-radius: 8px; animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { outline-color: transparent; } }
+
+  nav.steps { display: flex; gap: 16px; margin-top: 28px; width: min(860px, 100%); }
+  .btn { font: inherit; font-size: 22px; font-weight: 800; border-radius: 20px; padding: 16px 28px; min-height: 64px; cursor: pointer; border: 3px solid var(--line); background: var(--card); color: var(--ink); }
+  .btn.primary { margin-left: auto; background: var(--accent); border-color: var(--accent); color: var(--accent-ink); box-shadow: 0 6px 0 #4b2a9c; }
+  .hint { margin-top: 20px; font-size: 18px; color: var(--muted); }
+  .hint b { color: var(--ink); }
+
+  /* Scratch-like blocks */
+  .stack { display: flex; flex-direction: column; align-items: flex-start; }
+  .blk { position: relative; display: inline-flex; align-items: center; gap: 8px; color: #fff; font-weight: 700; font-size: 19px; padding: 12px 16px; border-radius: 8px; box-shadow: inset 0 -3px rgba(0,0,0,.18); }
+  .blk::after { content: ""; position: absolute; left: 18px; bottom: -7px; width: 24px; height: 8px; background: inherit; border-radius: 0 0 6px 6px; z-index: 1; }
+  .hat { border-radius: 28px 28px 8px 8px; padding-top: 20px; }
+  .motion { background: var(--motion); } .looks { background: var(--looks); }
+  .events { background: var(--events); color: #3d2a00; } .control { background: var(--control); color: #3d2a00; }
+  .in { background: #fff; color: #575e75; border-radius: 999px; padding: 2px 12px; font-weight: 700; }
+  .c { display: flex; flex-direction: column; align-items: flex-start; }
+  .c-top { border-bottom-left-radius: 0; }
+  .c-mid { border-left: 20px solid var(--control); padding: 6px 0 6px 0; min-height: 40px; display: flex; flex-direction: column; }
+  .c-bot { width: 170px; height: 26px; background: var(--control); border-radius: 0 0 8px 8px; box-shadow: inset 0 -3px rgba(0,0,0,.18); }
+  .flag { width: 22px; height: 22px; }
+
+  @media (max-width: 760px) {
+    .step { grid-template-columns: 1fr; padding: 24px; }
+    header { flex-wrap: wrap; padding: 12px 16px; }
+    main { padding: 8px 16px 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .new { animation: none; } .dots li.now { transform: none; } }
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="#">← Mapa</a>
+  <h1 class="lesson-name"><small>Lección 3</small>¡El gato baila!</h1>
+  <p class="stars" aria-label="Llevas 2 de 3 estrellas en esta lección">⭐⭐☆<span>2 de 3</span></p>
+</header>
+
+<main>
+  <ol class="dots" aria-label="Pasos de la lección">
+    <li class="done" aria-label="Paso 1, hecho">✓</li>
+    <li class="done" aria-label="Paso 2, hecho">✓</li>
+    <li class="now" aria-current="step" aria-label="Paso 3, ahora">3</li>
+    <li aria-label="Paso 4">4</li>
+    <li aria-label="Paso 5">5</li>
+  </ol>
+
+  <section class="step" aria-labelledby="step-title">
+    <div>
+      <h2 id="step-title">Mete 2 bloques dentro de «repetir»</h2>
+      <p id="step-text">Busca «mover» en azul y «siguiente disfraz» en lila. Ponlos dentro de la boca naranja.</p>
+      <button class="speak" type="button" aria-pressed="false" id="speak">🔊 Léemelo</button>
+      <p class="hint">Recuerda: <b>repetir</b> lo aprendiste en la lección 2.</p>
+    </div>
+    <div class="workspace" aria-label="Así debe quedar tu programa">
+      <div class="stack">
+        <div class="blk events hat">al hacer clic en
+          <svg class="flag" viewBox="0 0 24 24" aria-label="bandera verde"><path d="M5 3v18" stroke="#2c6e2c" stroke-width="2.5"/><path d="M6 4h12l-3 4 3 4H6z" fill="#4cbf56" stroke="#2c6e2c" stroke-width="1.5"/></svg>
+        </div>
+        <div class="c">
+          <div class="blk control c-top">repetir <span class="in">10</span> veces</div>
+          <div class="c-mid">
+            <div class="stack new">
+              <div class="blk motion">mover <span class="in">10</span> pasos</div>
+              <div class="blk looks">siguiente disfraz</div>
+            </div>
+          </div>
+          <div class="c-bot"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="steps" aria-label="Moverse entre pasos">
+    <button class="btn" type="button">← Atrás</button>
+    <button class="btn primary" type="button">¡Hecho! Siguiente →</button>
+  </nav>
+</main>
+
+<script>
+  const b = document.getElementById('speak');
+  b.addEventListener('click', () => {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(
+      document.getElementById('step-title').textContent + '. ' + document.getElementById('step-text').textContent);
+    u.lang = 'es-ES'; u.rate = 0.85;
+    u.onend = () => b.setAttribute('aria-pressed', 'false');
+    b.setAttribute('aria-pressed', 'true');
+    speechSynthesis.speak(u);
+  });
+</script>
+</body>
+</html>

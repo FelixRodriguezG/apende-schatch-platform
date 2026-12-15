@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "chosen": "02-mapa-aventura.html",
+  "handoffs": {
+    "02-mapa-aventura.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-15T13:31:25.415Z",
+      "startedAt": null,
+      "implementedAt": "2026-12-15T13:33:50.169Z",
+      "feature": "odd/tasks/aprende-scratch.md",
+      "note": "Portada Astro en src/pages/index.astro; progreso desde localStorage (sin progreso: lección 1 actual, resto bloqueadas). Páginas de lección y fichas pendientes (T4, T6).",
+      "previewUrl": "http://127.0.0.1:4321/"
+    }
+  }
+}

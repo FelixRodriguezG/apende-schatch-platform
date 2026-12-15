@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa de aventuras — Aprende Scratch</title>
+<style>
+  :root {
+    --sky: #dff3ff; --grass: #bfe8a6; --ink: #1f2a44; --muted: #4a5578; --card: #ffffff;
+    --accent: #e0457b; --accent-dark: #a82a59; --ok: #1d7a46; --locked: #8a93ad; --line: #cfd8ea;
+    --motion: #4C97FF; --looks: #9966FF; --sound: #CF63CF; --events: #FFBF00; --control: #FFAB19;
+    --sensing: #5CB1D6; --operators: #59C059; --variables: #FF8C1A; --myblocks: #FF6680;
+    --font: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font); color: var(--ink); background: linear-gradient(var(--sky) 0 55%, var(--grass) 55%); min-height: 100vh; }
+  :focus-visible { outline: 4px solid #6b3fd6; outline-offset: 4px; border-radius: 14px; }
+
+  header { display: flex; align-items: center; gap: 16px; padding: 18px 32px; }
+  header h1 { font-size: 30px; margin: 0; }
+  .total { margin-left: auto; background: var(--card); border-radius: 18px; padding: 10px 18px; font-size: 20px; font-weight: 800; border: 3px solid var(--line); }
+  .cards-link { background: var(--card); border-radius: 18px; padding: 12px 18px; font-size: 18px; font-weight: 800; text-decoration: none; color: var(--ink); border: 3px solid var(--line); }
+
+  .layout { display: grid; grid-template-columns: 1fr 380px; gap: 24px; padding: 0 32px 32px; }
+
+  .map { position: relative; min-height: 640px; }
+  .map svg.path { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .stop { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: var(--ink); width: 130px; transform: translate(-50%, -50%); }
+  .bubble { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; font-size: 34px; border: 5px solid #fff; box-shadow: 0 6px 0 rgba(0,0,0,.15); }
+  .stop b { font-size: 16px; text-align: center; background: rgba(255,255,255,.92); padding: 4px 10px; border-radius: 12px; }
+  .stop .st { font-size: 15px; letter-spacing: 1px; }
+  .stop.done .bubble { background: var(--ok); color: #fff; }
+  .stop.now .bubble { width: 104px; height: 104px; background: var(--accent); color: #fff; border-color: #ffe0ec; animation: bob 2s ease-in-out infinite; }
+  .stop.locked .bubble { background: #e9edf5; color: var(--locked); }
+  .stop.locked b { color: #4a5578; }
+  @keyframes bob { 50% { transform: translateY(-6px); } }
+
+  aside { background: var(--card); border-radius: 28px; border: 3px solid var(--line); padding: 24px; align-self: start; box-shadow: 0 8px 0 var(--line); }
+  aside .tag { display: inline-block; font-weight: 800; color: var(--accent-dark); font-size: 16px; }
+  aside h2 { font-size: 30px; margin: 4px 0 8px; }
+  aside p { font-size: 20px; line-height: 1.45; color: var(--muted); margin: 0 0 16px; }
+  .learn { list-style: none; padding: 0; margin: 0 0 20px; display: grid; gap: 10px; }
+  .learn li { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; }
+  .chip { display: inline-block; padding: 8px 12px; border-radius: 8px; color: #fff; font-weight: 700; }
+  .chip.control { background: var(--control); color: #3d2a00; }
+  .chip.looks { background: var(--looks); }
+  .reuse { font-size: 16px; color: var(--muted); }
+  .row { display: flex; gap: 12px; }
+  .go { flex: 1; text-align: center; text-decoration: none; font-size: 24px; font-weight: 800; padding: 18px; border-radius: 22px; background: var(--accent); color: #fff; box-shadow: 0 6px 0 var(--accent-dark); }
+  .speak { font: inherit; font-size: 26px; width: 64px; border-radius: 22px; border: 3px solid var(--line); background: #fff; cursor: pointer; }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .map { min-height: 0; }
+    .map svg.path { display: none; }
+    .map ol { position: static; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 16px; }
+    .stop { position: static; transform: none; width: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) { .stop.now .bubble { animation: none; } }
+  ol.stops { list-style: none; margin: 0; padding: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🐱 Mi mapa de Scratch</h1>
+  <p class="total" aria-label="Tienes 7 estrellas de 30">⭐ 7 / 30</p>
+  <a class="cards-link" href="#">🧩 Fichas de bloques</a>
+</header>
+
+<div class="layout">
+  <nav class="map" aria-label="Lecciones">
+    <svg class="path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M8 85 C 20 60, 30 90, 38 70 S 50 35, 62 55 S 80 80, 88 50 S 70 15, 50 15 S 20 20, 15 30" fill="none" stroke="#fff" stroke-width="2.2" stroke-dasharray="3 2" stroke-linecap="round" vector-effect="non-scaling-stroke" style="stroke-width:10px"/>
+    </svg>
+    <ol class="stops">
+      <li><a class="stop done" href="#" style="left:8%;top:85%"><span class="bubble" aria-hidden="true">🚶</span><b>1. El gato camina</b><span class="st" aria-label="3 estrellas">⭐⭐⭐</span></a></li>
+      <li><a class="stop done" href="#" style="left:38%;top:70%"><span class="bubble" aria-hidden="true">🔁</span><b>2. Otra vez y otra vez</b><span class="st" aria-label="3 estrellas">⭐⭐⭐</span></a></li>
+      <li><a class="stop now" href="#" aria-current="page" style="left:62%;top:55%"><span class="bubble" aria-hidden="true">💃</span><b>3. ¡El gato baila!</b><span class="st" aria-label="1 estrella">⭐☆☆</span></a></li>
+      <li><a class="stop locked" href="#" style="left:88%;top:50%"><span class="bubble" aria-hidden="true">🔒</span><b>4. Hablar y sonar</b></a></li>
+      <li><a class="stop locked" href="#" style="left:50%;top:15%"><span class="bubble" aria-hidden="true">🔒</span><b>5. ¿Toca el borde?</b></a></li>
+      <li><a class="stop locked" href="#" style="left:15%;top:30%"><span class="bubble" aria-hidden="true">🔒</span><b>6. Cuenta puntos</b></a></li>
+    </ol>
+  </nav>
+
+  <aside aria-labelledby="next-title">
+    <span class="tag">Lección 3</span>
+    <h2 id="next-title">¡El gato baila!</h2>
+    <p id="next-text">Haz que el gato baile cambiando de disfraz muchas veces.</p>
+    <ul class="learn" aria-label="Bloques que vas a usar">
+      <li><span class="chip control">repetir</span> ya lo conoces</li>
+      <li><span class="chip looks">siguiente disfraz</span> ¡nuevo!</li>
+    </ul>
+    <p class="reuse">Usarás lo que aprendiste en la lección 2.</p>
+    <div class="row">
+      <a class="go" href="#">¡Vamos! ▶</a>
+      <button class="speak" type="button" aria-label="Leer en voz alta" id="speak">🔊</button>
+    </div>
+  </aside>
+</div>
+
+<script>
+  document.getElementById('speak').addEventListener('click', () => {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance('Lección 3. El gato baila. ' + document.getElementById('next-text').textContent);
+    u.lang = 'es-ES'; u.rate = 0.85; speechSynthesis.speak(u);
+  });
+</script>
+</body>
+</html>

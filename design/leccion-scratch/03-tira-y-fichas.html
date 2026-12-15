@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lección 3 · ¡El gato baila! — Tira y fichas</title>
+<style>
+  :root {
+    --paper: #fffaf0; --ink: #222; --muted: #555; --card: #fff; --line: #222;
+    --accent: #0a6cbd; --ok: #1d7a46;
+    --motion: #4C97FF; --looks: #9966FF; --events: #FFBF00; --control: #FFAB19;
+    --font: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--paper); }
+  :focus-visible { outline: 4px solid #ff4fa3; outline-offset: 3px; border-radius: 8px; }
+
+  header { display: flex; align-items: center; gap: 16px; padding: 18px 32px; border-bottom: 3px solid var(--line); background: #fff; }
+  header a { font-weight: 800; font-size: 18px; color: var(--ink); }
+  header h1 { margin: 0; font-size: 28px; }
+  header h1 small { font-size: 16px; color: var(--muted); margin-right: 8px; }
+  .goal { margin-left: auto; font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+  .speak { font: inherit; font-size: 18px; font-weight: 800; padding: 10px 16px; border-radius: 14px; border: 3px solid var(--line); background: #fff59d; cursor: pointer; min-height: 48px; }
+
+  .layout { display: grid; grid-template-columns: 1fr 320px; gap: 28px; padding: 28px 32px; }
+  .strip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: p; }
+  .panel { background: var(--card); border: 3px solid var(--line); border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-height: 250px; position: relative; box-shadow: 5px 5px 0 var(--line); }
+  .panel .n { position: absolute; top: -16px; left: -12px; width: 40px; height: 40px; border-radius: 50%; background: #fff59d; border: 3px solid var(--line); display: grid; place-items: center; font-weight: 900; font-size: 20px; }
+  .panel p { margin: 0; font-size: 20px; line-height: 1.35; font-weight: 700; }
+  .panel .say { margin-left: auto; font: inherit; font-size: 18px; border: 2px solid var(--line); border-radius: 10px; background: #fff; width: 44px; height: 44px; cursor: pointer; }
+  .panel .top { display: flex; align-items: flex-start; gap: 8px; }
+  .panel .art { flex: 1; display: flex; align-items: center; justify-content: center; background: #f4f6fb; border-radius: 4px; padding: 12px; }
+  .check { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; cursor: pointer; }
+  .check input { width: 28px; height: 28px; accent-color: var(--ok); }
+  .panel.final { background: #e8f7ec; }
+  .cat { font-size: 64px; }
+
+  aside h2 { margin: 0 0 4px; font-size: 22px; }
+  aside > p { margin: 0 0 16px; color: var(--muted); font-size: 16px; }
+  .cards { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  .card { background: #fff; border: 3px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 8px; }
+  .card .what { font-size: 18px; line-height: 1.35; margin: 0; }
+  .card .badge { font-size: 14px; font-weight: 800; justify-self: start; padding: 2px 10px; border-radius: 999px; border: 2px solid var(--line); }
+  .badge.new { background: #ffd6e7; } .badge.old { background: #e3f1ff; }
+  .card a { font-weight: 700; color: var(--accent); font-size: 16px; }
+
+  /* Scratch-like blocks */
+  .stack { display: flex; flex-direction: column; align-items: flex-start; }
+  .blk { position: relative; display: inline-flex; align-items: center; gap: 6px; color: #fff; font-weight: 700; font-size: 16px; padding: 9px 12px; border-radius: 7px; box-shadow: inset 0 -3px rgba(0,0,0,.18); white-space: nowrap; }
+  .blk::after { content: ""; position: absolute; left: 14px; bottom: -6px; width: 20px; height: 7px; background: inherit; border-radius: 0 0 5px 5px; z-index: 1; }
+  .hat { border-radius: 24px 24px 7px 7px; padding-top: 16px; }
+  .motion { background: var(--motion); } .looks { background: var(--looks); }
+  .events { background: var(--events); color: #3d2a00; } .control { background: var(--control); color: #3d2a00; }
+  .in { background: #fff; color: #575e75; border-radius: 999px; padding: 1px 9px; }
+  .c { display: flex; flex-direction: column; align-items: flex-start; }
+  .c-mid { border-left: 16px solid var(--control); padding: 4px 0; min-height: 30px; display: flex; flex-direction: column; }
+  .c-bot { width: 130px; height: 20px; background: var(--control); border-radius: 0 0 7px 7px; }
+  .ghost { opacity: .35; }
+  .flag { width: 18px; height: 18px; }
+
+  @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } .strip { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 620px) { .strip { grid-template-columns: 1fr; } header { flex-wrap: wrap; padding: 12px 16px; } .layout { padding: 20px 16px; } }
+</style>
+</head>
+<body>
+<header>
+  <a href="#">← Lecciones</a>
+  <h1><small>Lección 3</small>¡El gato baila!</h1>
+  <div class="goal">
+    <span>⭐ Marca los 5 pasos</span>
+    <button class="speak" type="button" data-say="Lección 3. El gato baila. Haz los 5 pasos de la tira.">🔊 Léemelo todo</button>
+  </div>
+</header>
+
+<div class="layout">
+  <main>
+    <ol class="strip" aria-label="Pasos de la lección">
+      <li class="panel">
+        <span class="n" aria-hidden="true">1</span>
+        <div class="top"><p>Arrastra la bandera verde.</p><button class="say" type="button" aria-label="Leer paso 1" data-say="Arrastra la bandera verde.">🔊</button></div>
+        <div class="art"><div class="blk events hat">al hacer clic en <svg class="flag" viewBox="0 0 24 24" aria-label="bandera verde"><path d="M5 3v18" stroke="#2c6e2c" stroke-width="2.5"/><path d="M6 4h12l-3 4 3 4H6z" fill="#4cbf56" stroke="#2c6e2c" stroke-width="1.5"/></svg></div></div>
+        <label class="check"><input type="checkbox" checked> ¡Hecho!</label>
+      </li>
+      <li class="panel">
+        <span class="n" aria-hidden="true">2</span>
+        <div class="top"><p>Pon «repetir» debajo.</p><button class="say" type="button" aria-label="Leer paso 2" data-say="Pon repetir debajo.">🔊</button></div>
+        <div class="art"><div class="stack"><div class="blk events hat ghost">al hacer clic en ⚑</div><div class="c"><div class="blk control">repetir <span class="in">10</span></div><div class="c-mid"></div><div class="c-bot"></div></div></div></div>
+        <label class="check"><input type="checkbox" checked> ¡Hecho!</label>
+      </li>
+      <li class="panel">
+        <span class="n" aria-hidden="true">3</span>
+        <div class="top"><p>Mete «mover» y «siguiente disfraz».</p><button class="say" type="button" aria-label="Leer paso 3" data-say="Mete mover y siguiente disfraz dentro de repetir.">🔊</button></div>
+        <div class="art"><div class="c"><div class="blk control">repetir <span class="in">10</span></div><div class="c-mid"><div class="blk motion">mover <span class="in">10</span> pasos</div><div class="blk looks">siguiente disfraz</div></div><div class="c-bot"></div></div></div>
+        <label class="check"><input type="checkbox"> ¡Hecho!</label>
+      </li>
+      <li class="panel">
+        <span class="n" aria-hidden="true">4</span>
+        <div class="top"><p>Añade «esperar» para que se vea.</p><button class="say" type="button" aria-label="Leer paso 4" data-say="Añade esperar para que se vea el baile.">🔊</button></div>
+        <div class="art"><div class="blk control">esperar <span class="in">0.3</span> segundos</div></div>
+        <label class="check"><input type="checkbox"> ¡Hecho!</label>
+      </li>
+      <li class="panel final">
+        <span class="n" aria-hidden="true">5</span>
+        <div class="top"><p>¡Pulsa la bandera verde y mira!</p><button class="say" type="button" aria-label="Leer paso 5" data-say="Pulsa la bandera verde y mira cómo baila el gato.">🔊</button></div>
+        <div class="art"><span class="cat" role="img" aria-label="gato bailando">🐱💃</span></div>
+        <label class="check"><input type="checkbox"> ¡Funciona!</label>
+      </li>
+      <li class="panel">
+        <span class="n" aria-hidden="true">★</span>
+        <div class="top"><p>Reto: ¿y si repite 20 veces?</p><button class="say" type="button" aria-label="Leer el reto" data-say="Reto. Cambia el diez por veinte. ¿Qué pasa?">🔊</button></div>
+        <div class="art"><div class="blk control">repetir <span class="in">20</span></div></div>
+        <label class="check"><input type="checkbox"> ¡Lo probé!</label>
+      </li>
+    </ol>
+  </main>
+
+  <aside aria-labelledby="cards-title">
+    <h2 id="cards-title">🧩 Tus bloques de hoy</h2>
+    <p>Si se te olvida uno, mira aquí.</p>
+    <ul class="cards">
+      <li class="card"><span class="badge old">Lo conoces</span><div class="blk control">repetir <span class="in">10</span></div><p class="what">Hace lo de dentro muchas veces.</p><a href="#">Ver ficha →</a></li>
+      <li class="card"><span class="badge new">¡Nuevo!</span><div class="blk looks">siguiente disfraz</div><p class="what">El gato cambia de ropa.</p><a href="#">Ver ficha →</a></li>
+      <li class="card"><span class="badge old">Lo conoces</span><div class="blk motion">mover <span class="in">10</span> pasos</div><p class="what">El gato anda hacia delante.</p><a href="#">Ver ficha →</a></li>
+    </ul>
+  </aside>
+</div>
+
+<script>
+  document.querySelectorAll('[data-say]').forEach(b => b.addEventListener('click', () => {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(b.dataset.say);
+    u.lang = 'es-ES'; u.rate = 0.85; speechSynthesis.speak(u);
+  }));
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "chosen": "01-islas.html",
+  "handoffs": {
+    "01-islas.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-15T13:45:43.567Z",
+      "startedAt": "2026-12-15T13:45:58.826Z",
+      "implementedAt": "2026-12-15T13:47:24.328Z",
+      "feature": "odd/tasks/aprende-scratch.md",
+      "note": "Bienvenida en / con 4 islas; el mapa pasa a /camino/<id>/. Recomendado = primer camino con lecciones pendientes. Animación, Juegos y Creador muestran \"Muy pronto\" hasta el temario (T2).",
+      "previewUrl": "http://127.0.0.1:4321/"
+    }
+  }
+}

@@ -1,0 +1,41 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bienvenida · Escalera — Aprende Scratch</title>
+<style>:root{--sky:#dff3ff;--grass:#bfe8a6;--ink:#1f2a44;--muted:#4a5578;--card:#fff;--accent:#e0457b;--accent-dark:#a82a59;--ok:#1d7a46;--locked:#8a93ad;--line:#cfd8ea;--focus:#6b3fd6;--motion:#4c97ff;--looks:#9966ff;--sound:#cf63cf;--events:#ffbf00;--control:#ffab19;--sensing:#5cb1d6;--operators:#59c059;--variables:#ff8c1a;--myblocks:#ff6680;--font:ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:var(--font);color:var(--ink);background:linear-gradient(var(--sky) 0 55%,var(--grass) 55%)}
+:focus-visible{outline:4px solid var(--focus);outline-offset:4px;border-radius:14px}
+.pill{background:var(--card);border-radius:18px;padding:10px 18px;font-size:20px;font-weight:800;border:3px solid var(--line);margin:0;text-decoration:none;color:var(--ink)}
+.speak{font:inherit;font-size:26px;min-width:64px;min-height:56px;border-radius:22px;border:3px solid var(--line);background:#fff;cursor:pointer}
+.chip{display:inline-block;padding:6px 10px;border-radius:8px;color:#fff;font-weight:700;font-size:15px}
+.lvl{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:16px}
+.lvl .bars{display:inline-flex;gap:3px;align-items:flex-end}.lvl .bars i{width:8px;border-radius:3px;background:#e9edf5;border:2px solid var(--ink)}
+.lvl .bars i:nth-child(1){height:10px}.lvl .bars i:nth-child(2){height:15px}.lvl .bars i:nth-child(3){height:20px}.lvl .bars i:nth-child(4){height:25px}
+.lvl .bars i.on{background:var(--ink)}
+header{display:flex;align-items:center;gap:16px;padding:18px 32px;flex-wrap:wrap}h1{font-size:34px;margin:0}header .pill:first-of-type{margin-left:auto}
+.intro{display:flex;align-items:center;gap:12px;padding:0 32px;font-size:22px;color:var(--muted)}.intro p{margin:0}
+.stairs{list-style:none;margin:24px 0 0;padding:0 32px 40px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;align-items:end}
+.step:nth-child(1){margin-bottom:0}.step:nth-child(2){margin-bottom:60px}.step:nth-child(3){margin-bottom:120px}.step:nth-child(4){margin-bottom:180px}
+article{background:var(--card);border-radius:28px;border:3px solid var(--line);border-top:14px solid var(--c);padding:20px;box-shadow:0 8px 0 var(--line);display:flex;flex-direction:column;gap:10px}
+.rec article{border-color:var(--accent);border-top-color:var(--c);box-shadow:0 8px 0 var(--accent-dark)}
+.em{font-size:52px;line-height:1}h2{font-size:28px;margin:0}article p{margin:0;font-size:18px;color:var(--muted);line-height:1.4}
+.blocks{display:flex;flex-wrap:wrap;gap:6px}.prog{font-weight:800;color:var(--ink)!important}
+.go{text-align:center;text-decoration:none;font-size:22px;font-weight:800;padding:14px;border-radius:22px;background:#fff;color:var(--ink);border:3px solid var(--line);margin-top:auto}
+.rec .go{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 6px 0 var(--accent-dark)}
+.rec-tag{align-self:flex-start;font-size:15px;font-weight:800;color:#fff;background:var(--accent);padding:4px 12px;border-radius:999px}
+@media (max-width:1000px){.stairs{grid-template-columns:repeat(2,1fr)}.step{margin-bottom:0!important}}
+@media (max-width:620px){.stairs{grid-template-columns:1fr;padding:0 16px 24px}}
+</style></head><body>
+<header><h1>🐱 Aprende Scratch</h1><p class="pill" aria-label="Tienes 7 estrellas">⭐ 7</p><a class="pill" href="#">🧩 Fichas de bloques</a></header>
+<div class="intro"><p>Sube la escalera: cada camino es un poco más difícil.</p><button class="speak" type="button" aria-label="Leer en voz alta" data-speak="¡Hola! Elige un camino. Empieza por Iniciación y, cuando quieras, prueba los demás. Cada camino es un poco más difícil que el anterior.">🔊</button></div>
+<ol class="stairs" aria-label="Caminos, de más fácil a más difícil"><li class="step rec" style="--c:var(--motion)"><article aria-labelledby="t-Iniciación"><span class="rec-tag">Tu camino ahora</span>
+<span class="em" aria-hidden="true">🐣</span><h2 id="t-Iniciación">Iniciación</h2><span class="lvl" aria-label="Nivel 1 de 4"><span class="bars" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span>Nivel 1</span><p>Mueve al gato y repite pasos.</p>
+<p class="blocks" aria-label="Bloques que aprenderás"><span class="chip" style="background:var(--events);color:#3d2a00">eventos</span> <span class="chip" style="background:var(--motion)">movimiento</span> <span class="chip" style="background:var(--control);color:#3d2a00">repetir</span></p>
+<p class="prog">⭐ 7 / 18 · 3 de 6 lecciones</p><a class="go" href="#">Seguir ▶</a></article></li><li class="step " style="--c:var(--looks)"><article aria-labelledby="t-Animación">
+<span class="em" aria-hidden="true">🎨</span><h2 id="t-Animación">Animación</h2><span class="lvl" aria-label="Nivel 2 de 4"><span class="bars" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></span>Nivel 2</span><p>Disfraces, sonidos y diálogos.</p>
+<p class="blocks" aria-label="Bloques que aprenderás"><span class="chip" style="background:var(--looks)">apariencia</span> <span class="chip" style="background:var(--sound)">sonido</span></p>
+<p class="prog">Aún no empezado</p><a class="go" href="#">Empezar ▶</a></article></li><li class="step " style="--c:var(--sensing)"><article aria-labelledby="t-Juegos">
+<span class="em" aria-hidden="true">🎮</span><h2 id="t-Juegos">Juegos</h2><span class="lvl" aria-label="Nivel 3 de 4"><span class="bars" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span>Nivel 3</span><p>Decide con si…entonces y cuenta puntos.</p>
+<p class="blocks" aria-label="Bloques que aprenderás"><span class="chip" style="background:var(--control);color:#3d2a00">si…entonces</span> <span class="chip" style="background:var(--sensing)">sensores</span> <span class="chip" style="background:var(--variables)">variables</span></p>
+<p class="prog">Aún no empezado</p><a class="go" href="#">Empezar ▶</a></article></li><li class="step " style="--c:var(--myblocks)"><article aria-labelledby="t-Creador">
+<span class="em" aria-hidden="true">🚀</span><h2 id="t-Creador">Creador</h2><span class="lvl" aria-label="Nivel 4 de 4"><span class="bars" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>Nivel 4</span><p>Inventa tus propios bloques y clones.</p>
+<p class="blocks" aria-label="Bloques que aprenderás"><span class="chip" style="background:var(--operators)">operadores</span> <span class="chip" style="background:var(--variables)">listas</span> <span class="chip" style="background:var(--myblocks)">mis bloques</span></p>
+<p class="prog">Aún no empezado</p><a class="go" href="#">Empezar ▶</a></article></li></ol>
+<script>document.querySelectorAll("[data-speak]").forEach(b=>{if(!("speechSynthesis" in window)){b.hidden=true;return}b.addEventListener("click",()=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(b.dataset.speak);u.lang="es-ES";u.rate=.85;speechSynthesis.speak(u)})})</script></body></html>
