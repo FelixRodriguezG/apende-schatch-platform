@@ -9,9 +9,9 @@
  */
 import type { BlockCategory, BlockPart, BlockShape } from './lessons.ts';
 
-/** Scratch palette order: the album pages follow it. */
+/** Scratch palette order: the album pages follow it; extensions come last. */
 export const paletteOrder: BlockCategory[] = [
-  'motion', 'looks', 'sound', 'events', 'control', 'sensing', 'operators', 'variables', 'myblocks',
+  'motion', 'looks', 'sound', 'events', 'control', 'sensing', 'operators', 'variables', 'myblocks', 'music',
 ];
 
 /** How a sprite is drawn in the effect strip. */
@@ -102,6 +102,21 @@ export const blockCards: BlockCard[] = [
     fx: [{ sprite: 'gato', pose: 'faded' }, { icon: '⬆' }, { sprite: 'gato', pose: 'up' }],
     fxLabel: 'El gato sube un poco',
   },
+  {
+    id: 'changex', category: 'motion', shape: 'stack', parts: ['cambiar x por', { input: '10' }],
+    labels: ['cambiar x por 10'],
+    does: 'Va un poquito hacia la derecha.',
+    fx: [{ sprite: 'cohete', pose: 'faded' }, arrow, { sprite: 'cohete' }],
+    fxLabel: 'El cohete va un poco a la derecha',
+  },
+  {
+    id: 'glide', category: 'motion', shape: 'stack',
+    parts: ['deslizar en', { input: '1' }, 'segs a x:', { input: '0' }, 'y:', { input: '0' }],
+    labels: ['deslizar en 2 segs a x: -240 y: -120'],
+    does: 'Va despacito hasta ese sitio.',
+    fx: [{ sprite: 'rocas', pose: 'faded' }, arrow, { word: '⏱ 2 s' }, { sprite: 'rocas' }],
+    fxLabel: 'La roca se desliza despacito hasta otro sitio',
+  },
   // Apariencia
   {
     id: 'costume', category: 'looks', shape: 'stack', parts: ['siguiente disfraz'],
@@ -112,7 +127,7 @@ export const blockCards: BlockCard[] = [
   {
     id: 'say', category: 'looks', shape: 'stack',
     parts: ['decir', { input: '¡Hola!' }, 'durante', { input: '2' }, 'segundos'],
-    labels: ['decir ¡Hola! durante 2 segundos'],
+    labels: ['decir ¡Hola! durante 2 segundos', 'decir ¡Feliz Navidad! durante 2 segundos'],
     does: 'Sale un bocadillo un ratito.',
     fx: [cat, { bubble: '¡Hola!' }, { word: '⏱ 2 s' }], fxLabel: 'El gato dice hola dos segundos',
   },
@@ -142,6 +157,18 @@ export const blockCards: BlockCard[] = [
     does: 'Cambia el dibujo del fondo.',
     fx: [{ sprite: 'bosque' }, arrow, { sprite: 'playa' }], fxLabel: 'El fondo pasa del bosque a la playa',
   },
+  {
+    id: 'hide', category: 'looks', shape: 'stack', parts: ['esconder'],
+    labels: ['esconder'],
+    does: 'El objeto desaparece.',
+    fx: [{ sprite: 'regalo' }, arrow, { word: '💨 ¡no se ve!' }], fxLabel: 'El regalo se esconde',
+  },
+  {
+    id: 'show', category: 'looks', shape: 'stack', parts: ['mostrar'],
+    labels: ['mostrar'],
+    does: 'El objeto aparece otra vez.',
+    fx: [{ word: '💨' }, arrow, { sprite: 'regalo' }, { word: '¡aquí está!' }], fxLabel: 'El regalo aparece',
+  },
   // Sonido
   {
     id: 'play-sound', category: 'sound', shape: 'stack',
@@ -166,7 +193,7 @@ export const blockCards: BlockCard[] = [
   },
   {
     id: 'key', category: 'events', shape: 'hat', parts: ['al presionar tecla', { input: 'espacio ▾' }],
-    labels: ['al presionar tecla flecha derecha', 'al presionar tecla espacio'],
+    labels: ['al presionar tecla flecha derecha', 'al presionar tecla espacio', 'al presionar tecla a'],
     does: 'Pulsas una tecla y empieza.',
     fx: [{ key: 'espacio' }, arrow, cat, { word: '¡vamos!' }], fxLabel: 'Pulsas espacio y el gato empieza',
   },
@@ -240,7 +267,7 @@ export const blockCards: BlockCard[] = [
   },
   {
     id: 'clone', category: 'control', shape: 'stack', parts: ['crear clon de', { input: 'mí mismo ▾' }],
-    labels: ['crear clon de mí mismo'],
+    labels: ['crear clon de mí mismo', 'crear clon de Rayo'],
     does: 'Hace una copia del objeto.',
     fx: [{ sprite: 'estrella' }, arrow, { sprite: 'estrella' }, { sprite: 'estrella' }],
     fxLabel: 'Una estrella se copia y ahora hay dos',
@@ -260,7 +287,7 @@ export const blockCards: BlockCard[] = [
   // Sensores
   {
     id: 'touching', category: 'sensing', shape: 'boolean', parts: ['¿tocando', { input: 'borde ▾' }, '?'],
-    labels: ['¿tocando borde?', '¿tocando puntero del ratón?', '¿tocando Cuenco?', '¿tocando Cangrejo?'],
+    labels: ['¿tocando borde?', '¿tocando puntero del ratón?', '¿tocando Cuenco?', '¿tocando Cangrejo?', '¿tocando Rocas?'],
     does: 'Pregunta: ¿toca eso? Sí o no.',
     fx: [cat, { icon: '🧱' }, { word: '✅ sí' }], fxLabel: 'El gato toca la pared: sí',
   },
@@ -270,6 +297,12 @@ export const blockCards: BlockCard[] = [
     labels: ['¿tocando el color …?'],
     does: '¿Toca ese color? Sí o no.',
     fx: [{ sprite: 'murcielago' }, { icon: '🟦' }, { word: '✅ sí' }], fxLabel: 'El murciélago toca la pared azul: sí',
+  },
+  {
+    id: 'key-pressed', category: 'sensing', shape: 'boolean', parts: ['¿tecla', { input: 'espacio ▾' }, 'presionada?'],
+    labels: ['¿tecla espacio presionada?'],
+    does: '¿Estás pulsando esa tecla? Sí o no.',
+    fx: [{ key: 'espacio' }, { word: '✅ sí' }], fxLabel: 'Pulsas espacio: sí',
   },
   {
     id: 'ask', category: 'sensing', shape: 'stack', parts: ['preguntar', { input: '¿Cómo te llamas?' }, 'y esperar'],
@@ -325,7 +358,7 @@ export const blockCards: BlockCard[] = [
   },
   {
     id: 'score', category: 'variables', shape: 'stack', parts: ['sumar a', { input: 'puntos ▾' }, { input: '1' }],
-    labels: ['sumar a puntos 1', 'sumar a tiempo -1', 'sumar a vidas -1', 'sumar a velocidad -1'],
+    labels: ['sumar a puntos 1', 'sumar a tiempo -1', 'sumar a vidas -1', 'sumar a velocidad -1', 'sumar a largo 1'],
     does: 'Los puntos suben 1.',
     fx: [{ word: '🏆 3' }, arrow, { word: '🏆 4' }], fxLabel: 'Los puntos pasan de 3 a 4',
   },
@@ -335,6 +368,12 @@ export const blockCards: BlockCard[] = [
     labels: ['añadir … a preguntas'],
     does: 'Mete una cosa en la lista.',
     fx: [{ word: 'cosa' }, arrow, { word: '📋 1. … 2. cosa' }], fxLabel: 'La cosa se apunta al final de la lista',
+  },
+  {
+    id: 'variable', category: 'variables', shape: 'reporter', parts: ['largo'],
+    labels: ['largo'],
+    does: 'Usa el número que guarda la variable.',
+    fx: [{ sprite: 'serpiente' }, { word: '📏 largo = 3' }], fxLabel: 'La serpiente mide tres: largo vale 3',
   },
   // Mis bloques
   {
@@ -348,5 +387,19 @@ export const blockCards: BlockCard[] = [
     labels: ['siguiente nivel'],
     does: 'Usa el bloque que inventaste.',
     fx: [{ icon: '🧩' }, arrow, { word: '🏰 nivel 2' }], fxLabel: 'Tu bloque pasa al nivel 2',
+  },
+  // Música (extensión)
+  {
+    id: 'instrument', category: 'music', shape: 'stack', parts: ['fijar instrumento a', { input: '(1) Piano ▾' }],
+    labels: ['fijar instrumento a (1) Piano'],
+    does: 'Elige con qué instrumento suena.',
+    fx: [{ sprite: 'teclado' }, { word: '🎹 Piano' }], fxLabel: 'Ahora suena como un piano',
+  },
+  {
+    id: 'note', category: 'music', shape: 'stack',
+    parts: ['tocar nota', { input: '60' }, 'durante', { input: '0.25' }, 'pulsos'],
+    labels: ['tocar nota 60 durante 0.25 pulsos'],
+    does: 'Toca una nota de música.',
+    fx: [{ sprite: 'teclado' }, { word: '🎵 do' }], fxLabel: 'El teclado toca la nota do',
   },
 ];

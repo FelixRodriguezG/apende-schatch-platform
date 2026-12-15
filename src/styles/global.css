@@ -5,6 +5,8 @@
   /* Scratch block category colors */
   --motion: #4c97ff; --looks: #9966ff; --sound: #cf63cf; --events: #ffbf00; --control: #ffab19;
   --sensing: #5cb1d6; --operators: #59c059; --variables: #ff8c1a; --myblocks: #ff6680;
+  /* Scratch extensions (Música): dark --ink text on it is 5.9:1 */
+  --music: #0fbd8c;
   --font: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
 }
 * { box-sizing: border-box; }

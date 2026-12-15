@@ -85,6 +85,38 @@ export const assets: ScratchAsset[] = [
     library: { name: 'Paddle', md5ext: '15864fac7d38bb94c1ec3a199de96c26.svg' },
   },
   {
+    id: 'teclado', name: 'Teclado', kind: 'sprite', file: '/scratch/keyboard-a.svg',
+    library: { name: 'Keyboard', md5ext: '0ad880b5e829578832c8927b3f6ef7f8.svg' },
+  },
+  {
+    id: 'muneco-de-nieve', name: 'Muñeco de nieve', kind: 'sprite', file: '/scratch/snowman.svg',
+    library: { name: 'Snowman', md5ext: '0f109df620f935b94cb154101e6586d4.svg' },
+  },
+  {
+    id: 'regalo', name: 'Regalo', kind: 'sprite', file: '/scratch/gift-a.svg',
+    library: { name: 'Gift', md5ext: '0fdd104de718c5fc4a65da429468bdbd.svg' },
+  },
+  {
+    id: 'reno', name: 'Reno', kind: 'sprite', file: '/scratch/reindeer.svg',
+    library: { name: 'Reindeer', md5ext: '60993a025167e7886736109dca5d55e2.svg' },
+  },
+  {
+    id: 'dinosaurio', name: 'Dinosaurio', kind: 'sprite', file: '/scratch/dinosaur4-a.svg',
+    library: { name: 'Dinosaur4', md5ext: 'a98e3f93853513e7c00bab4c61752312.svg' },
+  },
+  {
+    id: 'robot', name: 'Robot', kind: 'sprite', file: '/scratch/robot-a.svg',
+    library: { name: 'Robot', md5ext: '89679608327ad572b93225d06fe9edda.svg' },
+  },
+  {
+    id: 'rayo', name: 'Rayo', kind: 'sprite', file: '/scratch/lightning.svg',
+    library: { name: 'Lightning', md5ext: '0ddd3a05a330925bcd2d048908ed40b8.svg' },
+  },
+  {
+    id: 'serpiente', name: 'Serpiente', kind: 'sprite', file: '/scratch/snake-a.svg',
+    library: { name: 'Snake', md5ext: 'f0e6ebdbdc8571b42f8a48cc2aed3042.svg' },
+  },
+  {
     id: 'bosque', name: 'Bosque', kind: 'backdrop', file: '/scratch/forest.png',
     library: { name: 'Forest', md5ext: '92968ac16b2f0c3f7835a6dacd172c7b.png' },
   },
@@ -99,6 +131,18 @@ export const assets: ScratchAsset[] = [
   {
     id: 'castillo', name: 'Castillo', kind: 'backdrop', file: '/scratch/castle-1.png',
     library: { name: 'Castle 1', md5ext: 'e1914ed7917267f1c2ef2b48004cade9.png' },
+  },
+  {
+    id: 'invierno', name: 'Invierno', kind: 'backdrop', file: '/scratch/winter.svg',
+    library: { name: 'Winter', md5ext: '5fa9385a60b904672d0e46e9d768bb32.svg' },
+  },
+  {
+    id: 'desierto', name: 'Desierto', kind: 'backdrop', file: '/scratch/desert.png',
+    library: { name: 'Desert', md5ext: 'd98a9526a34890cf4bad11b5409eae2a.png' },
+  },
+  {
+    id: 'espacio', name: 'Espacio', kind: 'backdrop', file: '/scratch/space.png',
+    library: { name: 'Space', md5ext: '84208d9a3718ec3c9fc5a32a792fa1d0.png' },
   },
 ];
 

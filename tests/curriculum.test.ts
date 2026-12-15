@@ -11,18 +11,18 @@ const publicDir = new URL('../public/', import.meta.url);
 const ordered = lessonOrder(paths);
 const indexOf = new Map(ordered.map((lesson, i) => [lesson.id, i]));
 
-test('paths come in difficulty order with 6/6/8/6 lessons', () => {
+test('paths come in difficulty order with 6/8/8/9 lessons', () => {
   assert.deepEqual(
     paths.map((p) => [p.id, p.level, p.lessons.length]),
-    [['iniciacion', 1, 6], ['animacion', 2, 6], ['juegos', 3, 8], ['creador', 4, 6]],
+    [['iniciacion', 1, 6], ['animacion', 2, 8], ['juegos', 3, 8], ['creador', 4, 9]],
   );
 });
 
 test('lesson ids are unique across all paths and keep the ids of stored progress', () => {
   const ids = ordered.map((l) => l.id);
   assert.equal(new Set(ids).size, ids.length);
-  assert.equal(ids.length, 26);
-  for (const kept of ['el-gato-camina', 'otra-vez', 'el-gato-baila']) assert.ok(ids.includes(kept), kept);
+  assert.equal(ids.length, 31);
+  for (const kept of ['el-gato-camina', 'otra-vez', 'el-gato-baila', 'quiz', 'vuela-el-loro']) assert.ok(ids.includes(kept), kept);
 });
 
 test('lessons are numbered 1..N inside each path', () => {

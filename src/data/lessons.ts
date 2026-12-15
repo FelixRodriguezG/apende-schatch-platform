@@ -1,17 +1,20 @@
 /**
- * Curriculum (odd/tasks/aprende-scratch.md, L29): the lessons of each path,
+ * Curriculum (odd/tasks/aprende-scratch.md, L29 and L40): the lessons of each path,
  * in order. Each lesson builds on the ones before it; `introducedIn` and
  * `reuses` point back to earlier lessons. Map positions are computed from the
  * order (src/lib/map.ts); Scratch sprites and backdrops come from ./assets.ts.
  */
 export type BlockCategory =
   | 'motion' | 'looks' | 'sound' | 'events' | 'control'
-  | 'sensing' | 'operators' | 'variables' | 'myblocks';
+  | 'sensing' | 'operators' | 'variables' | 'myblocks'
+  /** Scratch extension «Música» (added with the extensions button). */
+  | 'music';
 
 /** Spanish names of the Scratch categories, as the editor shows them. */
 export const categoryNames: Record<BlockCategory, string> = {
   motion: 'Movimiento', looks: 'Apariencia', sound: 'Sonido', events: 'Eventos', control: 'Control',
   sensing: 'Sensores', operators: 'Operadores', variables: 'Variables', myblocks: 'Mis bloques',
+  music: 'Música',
 };
 
 /**
@@ -607,6 +610,16 @@ export const animacion: Lesson[] = numbered([
     assets: ['gato', 'perro'],
   },
   {
+    id: 'piano-musical', title: 'Piano musical', icon: '🎹',
+    summary: 'Cada tecla toca una nota. ¡Toca tu canción!',
+    blocks: [
+      { label: 'tocar nota 60 durante 0.25 pulsos', category: 'music' },
+      { label: 'fijar instrumento a (1) Piano', category: 'music' },
+      { label: 'al presionar tecla a', category: 'events', introducedIn: 'teclas-magicas' },
+    ],
+    assets: ['teclado'],
+  },
+  {
     id: 'crece-y-encoge', title: 'Crece y encoge', icon: '🦋',
     summary: 'La mariposa crece, encoge y cambia de color.',
     blocks: [
@@ -635,6 +648,17 @@ export const animacion: Lesson[] = numbered([
       { label: 'cambiar fondo a Playa', category: 'looks', introducedIn: 'cambio-de-escenario' },
     ],
     assets: ['gato', 'loro', 'jungla', 'castillo'],
+  },
+  {
+    id: 'felicitacion-navidad', title: 'Felicitación de Navidad', icon: '🎄',
+    summary: 'Haz una tarjeta de Navidad con tu mensaje y los nombres de tu familia.',
+    blocks: [
+      { label: 'esconder', category: 'looks' },
+      { label: 'mostrar', category: 'looks' },
+      { label: 'decir ¡Feliz Navidad! durante 2 segundos', category: 'looks', introducedIn: 'hola' },
+      { label: 'al recibir mensaje1', category: 'events', introducedIn: 'mi-primer-cuento' },
+    ],
+    assets: ['muneco-de-nieve', 'regalo', 'reno', 'invierno'],
   },
 ]);
 
@@ -757,8 +781,32 @@ export const creador: Lesson[] = numbered([
     reuses: ['no-toques-el-borde', 'atrapa-al-raton'],
   },
   {
-    id: 'quiz', title: 'Quiz de Scratch', icon: '❓',
-    summary: 'El gato te hace preguntas. ¿Las aciertas?',
+    id: 'dino-corredor', title: 'Dino corredor', icon: '🦖',
+    summary: 'Como el juego del dinosaurio: salta las rocas que vienen.',
+    blocks: [
+      { label: 'deslizar en 2 segs a x: -240 y: -120', category: 'motion' },
+      { label: 'crear clon de mí mismo', category: 'control', introducedIn: 'lluvia-de-estrellas' },
+      { label: 'cambiar y por 10', category: 'motion', introducedIn: 'salta-la-roca' },
+      { label: '¿tocando Rocas?', category: 'sensing', introducedIn: 'atrapa-la-manzana' },
+    ],
+    assets: ['dinosaurio', 'rocas', 'desierto'],
+    reuses: ['salta-la-roca'],
+  },
+  {
+    id: 'naves', title: 'Naves espaciales', icon: '🛸',
+    summary: 'Mueve el cohete y dispara rayos a los robots.',
+    blocks: [
+      { label: '¿tecla espacio presionada?', category: 'sensing' },
+      { label: 'cambiar x por 10', category: 'motion' },
+      { label: 'crear clon de Rayo', category: 'control', introducedIn: 'lluvia-de-estrellas' },
+      { label: 'eliminar este clon', category: 'control', introducedIn: 'lluvia-de-estrellas' },
+    ],
+    assets: ['cohete', 'robot', 'rayo', 'espacio'],
+    reuses: ['lluvia-de-estrellas'],
+  },
+  {
+    id: 'quiz', title: 'Quiz de preguntas', icon: '❓',
+    summary: 'Escribe tus propias preguntas y el gato te las hace.',
     blocks: [
       { label: 'preguntar … y esperar', category: 'sensing' },
       { label: 'respuesta', category: 'sensing' },
@@ -779,8 +827,8 @@ export const creador: Lesson[] = numbered([
     reuses: ['laberinto', 'cambio-de-escenario', 'mi-primer-cuento'],
   },
   {
-    id: 'vuela-el-loro', title: 'Vuela el loro', icon: '🦜',
-    summary: 'El loro vuela y esquiva obstáculos.',
+    id: 'vuela-el-loro', title: 'Flappy loro', icon: '🦜',
+    summary: 'Como Flappy Bird: el loro aletea y esquiva obstáculos.',
     blocks: [
       addToVar('velocidad', '-1'),
       { label: 'cambiar y por velocidad', category: 'motion', introducedIn: 'salta-la-roca' },
@@ -789,5 +837,17 @@ export const creador: Lesson[] = numbered([
     ],
     assets: ['loro'],
     reuses: ['salta-la-roca', 'lluvia-de-estrellas', 'contrarreloj'],
+  },
+  {
+    id: 'snake', title: 'Snake', icon: '🐍',
+    summary: 'La serpiente come manzanas y crece. ¡No te muerdas!',
+    blocks: [
+      { label: 'largo', category: 'variables' },
+      addToVar('largo', '1'),
+      { label: 'crear clon de mí mismo', category: 'control', introducedIn: 'lluvia-de-estrellas' },
+      { label: 'apuntar en dirección 90', category: 'motion', introducedIn: 'teclas-magicas' },
+    ],
+    assets: ['serpiente', 'manzana'],
+    reuses: ['teclas-magicas', 'atrapa-la-manzana', 'explota-globos'],
   },
 ]);
