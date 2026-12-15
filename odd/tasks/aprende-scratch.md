@@ -17,19 +17,20 @@ Repo independiente en /home/felix/aprende-scratch. Fase actual: diseño visual.
 - S11: "me gustaria que apareciera el gato de scratch para cuando le das al boton para que la voz explique y que tambien en contenido este escrito"
 - S12: Pantalla de lección: "Nuevas direcciones en el canvas" — "2-3 propuestas nuevas solo para la pantalla de lección, y eliges"
 - S13: Handoff: "Implement the design artboard design/leccion-pasos/03-bloques-y-escenario.html" — "Cada paso enseña lo que pones y lo que verás en el escenario: une causa y efecto; dos focos de atención y los disfraces del escenario son dibujos aproximados". "Take colors, typography, spacing, radius and shadows from design/system.md". "This handoff itself commits nothing."
+- S14: Temario y assets: "ok usa los assets oficiales" (respuesta a la propuesta de juegos por camino y a las opciones de imágenes: biblioteca oficial de Scratch)
 - S10: "Mi idea es que haya diferentes paths y que la dificualtad augmente progresivamentes, mientras exploramos los diferentes bloques y estructuras de jogica"
 
 ## Tasks
 
 - [x] T1 (S1, S2, S5, S6, S8) Direcciones de diseño en design/leccion-scratch/ — inline — elegido 02-mapa-aventura — commit: 09cf1a0
-- [ ] T2 (S3, S10) Temario por caminos (Iniciación, Animación, Juegos, Creador): lecciones encadenadas y qué enseña cada una — inline — commit: pendiente
+- [ ] T2 (S3, S10, S14) Temario por caminos (Iniciación, Animación, Juegos, Creador): lecciones encadenadas y qué enseña cada una — inline — commit: pendiente
 - [x] T3 (S4, S7) Proyecto Astro base con el diseño elegido (portada mapa de aventura, artboard 02) — inline — commit: 6019785, 42dd42f
 - [x] T8 (S9, S10) Página de bienvenida con selección de paths (artboard bienvenida-paths/01-islas); el mapa actual pasa a ser el path de iniciación — inline — commit: 693dfc3 (diseño en 09cf1a0)
 - [x] T9 (S11) Al pulsar 🔊 aparece el gato de Scratch con un bocadillo que muestra escrito lo que dice la voz — inline — commit: 7b9d42a
 - [x] T10 (S5, S6, S11, S12) Direcciones de diseño de la pantalla de lección en design/leccion-pasos/ — worker — commit: 141e2be
 - [x] T4 (S5, S6, S11, S13) Página de lección /leccion/<id>/ según artboard leccion-pasos/03-bloques-y-escenario: pasos con bloques dibujados + escenario, 🔊 con el gato, 3 estrellas guardadas en el progreso — worker — commit: 5ecb6cf
 - [x] T5 (S6) Estrellas / progreso guardado en el navegador — cubierto por T4 (saveStars) y T3 (mapState) — commit: 42dd42f, 5ecb6cf
-- [ ] T6 (S6) Fichas de repaso por bloque — commit: pendiente
+- [ ] T6 (S6, S8) Fichas de repaso por bloque: direcciones de diseño en design/fichas-bloques/ (worker), luego implementación en /fichas/ — commit: pendiente
 - [ ] T7 (S3) Contenido de las lecciones del temario — commit: pendiente
 
 ## Log
@@ -59,3 +60,6 @@ Repo independiente en /home/felix/aprende-scratch. Fase actual: diseño visual.
 - L23: Usuario: "que juegos vamos a implementar y que assets (objetos y disfraces) necesitariamos" y "superyolo".
 - L24: Usuario: "la pagina esta bien" — T4 aprobada en navegador; T5 queda cubierta (las estrellas se guardan, suman en la cabecera y marcan la lección en el mapa).
 - L25: 441ab81: chips de bloque a 19px/800 con texto --ink (texto grande → AA en todas las categorías); design/system.md y system.html sincronizados (chips con texto oscuro, ScratchBlock, CatHelper). Tests 19/19, build 11 páginas.
+- L26: Con "superyolo" el padre continúa con T6 (S8 "Diseño visual primero"): direcciones de diseño de las fichas antes de implementar.
+- L27: T6 diseño (worker) en design/fichas-bloques/: 01-album-cromos.html (Álbum de cromos), 02-memoria.html (Memoria, una ficha cada vez), 03-caja-herramientas.html (Caja de herramientas, cajones como Scratch). 14 bloques de 7 categorías; aprendido = lección con al menos una estrella (lecciones 1-3); `girar 15 grados`, `al presionar tecla espacio` y `por siempre` no están en src/data/lessons.ts y se muestran como «Lo aprenderás en el camino Animación/Juegos» hasta T2. Pendiente de elección del usuario.
+- L28: Diseño de fichas commiteado en a142880; pendiente de elección del usuario. Usuario: "ok usa los assets oficiales" → se aprueba el temario propuesto (6 lecciones x 4 caminos, juego final por camino) y se usan imágenes de la biblioteca oficial de Scratch para el escenario. T2 en curso.
