@@ -1,30 +1,49 @@
 ---
 /*
- * "En el escenario verás": a drawn Scratch stage. The cat costumes are
- * approximate drawings (the official costume, tilted for the second one).
+ * "En el escenario verás": a drawn Scratch stage with the lesson's official
+ * Scratch sprites (and backdrop, when it uses one). The main sprite is the
+ * first one; its second costume, when downloaded, is used for "disfraz 2".
  */
 import type { StageView } from '../data/lessons.ts';
+import type { ScratchAsset } from '../data/assets.ts';
 
-interface Props { view: StageView }
-const { view } = Astro.props;
+interface Props { view: StageView; assets: ScratchAsset[] }
+const { view, assets } = Astro.props;
+const sprites = assets.filter((a) => a.kind === 'sprite');
+const backdrop = assets.find((a) => a.kind === 'backdrop');
+const main = sprites[0];
+const others = sprites.slice(1);
+const second = main?.costumes?.[0];
 ---
 <div class="stage-bar" aria-hidden="true"><span>🏁</span><span>🛑</span></div>
-<div class="stage" role="img" aria-label={view.label} data-scene={view.scene}>
-  {view.scene === 'two-costumes' ? (
+<div
+  class:list={['stage', { backdrop: !!backdrop }]}
+  role="img" aria-label={view.label} data-scene={view.scene}
+  style={backdrop ? `background-image:url(${backdrop.file})` : undefined}
+>
+  {main && (view.scene === 'two-costumes' ? (
     <>
       <figure>
-        <img class="pose" src="/scratch-cat.svg" alt="" width="120" height="126" />
+        <img class="pose" src={main.file} alt="" width="120" height="126" />
         <figcaption>disfraz 1</figcaption>
       </figure>
       <span class="to">➡</span>
       <figure>
-        <img class="pose p2" src="/scratch-cat.svg" alt="" width="120" height="126" />
+        <img class:list={['pose', { p2: !second }]} src={second ?? main.file} alt="" width="120" height="126" />
         <figcaption>disfraz 2</figcaption>
       </figure>
     </>
+  ) : view.scene === 'dance' && second ? (
+    <span class="pair">
+      <img class="pose c1" src={main.file} alt="" width="120" height="126" />
+      <img class="pose c2" src={second} alt="" width="120" height="126" />
+    </span>
   ) : (
-    <img class:list={['pose', { dance: view.scene === 'dance' }]} src="/scratch-cat.svg" alt="" width="120" height="126" />
-  )}
+    <img class:list={['pose', { dance: view.scene === 'dance' }]} src={main.file} alt="" width="120" height="126" />
+  ))}
+  {view.scene !== 'two-costumes' && others.map((sprite) => (
+    <img class="pose" src={sprite.file} alt="" width="120" height="126" />
+  ))}
   {view.badge && <span class="zas">{view.badge}</span>}
 </div>
 <p class="see">{view.see}</p>
@@ -37,12 +56,13 @@ const { view } = Astro.props;
     background: linear-gradient(var(--card) 0 80%, var(--grass) 80%);
     display: flex; align-items: flex-end; justify-content: center; gap: 20px; padding: 0 16px 14px;
   }
+  .stage.backdrop { background-size: cover; background-position: center; }
   figure { margin: 0; display: grid; justify-items: center; gap: 2px; }
   figcaption {
     font-size: 16px; font-weight: 800; background: var(--card); border: 3px solid var(--line);
     border-radius: 12px; padding: 2px 10px;
   }
-  .pose { width: 120px; height: 126px; }
+  .pose { width: 120px; height: 126px; object-fit: contain; }
   .p2 { transform: rotate(-12deg) translateY(-10px); }
   .to { align-self: center; font-size: 30px; }
   .zas {
@@ -51,10 +71,21 @@ const { view } = Astro.props;
   }
   .dance { animation: dance .5s steps(1) infinite; }
   @keyframes dance { 50% { transform: rotate(-12deg) translateY(-10px); } }
+  /* Dance with the two official costumes: show one, then the other. */
+  .pair { position: relative; display: block; width: 120px; height: 126px; }
+  .pair .pose { position: absolute; inset: 0; }
+  .c1 { animation: show-first 1s steps(1) infinite; }
+  .c2 { animation: show-second 1s steps(1) infinite; }
+  @keyframes show-first { 50% { opacity: 0; } }
+  @keyframes show-second { 0% { opacity: 0; } 50% { opacity: 1; } }
   .see { font-size: 20px; line-height: 1.45; font-weight: 700; margin: 14px 0 0; }
-  @media (prefers-reduced-motion: reduce) { .dance { animation: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .dance, .c1, .c2 { animation: none; }
+    .c2 { opacity: 0; }
+  }
   @media (max-width: 600px) {
     .stage { gap: 8px; }
     .pose { width: 84px; height: 88px; }
+    .pair { width: 84px; height: 88px; }
   }
 </style>

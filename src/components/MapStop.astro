@@ -1,8 +1,13 @@
 ---
 import type { Lesson } from '../data/lessons.ts';
+import type { Point } from '../lib/map.ts';
 
-interface Props { lesson: Lesson }
-const { lesson } = Astro.props;
+interface Props {
+  lesson: Lesson;
+  /** Position of the stop on the map, as percentages of the map area. */
+  pos: Point;
+}
+const { lesson, pos } = Astro.props;
 ---
 <li>
   <a
@@ -10,7 +15,7 @@ const { lesson } = Astro.props;
     href={`/leccion/${lesson.id}/`}
     data-lesson={lesson.id}
     data-icon={lesson.icon}
-    style={`left:${lesson.map.x}%;top:${lesson.map.y}%`}
+    style={`left:${pos.x}%;top:${pos.y}%`}
   >
     <span class="bubble" aria-hidden="true">🔒</span>
     <b>{lesson.number}. {lesson.title}</b>

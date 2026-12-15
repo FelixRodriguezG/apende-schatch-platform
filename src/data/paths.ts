@@ -1,8 +1,8 @@
-import { lessons, type BlockCategory, type Lesson } from './lessons.ts';
+import { animacion, creador, iniciacion, juegos, type BlockCategory, type Lesson } from './lessons.ts';
 
 /**
  * Learning paths, in order of difficulty. All of them are open; the level
- * tells how hard each one is. Lessons for the later paths come with T2.
+ * tells how hard each one is.
  */
 export interface LearningPath {
   id: string;
@@ -21,22 +21,22 @@ export const paths: LearningPath[] = [
   {
     id: 'iniciacion', title: 'Iniciación', icon: '🐣', level: 1, color: 'motion',
     description: 'Mueve al gato y repite pasos.',
-    lessons, map: { x: 14, y: 70 },
+    lessons: iniciacion, map: { x: 14, y: 70 },
   },
   {
     id: 'animacion', title: 'Animación', icon: '🎨', level: 2, color: 'looks',
     description: 'Disfraces, sonidos y diálogos.',
-    lessons: [], map: { x: 38, y: 34 },
+    lessons: animacion, map: { x: 38, y: 34 },
   },
   {
     id: 'juegos', title: 'Juegos', icon: '🎮', level: 3, color: 'sensing',
-    description: 'Decide con si…entonces y cuenta puntos.',
-    lessons: [], map: { x: 64, y: 68 },
+    description: 'Mini juegos con si…entonces, sensores y puntos.',
+    lessons: juegos, map: { x: 64, y: 68 },
   },
   {
     id: 'creador', title: 'Creador', icon: '🚀', level: 4, color: 'myblocks',
-    description: 'Inventa tus propios bloques y clones.',
-    lessons: [], map: { x: 86, y: 28 },
+    description: 'Juegos más grandes con lo que ya construiste.',
+    lessons: creador, map: { x: 86, y: 28 },
   },
 ];
 

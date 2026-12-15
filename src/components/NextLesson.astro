@@ -1,15 +1,17 @@
 ---
 import BlockChip from './BlockChip.astro';
 import ReadAloud from './ReadAloud.astro';
-import { lessons, type Lesson } from '../data/lessons.ts';
+import AssetThumbs from './AssetThumbs.astro';
+import type { Lesson } from '../data/lessons.ts';
+import { paths } from '../data/paths.ts';
+import { introducedText, lessonAssets, lessonOrder, reuseText } from '../lib/curriculum.ts';
 
 interface Props { lesson: Lesson }
 const { lesson } = Astro.props;
 const titleId = `next-title-${lesson.id}`;
 const textId = `next-text-${lesson.id}`;
-const reused = [...new Set(lesson.blocks.flatMap((b) => (b.introducedIn ? [b.introducedIn] : [])))]
-  .map((id) => lessons.find((l) => l.id === id)?.number)
-  .filter((n): n is number => n !== undefined);
+const built = reuseText(lesson, lessonOrder(paths));
+const learned = introducedText(lesson, paths);
 ---
 <aside class="next" aria-labelledby={titleId} data-next={lesson.id} hidden>
   <span class="tag">Lección {lesson.number}</span>
@@ -23,12 +25,12 @@ const reused = [...new Set(lesson.blocks.flatMap((b) => (b.introducedIn ? [b.int
       </li>
     ))}
   </ul>
-  {reused.length > 0 && (
-    <p class="reuse">Usarás lo que aprendiste en la lección {reused.join(' y ')}.</p>
-  )}
+  {built && <p class="reuse built">🧩 {built}</p>}
+  {learned && <p class="reuse">{learned}</p>}
+  <div class="things"><AssetThumbs assets={lessonAssets(lesson)} /></div>
   <div class="row">
     <a class="go" href={`/leccion/${lesson.id}/`}>¡Vamos! ▶</a>
-    <ReadAloud text={`Lección ${lesson.number}. ${lesson.title}. ${lesson.summary}`} />
+    <ReadAloud text={`Lección ${lesson.number}. ${lesson.title}. ${lesson.summary}${built ? ` ${built}.` : ''}`} />
   </div>
 </aside>
 
@@ -44,6 +46,8 @@ const reused = [...new Set(lesson.blocks.flatMap((b) => (b.introducedIn ? [b.int
   .learn { list-style: none; padding: 0; margin: 0 0 20px; display: grid; gap: 10px; }
   .learn li { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; }
   .reuse { font-size: 16px; }
+  .built { font-size: 18px; font-weight: 800; color: var(--ink); }
+  .things { margin: 0 0 20px; }
   .row { display: flex; gap: 12px; }
   .go {
     flex: 1; text-align: center; text-decoration: none; font-size: 24px; font-weight: 800; padding: 18px;

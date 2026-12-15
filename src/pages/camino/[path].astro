@@ -4,9 +4,9 @@ import SiteHeader from '../../components/SiteHeader.astro';
 import MapStop from '../../components/MapStop.astro';
 import NextLesson from '../../components/NextLesson.astro';
 import LevelBars from '../../components/LevelBars.astro';
-import { mapPath } from '../../data/lessons.ts';
 import { paths, type LearningPath } from '../../data/paths.ts';
 import { MAX_STARS_PER_LESSON } from '../../lib/progress.ts';
+import { layoutStops, roadPath } from '../../lib/map.ts';
 
 export function getStaticPaths() {
   return paths.map((path) => ({ params: { path: path.id }, props: { path } }));
@@ -16,6 +16,8 @@ interface Props { path: LearningPath }
 const { path } = Astro.props;
 const { lessons } = path;
 const maxStars = lessons.length * MAX_STARS_PER_LESSON;
+const stops = layoutStops(lessons.length);
+const road = roadPath(stops);
 ---
 <Base title={path.title}>
   <SiteHeader
@@ -37,11 +39,11 @@ const maxStars = lessons.length * MAX_STARS_PER_LESSON;
     <main class="layout" data-lesson-ids={JSON.stringify(lessons.map((l) => l.id))}>
       <nav class="map" aria-label="Lecciones">
         <svg class="path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <path d={mapPath} fill="none" stroke="#fff" stroke-dasharray="3 2" stroke-linecap="round"
+          <path d={road} fill="none" stroke="#fff" stroke-dasharray="3 2" stroke-linecap="round"
             vector-effect="non-scaling-stroke" style="stroke-width:10px" />
         </svg>
         <ol class="stops">
-          {lessons.map((lesson) => <MapStop lesson={lesson} />)}
+          {lessons.map((lesson, i) => <MapStop lesson={lesson} pos={stops[i]} />)}
         </ol>
       </nav>
 

@@ -8,10 +8,12 @@ import SiteHeader from '../../components/SiteHeader.astro';
 import ReadAloud from '../../components/ReadAloud.astro';
 import ScratchScript from '../../components/ScratchScript.astro';
 import LessonStage from '../../components/LessonStage.astro';
+import AssetThumbs from '../../components/AssetThumbs.astro';
 import { categoryNames, type Lesson } from '../../data/lessons.ts';
 import { paths, type LearningPath } from '../../data/paths.ts';
 import { MAX_STARS_PER_LESSON } from '../../lib/progress.ts';
 import { scriptAt } from '../../lib/script.ts';
+import { lessonAssets } from '../../lib/curriculum.ts';
 
 export function getStaticPaths() {
   return paths.flatMap((path) =>
@@ -25,6 +27,7 @@ const { guide } = lesson;
 const mapHref = `/camino/${path.id}/`;
 const maxStars = path.lessons.length * MAX_STARS_PER_LESSON;
 const steps = guide?.steps ?? [];
+const assets = lessonAssets(lesson);
 ---
 <Base title={lesson.title}>
   <SiteHeader
@@ -44,6 +47,7 @@ const steps = guide?.steps ?? [];
       <span class="soon-icon" aria-hidden="true">{lesson.icon}</span>
       <h2>¡Esta lección está en construcción!</h2>
       <p>{lesson.summary}</p>
+      <AssetThumbs assets={assets} />
       <a class="go" href={mapHref}>⬅ Volver al mapa</a>
     </main>
   ) : (
@@ -88,7 +92,7 @@ const steps = guide?.steps ?? [];
             <div class="arrow" aria-hidden="true">➡</div>
             <div class="side panel">
               <h3>👀 En el escenario verás</h3>
-              <LessonStage view={step.stage} />
+              <LessonStage view={step.stage} assets={assets} />
             </div>
           </div>
         </section>
