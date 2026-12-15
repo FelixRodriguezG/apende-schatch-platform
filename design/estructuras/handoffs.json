@@ -3,12 +3,14 @@
   "chosen": "01-escalera-recetas.html",
   "handoffs": {
     "01-escalera-recetas.html": {
-      "status": "in_progress",
+      "status": "implemented",
       "queued": true,
       "sentAt": "2026-12-15T15:16:48.073Z",
       "startedAt": "2026-12-15T15:42:30.142Z",
-      "implementedAt": null,
-      "feature": "odd/tasks/aprende-scratch.md"
+      "implementedAt": "2026-12-15T15:53:28.453Z",
+      "feature": "odd/tasks/aprende-scratch.md",
+      "note": "/estructuras/ con la escalera de 12 estructuras, receta con script dibujado, analogía, escenario, lecciones y fichas; píldora 🧱 Estructuras en la cabecera.",
+      "previewUrl": "http://127.0.0.1:4321/estructuras/"
     }
   }
 }

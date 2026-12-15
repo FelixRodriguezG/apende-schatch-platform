@@ -1,0 +1,28 @@
+{
+  "title": "Física (cómo se mueven las cosas en tus juegos)",
+  "brief": "Apartado /fisica/ («🍎 Física» en la cabecera, junto a «🧩 Fichas de bloques» y «🧱 Estructuras») para Hugo, 7 años: «Quiero un apartado un poco mas tecnico donde eplicar Fisicas, como la gravedad, inercia, colisiones, etc». 9 conceptos en orden (posición x/y, velocidad, gravedad, salto, rebote, inercia y rozamiento, choques con ¿tocando…?, y como extra aceleración y empujón), cada uno con una comparación de la vida diaria, una demo viva en un escenario con coordenadas de Scratch (con «fotogramas» paso a paso si se prefiere menos movimiento), el programa con bloques reales y variables (velocidad x / velocidad y), qué significan los números, las lecciones que lo usan y enlaces a /fichas/#<id> y /estructuras/#<id>; 🔊 con el gato. Texto mínimo, muy visual.",
+  "feature": "odd/tasks/aprende-scratch.md",
+  "artboards": [
+    {
+      "file": "01-laboratorio.html",
+      "title": "Laboratorio",
+      "tradeoff": "Un escenario de pruebas con «mesa de mandos»: enciende gravedad, suelo, rebote, rozamiento, salto… y el programa en Scratch crece y cambia sus números en directo; los 9 experimentos son puntos de partida. Es lo más técnico y libre (se aprende jugando con los números y mezclando); muchos mandos a la vez para 7 años y los conceptos se mezclan: al principio necesita a un adulto al lado",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "02-cuaderno-experimentos.html",
+      "title": "Cuaderno de experimentos",
+      "tradeoff": "Una escalera de 9 experimentos, uno cada vez, como Estructuras: 1 piensa (adivina qué pasará), 2 prueba con un solo mando, 3 los bloques y los números, 4 los juegos donde se usa, y «¡Experimento hecho!». Es lo más guiado y fácil de seguir solo; más lento, cada página es larga (scroll) y no deja mezclar fuerzas (gravedad + rebote + rozamiento a la vez)",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "03-comparar.html",
+      "title": "Comparar: sin y con",
+      "tradeoff": "Dos escenarios con el mismo reloj, A sin y B con (sin gravedad / con gravedad, sin rozamiento / con rozamiento…), y el bloque que cambia marcado «solo en B»: es lo que mejor une causa y efecto (un bloque = una diferencia que se ve); el doble de cosas que mirar, solo se toca un número (el de B) y en pantallas estrechas A y B se apilan y ya no se ven a la vez",
+      "width": 1280,
+      "height": 800
+    }
+  ]
+}
