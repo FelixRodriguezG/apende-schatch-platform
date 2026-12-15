@@ -27,8 +27,8 @@ Repo independiente en /home/felix/aprende-scratch. Fase actual: diseño visual.
 - [x] T8 (S9, S10) Página de bienvenida con selección de paths (artboard bienvenida-paths/01-islas); el mapa actual pasa a ser el path de iniciación — inline — commit: 693dfc3 (diseño en 09cf1a0)
 - [x] T9 (S11) Al pulsar 🔊 aparece el gato de Scratch con un bocadillo que muestra escrito lo que dice la voz — inline — commit: 7b9d42a
 - [x] T10 (S5, S6, S11, S12) Direcciones de diseño de la pantalla de lección en design/leccion-pasos/ — worker — commit: 141e2be
-- [ ] T4 (S5, S6, S11, S13) Página de lección /leccion/<id>/ según artboard leccion-pasos/03-bloques-y-escenario: pasos con bloques dibujados + escenario, 🔊 con el gato, 3 estrellas guardadas en el progreso — worker — commit: 5ecb6cf
-- [ ] T5 (S6) Estrellas / progreso guardado en el navegador — commit: pendiente
+- [x] T4 (S5, S6, S11, S13) Página de lección /leccion/<id>/ según artboard leccion-pasos/03-bloques-y-escenario: pasos con bloques dibujados + escenario, 🔊 con el gato, 3 estrellas guardadas en el progreso — worker — commit: 5ecb6cf
+- [x] T5 (S6) Estrellas / progreso guardado en el navegador — cubierto por T4 (saveStars) y T3 (mapState) — commit: 42dd42f, 5ecb6cf
 - [ ] T6 (S6) Fichas de repaso por bloque — commit: pendiente
 - [ ] T7 (S3) Contenido de las lecciones del temario — commit: pendiente
 
@@ -57,3 +57,5 @@ Repo independiente en /home/felix/aprende-scratch. Fase actual: diseño visual.
 - L21: Handoff del canvas: elegido leccion-pasos/03-bloques-y-escenario; 01 y 02 quedan como alternativas. El usuario no respondió a las dos preguntas (regla de 3 estrellas; texto oscuro en bloques): se toma el artboard elegido como especificación (las tres estrellas del artboard y texto --ink en todos los bloques, también en BlockChip) y se informa.
 - L22: T4 implementado por worker en 5ecb6cf: src/pages/leccion/[lesson].astro, ScratchBlock/ScratchScript/LessonStage, src/lib/script.ts, saveStars/lessonStars en src/lib/progress.ts; solo el-gato-baila tiene pasos. Evidencia (re-ejecutada por el padre): npm test 19/19 con RED previo, build 11 páginas, rutas 200. Sin probar en navegador. Abierto: chips 18px con texto oscuro en Apariencia/Sonido ~3.9-4.3:1; design/system.md desactualizado (chips ahora texto oscuro).
 - L23: Usuario: "que juegos vamos a implementar y que assets (objetos y disfraces) necesitariamos" y "superyolo".
+- L24: Usuario: "la pagina esta bien" — T4 aprobada en navegador; T5 queda cubierta (las estrellas se guardan, suman en la cabecera y marcan la lección en el mapa).
+- L25: 441ab81: chips de bloque a 19px/800 con texto --ink (texto grande → AA en todas las categorías); design/system.md y system.html sincronizados (chips con texto oscuro, ScratchBlock, CatHelper). Tests 19/19, build 11 páginas.
