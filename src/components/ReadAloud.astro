@@ -1,8 +1,12 @@
 ---
-interface Props { text: string }
-const { text } = Astro.props;
+interface Props {
+  text: string;
+  /** Accessible name of the button. */
+  label?: string;
+}
+const { text, label = 'Leer en voz alta' } = Astro.props;
 ---
-<button class="speak" type="button" aria-label="Leer en voz alta" data-speak={text}>🔊</button>
+<button class="speak" type="button" aria-label={label} data-speak={text}>🔊</button>
 
 <script>
   // The Scratch Cat helper (CatHelper.astro, in the Base layout) shows the

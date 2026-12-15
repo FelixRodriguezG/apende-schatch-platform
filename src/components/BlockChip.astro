@@ -9,8 +9,7 @@ const { label, category } = Astro.props;
 <style>
   .chip {
     display: inline-block; padding: 8px 12px; border-radius: 8px;
-    background: var(--chip); color: #fff; font-weight: 700;
+    background: var(--chip); color: var(--ink); font-weight: 700;
   }
-  /* Light categories need dark text to stay readable. */
-  .chip[data-category='events'], .chip[data-category='control'] { color: #3d2a00; }
+  /* Dark --ink text on every category, like the drawn blocks (AA contrast). */
 </style>

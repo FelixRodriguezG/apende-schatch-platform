@@ -31,6 +31,23 @@ export function parseProgress(raw: string | null): Progress {
   }
 }
 
+/** Stars of a value that may come from corrupt storage: anything not a finite number counts as 0. */
+const safeStars = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) ? clamp(n) : 0);
+
+/** Stars earned in one lesson, always 0..3. */
+export function lessonStars(progress: Progress, lessonId: string): number {
+  return safeStars(progress[lessonId]);
+}
+
+/**
+ * Records the stars earned in a lesson. Keeps the best result (never lowers
+ * a higher stored value), clamps to 0..3 and leaves other lessons untouched.
+ * Returns a new object; the given progress is not changed.
+ */
+export function saveStars(progress: Progress, lessonId: string, stars: number): Progress {
+  return { ...progress, [lessonId]: Math.max(lessonStars(progress, lessonId), safeStars(stars)) };
+}
+
 /**
  * Lessons with at least one star are done, the first lesson without stars
  * is the current one, and every lesson after it stays locked.

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "chosen": "03-bloques-y-escenario.html",
+  "handoffs": {
+    "03-bloques-y-escenario.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-15T14:06:01.901Z",
+      "startedAt": "2026-12-15T14:06:14.810Z",
+      "implementedAt": "2026-12-15T14:12:20.211Z",
+      "feature": "odd/tasks/aprende-scratch.md",
+      "note": "Página /leccion/<id>/ con pestañas de pasos, bloques dibujados, escenario, 🔊 con el gato y 3 estrellas guardadas. Solo \"¡El gato baila!\" tiene pasos; el resto muestra \"en construcción\".",
+      "previewUrl": "http://127.0.0.1:4321/leccion/el-gato-baila/"
+    }
+  }
+}

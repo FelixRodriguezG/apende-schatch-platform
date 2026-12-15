@@ -5,19 +5,23 @@ interface Props {
   stars: string;
   starsLabel: string;
   back?: { href: string; label: string };
+  /** Small line above the title, such as "Lección 3 · Iniciación". */
+  kicker?: string;
 }
-const { title, stars, starsLabel, back } = Astro.props;
+const { title, stars, starsLabel, back, kicker } = Astro.props;
 ---
 <header>
   {back && <a class="pill" href={back.href}>{back.label}</a>}
-  <h1>{title}</h1>
+  <h1>{kicker && <small>{kicker}</small>}{title}</h1>
   <p class="pill total" id="total" aria-label={starsLabel}>{stars}</p>
+  <slot name="actions" />
   <a class="pill" href="/fichas/">🧩 Fichas de bloques</a>
 </header>
 
 <style>
   header { display: flex; align-items: center; gap: 16px; padding: 18px 32px; flex-wrap: wrap; }
   h1 { font-size: 30px; margin: 0; }
+  h1 small { display: block; font-size: 16px; font-weight: 800; color: var(--accent-dark); }
   .total { margin-left: auto; }
   @media (max-width: 900px) { header { padding: 16px; } }
 </style>
