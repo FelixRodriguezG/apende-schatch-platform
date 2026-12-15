@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fichas de bloques · Álbum de cromos — Aprende Scratch</title>
+<!-- Direction 01 · Álbum de cromos. Only design/system.md tokens.
+     Drawn blocks: --ink text at 19-20px/800 on every category (large text, AA on all categories).
+     Locked cards: white surface, --muted text (AA) + 🔒 word label, never color alone.
+     Scratch Cat: inlined from public/scratch-cat.svg (official costume, Scratch Foundation trademark, private teaching use). -->
+<style>
+  :root {
+    --sky: #dff3ff; --grass: #bfe8a6; --ink: #1f2a44; --muted: #4a5578; --card: #ffffff;
+    --accent: #e0457b; --accent-dark: #a82a59; --ok: #1d7a46; --locked: #8a93ad; --line: #cfd8ea; --focus: #6b3fd6;
+    --motion: #4c97ff; --looks: #9966ff; --sound: #cf63cf; --events: #ffbf00; --control: #ffab19;
+    --sensing: #5cb1d6; --operators: #59c059; --variables: #ff8c1a; --myblocks: #ff6680;
+    --font: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font); color: var(--ink); background: linear-gradient(var(--sky) 0 55%, var(--grass) 55%); background-attachment: fixed; min-height: 100vh; }
+  :focus-visible { outline: 4px solid var(--focus); outline-offset: 4px; border-radius: 14px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  [hidden] { display: none !important; }
+
+  /* Header: same pattern as SiteHeader.astro */
+  header { display: flex; align-items: center; gap: 16px; padding: 18px 32px; flex-wrap: wrap; }
+  header h1 { font-size: 30px; margin: 0; }
+  header h1 small { display: block; font-size: 16px; font-weight: 800; color: var(--accent-dark); }
+  .pill { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; background: var(--card); border-radius: 18px; padding: 8px 18px; font-size: 18px; font-weight: 800; text-decoration: none; color: var(--ink); border: 3px solid var(--line); margin: 0; }
+  .pill[aria-current="page"] { border-color: var(--accent); }
+  .total { margin-left: auto; font-size: 20px; }
+
+  /* Buttons: read-aloud (.speak), secondary (.btn) */
+  .speak { font: inherit; font-size: 26px; width: 64px; min-height: 56px; flex: none; border-radius: 22px; border: 3px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-size: 20px; font-weight: 800; padding: 10px 20px; min-height: 56px; border-radius: 22px; border: 3px solid var(--line); background: var(--card); color: var(--ink); text-decoration: none; cursor: pointer; }
+  .panel { background: var(--card); border: 3px solid var(--line); border-radius: 28px; box-shadow: 0 8px 0 var(--line); }
+  .dot { display: inline-block; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--c); box-shadow: inset 0 -3px rgba(0,0,0,.15); }
+
+  /* Scratch-like blocks: hat, stack, C-block, boolean (same drawing as ScratchBlock.astro) */
+  .blk { position: relative; display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; max-width: 100%; min-height: 52px; padding: 10px 18px; border-radius: 8px; font-size: 20px; font-weight: 800; color: var(--ink); background: var(--c); box-shadow: inset 0 -4px rgba(0,0,0,.15); }
+  .blk::after { content: ""; position: absolute; left: 20px; bottom: -8px; width: 28px; height: 10px; background: inherit; border-radius: 0 0 8px 8px; z-index: 1; }
+  .hat { min-width: 220px; padding-top: 24px; border-radius: 48px 48px 8px 8px / 28px 28px 8px 8px; }
+  .bool { border-radius: 0; padding: 10px 30px; box-shadow: none; clip-path: polygon(22px 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 22px 100%, 0 50%); }
+  .bool::after { display: none; }
+  .in { background: var(--card); color: var(--ink); border-radius: 999px; padding: 2px 14px; min-width: 44px; text-align: center; }
+  .hexslot { display: inline-block; width: 52px; height: 30px; background: rgba(0,0,0,.15); clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%); }
+  .cblk { position: relative; display: flex; flex-direction: column; align-items: flex-start; }
+  .cblk .c-top { min-width: 190px; border-bottom-left-radius: 0; }
+  .c-mouth { border-left: 24px solid var(--c); padding: 8px 0; min-height: 52px; display: flex; flex-direction: column; align-items: flex-start; }
+  .c-bot { position: relative; width: 190px; height: 26px; background: var(--c); border-radius: 0 0 8px 8px; box-shadow: inset 0 -4px rgba(0,0,0,.15); }
+  .c-bot.notch::after { content: ""; position: absolute; left: 20px; bottom: -8px; width: 28px; height: 10px; background: inherit; border-radius: 0 0 8px 8px; }
+  .slot { margin: 2px 0 2px 10px; border: 3px dashed var(--line); border-radius: 8px; padding: 4px 12px; font-size: 16px; font-weight: 700; color: var(--muted); background: var(--card); }
+  /* Not learned yet: greyed drawing (white + --line edge, --muted text) */
+  .locked .blk, .locked .c-bot { background: var(--card); color: var(--muted); box-shadow: inset 0 0 0 3px var(--line); }
+  .locked .bool { background: var(--line); box-shadow: none; }
+  .locked .c-mouth { border-left-color: var(--line); }
+  .locked .in { box-shadow: inset 0 0 0 2px var(--line); color: var(--muted); }
+
+  /* Effect strip: tiny stage drawing of what the block does */
+  .fx { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 10px; min-height: 88px; padding: 8px 12px; background: var(--sky); border-radius: 12px; font-size: 24px; font-weight: 800; }
+  .fx .mini { width: 52px; height: 55px; flex: none; }
+  .fx .faded { opacity: .35; }
+  .fx .turn { transform: rotate(15deg); } .fx .back { transform: scaleX(-1); } .fx .p2 { transform: rotate(-12deg) translateY(-6px); }
+  .fx .word { font-size: 17px; background: var(--card); border: 3px solid var(--line); border-radius: 12px; padding: 2px 10px; }
+  .fx .bub { position: relative; font-size: 17px; background: var(--card); border: 3px solid var(--line); border-radius: 14px; padding: 2px 10px; align-self: flex-start; }
+  .fx kbd { font: inherit; font-size: 17px; background: var(--card); border: 3px solid var(--line); border-bottom-width: 6px; border-radius: 10px; padding: 2px 12px; }
+  .fx.mystery { color: var(--muted); font-size: 18px; background: var(--card); border: 3px dashed var(--line); }
+
+  /* Self-check toggle: "¡Me lo sé!" */
+  .know { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 19px; font-weight: 800; min-height: 56px; padding: 8px 16px; border-radius: 18px; border: 3px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  .know .ic { font-size: 24px; }
+  .know[aria-pressed="true"] { border-color: var(--ok); }
+  .know[aria-pressed="true"]::after { content: "✓"; color: var(--ok); font-size: 22px; }
+
+  /* Scratch Cat helper: same as CatHelper.astro (S11) */
+  .helper { position: fixed; right: 24px; bottom: 16px; z-index: 10; display: flex; align-items: flex-end; gap: 8px; max-width: min(560px, calc(100vw - 32px)); animation: enter .25s ease-out; }
+  .helper .bubble { position: relative; background: var(--card); border: 3px solid var(--line); border-radius: 28px; padding: 18px 20px; box-shadow: 0 8px 0 var(--line); margin-bottom: 70px; }
+  .helper .bubble::after { content: ''; position: absolute; right: -16px; bottom: 26px; width: 24px; height: 24px; background: var(--card); border-right: 3px solid var(--line); border-bottom: 3px solid var(--line); transform: rotate(-45deg); }
+  .helper p { margin: 0 0 12px; font-size: 24px; font-weight: 700; line-height: 1.4; color: var(--ink); }
+  .helper .actions { display: flex; gap: 10px; }
+  .helper button { font: inherit; font-size: 18px; font-weight: 800; min-height: 48px; padding: 0 16px; border-radius: 18px; border: 3px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  .helper .close { margin-left: auto; min-width: 48px; }
+  .helper .cat { width: 150px; height: 158px; flex: none; }
+  .talking .cat { animation: talk .6s ease-in-out infinite; }
+  @keyframes enter { from { transform: translateY(40px); opacity: 0; } }
+  @keyframes talk { 50% { transform: translateY(-6px) rotate(-3deg); } }
+
+  /* ---- Direction 01: album page ---- */
+  main { display: grid; gap: 20px; padding: 0 32px 40px; }
+  .intro { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .intro h2 { margin: 0; font-size: 26px; }
+  .count { margin: 0 0 0 auto; display: flex; gap: 10px; flex-wrap: wrap; }
+  .count span { background: var(--card); border: 3px solid var(--line); border-radius: 12px; padding: 6px 14px; font-size: 18px; font-weight: 800; }
+  .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 19px; font-weight: 800; min-height: 52px; padding: 6px 14px; border-radius: 8px; border: 3px solid transparent; background: var(--c, var(--card)); color: var(--ink); cursor: pointer; box-shadow: inset 0 -4px rgba(0,0,0,.15); }
+  .chip.all { --c: var(--card); border-color: var(--line); box-shadow: none; }
+  .chip .n { background: var(--card); border-radius: 999px; padding: 0 10px; font-size: 17px; }
+  .chip[aria-pressed="true"] { border-color: var(--ink); }
+  .chip[aria-pressed="true"]::before { content: "✓"; }
+  .known-only { margin-left: auto; }
+  .status { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0; font-size: 18px; font-weight: 700; color: var(--muted); min-height: 56px; }
+  .status[hidden] { display: none; }
+  .page h2 { display: flex; align-items: center; gap: 10px; margin: 8px 0 14px; font-size: 24px; }
+  .page h2 small { font-size: 17px; font-weight: 800; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; }
+  .card { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 16px 18px 18px; background: var(--card); border: 3px solid var(--line); border-radius: 28px; box-shadow: 0 8px 0 var(--line); }
+  .card.known { border-color: var(--ok); }
+  .card.locked { border-style: dashed; box-shadow: none; }
+  .card .top { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; margin: 0; }
+  .sticker { margin-left: auto; font-size: 16px; font-weight: 800; color: var(--ok); background: var(--card); border: 3px solid var(--ok); border-radius: 12px; padding: 2px 10px; }
+  .lockt { margin-left: auto; font-size: 16px; font-weight: 800; color: var(--muted); border: 3px solid var(--line); border-radius: 12px; padding: 2px 10px; }
+  .art { min-height: 116px; display: flex; align-items: center; padding: 12px 6px 16px; }
+  .does { margin: 0; font-size: 20px; line-height: 1.35; font-weight: 700; }
+  .from, .reason { margin: 0; font-size: 17px; font-weight: 800; color: var(--muted); }
+  .reason { color: var(--ink); background: var(--sky); border-radius: 12px; padding: 8px 12px; }
+  .acts { display: flex; gap: 10px; align-items: center; margin-top: auto; flex-wrap: wrap; }
+  .empty { display: flex; align-items: center; gap: 18px; padding: 22px 26px; flex-wrap: wrap; }
+  .empty .mini { width: 84px; height: 88px; flex: none; }
+  .empty h3 { margin: 0 0 6px; font-size: 22px; }
+  .empty p { margin: 0 0 12px; font-size: 19px; line-height: 1.4; }
+
+  @media (max-width: 900px) {
+    header { padding: 16px; }
+    main { padding: 0 16px 28px; }
+    .count { margin-left: 0; }
+    .known-only { margin-left: 0; }
+    .grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .helper { right: 8px; left: 8px; bottom: 8px; max-width: none; }
+    .helper .cat { width: 96px; height: 101px; }
+    .helper .bubble { margin-bottom: 44px; }
+    .helper p { font-size: 20px; }
+    .filters { flex-wrap: nowrap; overflow-x: auto; padding: 6px 4px 10px; }
+    .chip { flex: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .helper, .talking .cat { animation: none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="scratch-cat" viewBox="0.32 0.3 95.18 100.04">
+<path d="M 21.9 73.8 C 19.5 73.3 16.6 72.5 14.2 70.3 C 8.7 65.4 7 57.3 3.2 59.4 C -0.7 61.5 -0.6 74.6 11.6 78.6 C 15.8 80 19.6 80 22.7 79.9 C 23.5 79.9 30.4 79.2 32.8 75.8 C 35.2 72.4 33.5 71.5 32.7 71.1 C 31.8 70.6 25.3 74.4 21.9 73.8 Z " stroke="#001026" stroke-width="1.2" fill="#FFAB19" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 3.8 59.6 C 1.8 60.2 0.8 64.4 1.8 67.9 C 2.8 71.4 4.4 73.2 5.7 74.5 C 5.5 73.8 5.1 71.6 6.8 70.3 C 8.9 68.6 12.6 69.5 12.6 69.5 C 12.6 69.5 9.5 65.7 7.9 63 C 6.3 60.7 5.8 59.2 3.8 59.6 Z " fill="#FFFFFF" stroke-width="1"/>
+<path d="M37.7,81.5 C35.9,82.7 29.7,87.1 21.8,89.6 L21.4,89.7 C21,89.8 20.8,90.3 21,90.7 C22.7,93.1 25.8,97.9 20.3,99.6 C15,101.3 5.1,87.2 9.3,83.5 C11.2,82.1 12.9,82.8 13.8,83.2 C14.3,83.4 14.8,83.4 15.3,83.3 C16.5,82.9 18.7,82.1 20.4,81.2 C24.7,79 25.7,78.1 27.7,76.6 C29.7,75.1 34.3,71.4 38,74.6 C41.2,77.3 39.4,80.3 37.7,81.5 Z" stroke="#001026" stroke-width="1.2" fill="#FFAB19" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M53.6,60.7 C54.1,61.1 60.2,68.3 62.2,66.5 C64.6,64.4 67.9,60.3 71.5,63.6 C75.1,66.9 68.3,72.5 65.4,74 C58.5,77.1 52.9,71.2 51.7,69.6 C50.5,68 48.4,65.3 48.4,62.7 C48.5,59.9 51.9,59.2 53.6,60.7 Z" stroke="#001026" stroke-width="1.2" fill="#FFAB19" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 46.2 76.7 C 47.4 75.8 48.6 74.3 50.2 72 C 51.5 70.1 52.9 66.4 52.9 66.4 C 53.8 63.9 54.4 59.1 51.1 59.2 C 48.9 59.3 46.9 59 43.5 58.5 C 37.5 57.3 36.4 56.5 33.9 60.6 C 31.2 65.4 24.3 68.9 32.8 77.2 C 32.8 77.2 37.7 81 43.6 86.8 C 47.6 90.7 53.9 96.3 56.1 98.2 C 56.6 98.6 57.2 98.8 57.8 98.9 C 67.5 99.8 74.7 98.8 74.7 94.5 C 74.7 87.3 60.4 89.8 60.4 89.8 C 60.4 89.8 55.8 85.9 53.7 84 L 46.2 76.7 Z " stroke="#001026" stroke-width="1.2" fill="#FFAB19" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 50.6 70 C 50.6 70 52.5 67.5 48.2 64.8 C 43.7 61.9 42 65.1 40.2 67.5 C 38.2 70.6 40.2 72.1 42.2 73.9 C 43.8 75.4 45.3 76.6 45.3 76.6 C 45.3 76.6 48.4 74.5 50.6 70 Z " fill="#FFFFFF" stroke-width="1"/>
+<path d="M30.2,68.4 C32.4,71.2 35.8,74.7 31.5,77.6 C25.6,80.9 20.7,70.9 19.7,67.4 C18.8,64.3 21.4,62.3 23.6,60.6 C27.9,57.5 31.5,54.7 35.5,56.2 C40.5,58 36.9,62 34.4,63.8 C32.9,64.9 31.4,66.1 30.3,66.8 C30,67.3 29.9,67.9 30.2,68.4 Z" stroke="#001026" stroke-width="1.2" fill="#FFAB19" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 53.1 9 C 50.8 8.6 48.4 8.4 45.6 8.6 C 40.9 8.8 36.4 10.5 36.4 10.5 L 24.3 2.6 C 23.9 2.4 23.4 2.7 23.5 3.1 L 25.6 21 C 26.2 20.2 15 33.8 22.1 45.2 C 29.2 56.6 44.3 61.7 63.1 58 C 81.9 54.3 86.3 43.5 85.1 37.8 C 83.9 32.1 76.8 30 76.8 30 C 76.8 30 76.7 25.5 73.5 20 C 71.6 16.7 65.2 12 65.2 12 L 62.6 1.3 C 62.5 0.9 62 0.8 61.7 1 L 53.1 9 Z " stroke="#001026" stroke-width="1.2" fill="#FFAB19"/>
+<path d="M 76.5 30.4 C 76.5 30.4 83.4 32.2 84.6 37.9 C 85.8 43.6 81 53.9 62.4 57.5 C 38.2 62.5 26.7 48.1 33.4 37.5 C 40.1 26.8 51.6 35.9 60 35.3 C 67.2 34.8 68 28.5 76.5 30.4 Z " fill="#FFFFFF" stroke-width="1"/>
+<path d="M 45 41.1 C 45 40.7 45.4 40.4 45.8 40.5 C 47.7 41.2 53.1 42.8 59.1 43.2 C 64.5 43.5 67.7 43.2 69.2 42.9 C 69.7 42.8 70.1 43.3 69.9 43.8 C 69 46.5 65.2 54 54.7 53.4 C 45.6 52.4 44.7 46 45 41.1 Z " stroke="#001026" stroke-width="1.2" fill="#FFFFFF" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 83 35.4 C 83 35.4 90.2 35.3 94.9 31.5 " stroke="#001026" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 83.4 41.3 C 83.4 41.3 87.3 43.2 93.6 42.7 " stroke="#001026" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 59.6 32.7 C 61.7 32.7 63.9 32.9 64 33.6 C 64.1 35 62.6 37.8 61 37.9 C 59.2 38.1 55 35.6 55 34 C 54.9 32.8 57.6 32.7 59.6 32.7 Z " stroke="#001026" stroke-width="1.2" fill="#001026" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 14.6 31.2 C 14.6 31.2 23.2 34 26.7 37.1 " stroke="#001026" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 15.3 41.2 C 15.3 41.2 22.7 42.3 27 40.6 " stroke="#001026" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 71.4 21 C 74.3 25.5 74.4 30.6 71.6 32.4 C 68.8 34.2 64.2 32.1 61.2 27.6 C 58.3 23.1 58.2 18 61 16.2 C 63.8 14.3 68.5 16.5 71.4 21 Z " stroke="#001026" stroke-width="1.2" fill="#FFFFFF" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 71 26.7 C 71 27.8 70.2 28.7 69.2 28.7 C 68.2 28.7 67.4 27.8 67.4 26.7 C 67.4 25.6 68.2 24.7 69.2 24.7 C 70.2 24.7 71 25.6 71 26.7 " fill="#001026" stroke-width="1"/>
+<path d="M 46.6 23.8 C 49.6 28.2 49.4 33.6 46.7 35.5 C 43.4 37.4 39 36 36 31.6 C 32.9 27.2 32.7 21.5 35.8 19.3 C 38.9 17 43.6 19.4 46.6 23.8 Z " stroke="#001026" stroke-width="1.2" fill="#FFFFFF" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 46 29.6 C 46 30.7 45.2 31.6 44.2 31.6 C 43.2 31.6 42.4 30.7 42.4 29.6 C 42.4 28.5 43.2 27.6 44.2 27.6 C 45.2 27.7 46 28.5 46 29.6 " fill="#001026" stroke-width="1"/>
+</symbol></svg>
+<header>
+  <a class="pill" href="/">⬅ Caminos</a>
+  <h1><small>Repaso</small>🧩 Fichas de bloques</h1>
+  <p class="pill total" aria-label="Tienes 7 estrellas">⭐ 7</p>
+  <a class="pill" href="/fichas/" aria-current="page">🧩 Fichas de bloques</a>
+</header>
+
+<main>
+  <div class="intro">
+    <h2>📒 Mi álbum de bloques</h2>
+    <button class="speak" type="button" aria-label="Leer en voz alta" data-speak="Este es tu álbum de bloques. Cada ficha es un bloque de Scratch. Pulsa el altavoz de una ficha para oír qué hace. Si ya te lo sabes, pulsa «¡Me lo sé!».">🔊</button>
+    <p class="count" id="count"></p>
+  </div>
+
+  <div class="filters" role="group" aria-label="Ver fichas por color">
+    <button class="chip all" type="button" data-filter="all" aria-pressed="true">Todas <span class="n">14</span></button>
+    <!-- category chips rendered below -->
+    <span id="cat-chips" style="display:contents"></span>
+    <button class="know known-only" type="button" id="known-only" aria-pressed="false"><span class="ic" aria-hidden="true">⭐</span> Solo las que me sé</button>
+  </div>
+  <p class="status" id="status" aria-live="polite" hidden></p>
+
+  <div id="album" tabindex="-1"></div>
+</main>
+
+<div class="helper" id="cat-helper" hidden>
+  <div class="bubble" role="status" aria-live="polite">
+    <p id="cat-helper-text"></p>
+    <div class="actions">
+      <button type="button" id="cat-helper-again" aria-label="Escuchar otra vez">🔁 Otra vez</button>
+      <button type="button" class="close" id="cat-helper-close" aria-label="Cerrar">✕</button>
+    </div>
+  </div>
+  <svg class="cat" viewBox="0.32 0.3 95.18 100.04" aria-hidden="true" focusable="false"><use href="#scratch-cat"/></svg>
+</div>
+
+<script>
+  /* ---- Shared content (same in the three directions) ---- */
+  const LESSONS = { 1: 'El gato camina', 2: 'Otra vez y otra vez', 3: '¡El gato baila!', 4: 'Hablar y sonar', 5: '¿Toca el borde?', 6: 'Cuenta puntos' };
+  const PATHS = { animacion: '🎨 Animación', juegos: '🎮 Juegos' };
+  // Scratch palette order.
+  const CATS = [
+    { id: 'motion', name: 'Movimiento' }, { id: 'looks', name: 'Apariencia' }, { id: 'sound', name: 'Sonido' },
+    { id: 'events', name: 'Eventos' }, { id: 'control', name: 'Control' }, { id: 'sensing', name: 'Sensores' },
+    { id: 'variables', name: 'Variables' },
+  ];
+  const cat = (cls) => '<svg class="mini' + (cls ? ' ' + cls : '') + '" viewBox="0.32 0.3 95.18 100.04" aria-hidden="true" focusable="false"><use href="#scratch-cat"/></svg>';
+  const H = (s) => '<span aria-hidden="true">' + s + '</span>';
+  const BLOCKS = [
+    { id: 'move', cat: 'motion', shape: 'stack', label: 'mover <span class="in">10</span> pasos', name: 'mover 10 pasos',
+      does: 'El gato camina un poquito.', fx: cat('faded') + H('➡') + cat(), fxLabel: 'El gato avanza hacia delante', lesson: 1, learned: true },
+    { id: 'turn', cat: 'motion', shape: 'stack', label: 'girar ' + H('↻') + ' <span class="in">15</span> grados', name: 'girar 15 grados',
+      does: 'El gato gira un poquito.', fx: cat() + H('↻') + cat('turn'), fxLabel: 'El gato gira un poco', path: 'animacion' },
+    { id: 'bounce', cat: 'motion', shape: 'stack', label: 'rebotar si toca un borde', name: 'rebotar si toca un borde',
+      does: 'Si llega al borde, se da la vuelta.', fx: H('🧱') + cat('back') + H('↩'), fxLabel: 'El gato llega a la pared y se da la vuelta', lesson: 5 },
+    { id: 'costume', cat: 'looks', shape: 'stack', label: 'siguiente disfraz', name: 'siguiente disfraz',
+      does: 'El gato cambia de dibujo.', fx: cat() + H('➡') + cat('p2'), fxLabel: 'Disfraz 1, después disfraz 2', lesson: 3, learned: true },
+    { id: 'say', cat: 'looks', shape: 'stack', label: 'decir <span class="in">¡Hola!</span> durante <span class="in">2</span> segundos', name: 'decir ¡Hola! durante 2 segundos',
+      does: 'Sale un bocadillo un ratito.', fx: cat() + '<span class="bub">¡Hola!</span><span class="word">⏱ 2 s</span>', fxLabel: 'El gato dice hola dos segundos', lesson: 4 },
+    { id: 'sound', cat: 'sound', shape: 'stack', label: 'tocar sonido <span class="in">Miau ▾</span>', name: 'tocar sonido Miau',
+      does: 'Suena el sonido elegido.', fx: cat() + '<span class="word">🎵 ¡Miau!</span>', fxLabel: 'El gato hace miau', lesson: 4 },
+    { id: 'flag', cat: 'events', shape: 'hat', label: 'al hacer clic en ' + H('🏁'), name: 'al hacer clic en la bandera verde',
+      does: 'Pulsas 🏁 y el programa empieza.', fx: H('🏁 ➡') + cat() + '<span class="word">¡vamos!</span>', fxLabel: 'Pulsas la bandera y el gato empieza', lesson: 1, learned: true },
+    { id: 'key', cat: 'events', shape: 'hat', label: 'al presionar tecla <span class="in">espacio ▾</span>', name: 'al presionar tecla espacio',
+      does: 'Pulsas la barra espaciadora y empieza.', fx: '<kbd>espacio</kbd>' + H('➡') + cat() + '<span class="word">¡vamos!</span>', fxLabel: 'Pulsas espacio y el gato empieza', path: 'juegos' },
+    { id: 'repeat', cat: 'control', shape: 'c', label: 'repetir <span class="in">10</span>', name: 'repetir 10',
+      does: 'Hace lo de dentro 10 veces.', fx: H('🔁') + '<span class="word">× 10</span>', fxLabel: 'Lo de dentro, diez veces', lesson: 2, learned: true },
+    { id: 'forever', cat: 'control', shape: 'c', cap: true, label: 'por siempre', name: 'por siempre',
+      does: 'Hace lo de dentro sin parar.', fx: H('🔁') + '<span class="word">♾ sin parar</span>', fxLabel: 'Lo de dentro, sin parar nunca', path: 'juegos' },
+    { id: 'wait', cat: 'control', shape: 'stack', label: 'esperar <span class="in">1</span> segundos', name: 'esperar 1 segundos',
+      does: 'Se para un ratito y luego sigue.', fx: cat() + '<span class="word">⏱ 1 s</span>' + H('➡') + cat(), fxLabel: 'El gato espera un segundo y sigue', lesson: 3, learned: true },
+    { id: 'if', cat: 'control', shape: 'c', label: 'si <span class="hexslot" aria-hidden="true"></span> entonces', name: 'si … entonces',
+      does: 'Solo lo hace si pasa algo.', fx: '<span class="word">✅ sí ➡ lo hace</span><span class="word">❌ no ➡ nada</span>', fxLabel: 'Si pasa, lo hace; si no, nada', lesson: 5 },
+    { id: 'touching', cat: 'sensing', shape: 'bool', label: '¿tocando <span class="in">borde ▾</span>?', name: '¿tocando borde?',
+      does: 'Pregunta: ¿toca el borde? Sí o no.', fx: cat() + H('🧱') + '<span class="word">✅ sí</span>', fxLabel: 'El gato toca la pared: sí', lesson: 5 },
+    { id: 'score', cat: 'variables', shape: 'stack', label: 'sumar a <span class="in">puntos ▾</span> <span class="in">1</span>', name: 'sumar a puntos 1',
+      does: 'Los puntos suben 1.', fx: '<span class="word">🏆 3</span>' + H('➡') + '<span class="word">🏆 4</span>', fxLabel: 'Los puntos pasan de 3 a 4', lesson: 6 },
+  ];
+  // Self-check marks ("¡Me lo sé!"); the real page would keep them with the saved progress.
+  const known = new Set(['move', 'flag']);
+  const catName = (id) => CATS.find((c) => c.id === id).name;
+  const reason = (b) => b.lesson ? 'Lo aprenderás en la lección ' + b.lesson : 'Lo aprenderás en el camino ' + PATHS[b.path];
+  const from = (b) => '📘 Lección ' + b.lesson + ' · ' + LESSONS[b.lesson];
+  const speakText = (b) => b.learned
+    ? 'Bloque «' + b.name + '». ' + b.does + ' Lo aprendiste en la lección ' + b.lesson + ', ' + LESSONS[b.lesson] + '.'
+    : 'Bloque «' + b.name + '». ' + reason(b) + (b.lesson ? ', ' + LESSONS[b.lesson] : '') + '.';
+  function blockHTML(b) {
+    const c = ' style="--c: var(--' + b.cat + ')"';
+    if (b.shape === 'c') {
+      return '<div class="cblk"' + c + '><div class="blk c-top">' + b.label + '</div><div class="c-mouth"><span class="slot">🧩 aquí dentro</span></div><div class="c-bot' + (b.cap ? '' : ' notch') + '"></div></div>';
+    }
+    return '<div class="blk ' + b.shape + '"' + c + '>' + b.label + '</div>';
+  }
+  const esc = (s) => s.replace(/"/g, '&quot;');
+
+  /* ---- Direction 01: album ---- */
+  const state = { cat: 'all', knownOnly: false };
+  const chipsEl = document.getElementById('cat-chips');
+  chipsEl.innerHTML = CATS.map((c) => {
+    const n = BLOCKS.filter((b) => b.cat === c.id).length;
+    return '<button class="chip" type="button" style="--c: var(--' + c.id + ')" data-filter="' + c.id + '" aria-pressed="false">' + c.name + ' <span class="n">' + n + '</span></button>';
+  }).join('');
+
+  function card(b) {
+    const isKnown = known.has(b.id);
+    const cls = 'card' + (b.learned ? '' : ' locked') + (isKnown ? ' known' : '');
+    let h = '<article class="' + cls + '" aria-labelledby="t-' + b.id + '" style="--c: var(--' + b.cat + ')">';
+    h += '<p class="top"><span class="dot" aria-hidden="true"></span>' + catName(b.cat);
+    if (!b.learned) h += '<span class="lockt">🔒 Aún no</span>';
+    else if (isKnown) h += '<span class="sticker">⭐ ¡Me la sé!</span>';
+    h += '</p><h3 class="sr" id="t-' + b.id + '">' + b.name + '</h3>';
+    h += '<div class="art" aria-hidden="true">' + blockHTML(b) + '</div>';
+    if (b.learned) {
+      h += '<p class="does">👉 ' + b.does + '</p>';
+      h += '<div class="fx" role="img" aria-label="' + esc(b.fxLabel) + '">' + b.fx + '</div>';
+      h += '<p class="from">' + from(b) + '</p>';
+      h += '<div class="acts"><button class="speak" type="button" aria-label="Leer en voz alta: ' + esc(b.name) + '" data-speak="' + esc(speakText(b)) + '">🔊</button>';
+      h += '<button class="know" type="button" data-know="' + b.id + '" aria-pressed="' + isKnown + '"><span class="ic" aria-hidden="true">' + (isKnown ? '⭐' : '☆') + '</span> ¡Me lo sé!</button></div>';
+    } else {
+      h += '<div class="fx mystery" aria-hidden="true">❓ Sorpresa</div>';
+      h += '<p class="reason">🔒 ' + reason(b) + (b.lesson ? ' · ' + LESSONS[b.lesson] : '') + '</p>';
+      h += '<div class="acts"><button class="speak" type="button" aria-label="Leer en voz alta: ' + esc(b.name) + '" data-speak="' + esc(speakText(b)) + '">🔊</button></div>';
+    }
+    return h + '</article>';
+  }
+
+  function render() {
+    const learned = BLOCKS.filter((b) => b.learned);
+    const knownCount = learned.filter((b) => known.has(b.id)).length;
+    document.getElementById('count').innerHTML =
+      '<span>📘 Aprendidas ' + learned.length + ' de ' + BLOCKS.length + '</span><span>⭐ Me sé ' + knownCount + ' de ' + learned.length + '</span>';
+    document.querySelectorAll('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === state.cat)));
+    document.getElementById('known-only').setAttribute('aria-pressed', String(state.knownOnly));
+
+    const cats = state.cat === 'all' ? CATS : CATS.filter((c) => c.id === state.cat);
+    let html = '';
+    let shown = 0;
+    for (const c of cats) {
+      let list = BLOCKS.filter((b) => b.cat === c.id);
+      const learnedHere = list.filter((b) => b.learned).length;
+      if (state.knownOnly) list = list.filter((b) => known.has(b.id));
+      if (!list.length) continue;
+      shown += list.length;
+      html += '<section class="page" aria-labelledby="h-' + c.id + '" style="--c: var(--' + c.id + ')"><h2 id="h-' + c.id + '"><span class="dot" aria-hidden="true"></span>' + c.name +
+        ' <small>· ' + learnedHere + ' de ' + BLOCKS.filter((b) => b.cat === c.id).length + ' aprendidas</small></h2><div class="grid">' + list.map(card).join('') + '</div></section>';
+    }
+    if (!shown) {
+      const where = state.cat === 'all' ? '' : ' de ' + catName(state.cat);
+      html = '<section class="panel empty" aria-labelledby="empty-t">' + cat('big') +
+        '<div><h3 id="empty-t">Aún no has marcado ninguna ficha' + where + '.</h3><p>Pulsa «⭐ ¡Me lo sé!» en las fichas que ya sepas.</p>' +
+        '<button class="btn" type="button" id="show-all-known">Ver todas las fichas' + where + '</button></div></section>';
+    }
+    document.getElementById('album').innerHTML = html;
+
+    const status = document.getElementById('status');
+    const active = state.cat !== 'all' || state.knownOnly;
+    status.hidden = !active;
+    if (active) {
+      const what = (state.cat === 'all' ? 'Todas' : catName(state.cat)) + (state.knownOnly ? ' · solo las que me sé' : '');
+      status.innerHTML = '<span>Viendo: ' + what + ' · ' + shown + (shown === 1 ? ' ficha' : ' fichas') + '</span><button class="btn" type="button" id="clear">✕ Ver todas</button>';
+    }
+  }
+
+  document.addEventListener('click', (ev) => {
+    const f = ev.target.closest('[data-filter]');
+    if (f) { state.cat = f.dataset.filter; render(); return; }
+    if (ev.target.closest('#known-only')) { state.knownOnly = !state.knownOnly; render(); return; }
+    if (ev.target.closest('#clear')) { state.cat = 'all'; state.knownOnly = false; render(); document.querySelector('[data-filter="all"]').focus(); return; }
+    if (ev.target.closest('#show-all-known')) { state.knownOnly = false; render(); document.getElementById('album').focus(); return; }
+    const k = ev.target.closest('[data-know]');
+    if (k) {
+      const id = k.dataset.know;
+      known.has(id) ? known.delete(id) : known.add(id);
+      render();
+      const again = document.querySelector('[data-know="' + id + '"]');
+      (again || document.getElementById('album')).focus();
+    }
+  });
+  render();
+
+  /* ---- Scratch Cat helper: same behavior as ReadAloud.astro + CatHelper.astro ---- */
+  const helper = document.getElementById('cat-helper');
+  const helperText = document.getElementById('cat-helper-text');
+  const againBtn = document.getElementById('cat-helper-again');
+  const closeBtn = document.getElementById('cat-helper-close');
+  const canSpeak = 'speechSynthesis' in window;
+  let lastButton = null;
+  let current = '';
+  function speak(text) {
+    if (!canSpeak) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'es-ES'; u.rate = 0.85;
+    u.onstart = () => helper.classList.add('talking');
+    u.onend = u.onerror = () => helper.classList.remove('talking');
+    speechSynthesis.speak(u);
+  }
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-speak]');
+    if (!b) return;
+    lastButton = b; current = b.dataset.speak;
+    helperText.textContent = current; helper.hidden = false; speak(current);
+  });
+  againBtn.hidden = !canSpeak;
+  againBtn.addEventListener('click', () => speak(current));
+  function hide() {
+    if (helper.hidden) return;
+    if (canSpeak) speechSynthesis.cancel();
+    helper.classList.remove('talking'); helper.hidden = true;
+    if (lastButton && document.contains(lastButton)) lastButton.focus();
+  }
+  closeBtn.addEventListener('click', hide);
+  document.addEventListener('keydown', ({ key }) => { if (key === 'Escape') hide(); });
+</script>
+</body>
+</html>

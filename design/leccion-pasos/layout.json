@@ -1,0 +1,21 @@
+{
+  "arrangement": "column",
+  "positions": {
+    "system": {
+      "x": 0,
+      "y": 0
+    },
+    "01-un-paso-cada-vez.html": {
+      "x": 0,
+      "y": 1350
+    },
+    "02-tira-de-pasos.html": {
+      "x": 0,
+      "y": 2310
+    },
+    "03-bloques-y-escenario.html": {
+      "x": 0,
+      "y": 3270
+    }
+  }
+}

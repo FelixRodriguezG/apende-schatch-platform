@@ -1,0 +1,28 @@
+{
+  "title": "Fichas de repaso por bloque",
+  "brief": "Página /fichas/ («🧩 Fichas de bloques» en la cabecera) para que un niño de 7 años repase qué hace cada bloque de Scratch y lo recuerde: bloque dibujado como en Scratch, una línea de qué hace, un dibujito del efecto, la lección que lo enseñó, 🔊 con el gato y su bocadillo, aprendido / aún no (con el motivo) y «¡Me lo sé!» para marcar. Texto mínimo, muy visual.",
+  "feature": "odd/tasks/aprende-scratch.md",
+  "artboards": [
+    {
+      "file": "01-album-cromos.html",
+      "title": "Álbum de cromos",
+      "tradeoff": "Todas las fichas a la vista por páginas de color, con filtros y «solo las que me sé»: fácil de explorar y de ver qué falta; mucha cosa en pantalla para un niño de 7 años y el repaso es pasivo (mirar, no recordar)",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "02-memoria.html",
+      "title": "Memoria (una ficha cada vez)",
+      "tradeoff": "Una ficha grande: primero adivina qué hace el bloque y luego le da la vuelta (recuerdo activo, lo que más ayuda a recordar) y responde «¡Me lo sé!» o «Aún no»; no se ven todas las fichas juntas y las bloqueadas quedan en un apartado aparte",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "03-caja-herramientas.html",
+      "title": "Caja de herramientas (cajones como Scratch)",
+      "tradeoff": "Copia la paleta del editor: cajones de colores, lista de bloques y ficha al lado; enseña dónde está cada bloque en el Scratch real; tres zonas y dos toques para llegar a una ficha",
+      "width": 1280,
+      "height": 800
+    }
+  ]
+}
