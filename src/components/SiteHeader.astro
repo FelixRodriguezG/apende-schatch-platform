@@ -1,0 +1,23 @@
+---
+interface Props {
+  title: string;
+  /** Initial star counter text; a page script may update #total. */
+  stars: string;
+  starsLabel: string;
+  back?: { href: string; label: string };
+}
+const { title, stars, starsLabel, back } = Astro.props;
+---
+<header>
+  {back && <a class="pill" href={back.href}>{back.label}</a>}
+  <h1>{title}</h1>
+  <p class="pill total" id="total" aria-label={starsLabel}>{stars}</p>
+  <a class="pill" href="/fichas/">🧩 Fichas de bloques</a>
+</header>
+
+<style>
+  header { display: flex; align-items: center; gap: 16px; padding: 18px 32px; flex-wrap: wrap; }
+  h1 { font-size: 30px; margin: 0; }
+  .total { margin-left: auto; }
+  @media (max-width: 900px) { header { padding: 16px; } }
+</style>

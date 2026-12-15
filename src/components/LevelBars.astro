@@ -1,0 +1,17 @@
+---
+interface Props { level: number }
+const { level } = Astro.props;
+---
+<span class="lvl" aria-label={`Nivel ${level} de 4`}>
+  <span class="bars" aria-hidden="true">
+    {[1, 2, 3, 4].map((n) => <i class:list={{ on: n <= level }} style={`height:${5 + n * 5}px`} />)}
+  </span>
+  <span aria-hidden="true">Nivel {level}</span>
+</span>
+
+<style>
+  .lvl { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 16px; }
+  .bars { display: inline-flex; gap: 3px; align-items: flex-end; }
+  i { width: 8px; border-radius: 3px; background: #e9edf5; border: 2px solid var(--ink); }
+  i.on { background: var(--ink); }
+</style>

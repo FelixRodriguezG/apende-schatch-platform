@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import Island from '../components/Island.astro';
+import ReadAloud from '../components/ReadAloud.astro';
+import { paths, islandsPath } from '../data/paths.ts';
+
+const greeting =
+  '¡Hola! Elige un camino. Empieza por Iniciación y, cuando quieras, prueba los demás. ' +
+  'Cada camino es un poco más difícil que el anterior.';
+const pathLessons = paths.map((p) => ({ id: p.id, lessonIds: p.lessons.map((l) => l.id) }));
+---
+<Base title="Elige tu camino">
+  <SiteHeader title="🐱 Aprende Scratch" stars="⭐ 0" starsLabel="Tienes 0 estrellas" />
+
+  <div class="hello">
+    <p>¡Hola! Elige una isla para explorar.</p>
+    <ReadAloud text={greeting} />
+  </div>
+
+  <nav class="world" aria-label="Caminos" data-paths={JSON.stringify(pathLessons)}>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d={islandsPath} fill="none" stroke="#fff" stroke-dasharray="3 2" stroke-linecap="round"
+        vector-effect="non-scaling-stroke" style="stroke-width:12px" />
+    </svg>
+    <ol class="isles">
+      {paths.map((path) => <Island path={path} />)}
+    </ol>
+  </nav>
+</Base>
+
+<script>
+  import { parseProgress, STORAGE_KEY } from '../lib/progress.ts';
+  import { pathSummaries } from '../lib/paths.ts';
+
+  const world = document.querySelector<HTMLElement>('[data-paths]')!;
+  let stored: string | null = null;
+  try {
+    stored = localStorage.getItem(STORAGE_KEY);
+  } catch {
+    // Storage blocked: show the islands with no progress.
+  }
+  const overview = pathSummaries(JSON.parse(world.dataset.paths!), parseProgress(stored));
+
+  const total = document.getElementById('total')!;
+  total.textContent = `⭐ ${overview.totalStars}`;
+  total.setAttribute('aria-label', `Tienes ${overview.totalStars} estrellas`);
+
+  for (const summary of overview.paths) {
+    const isle = world.querySelector<HTMLAnchorElement>(`[data-path="${summary.id}"]`)!;
+    const recommended = summary.id === overview.recommendedId;
+    isle.classList.toggle('rec', recommended);
+    isle.querySelector<HTMLElement>('.flag')!.hidden = !recommended;
+    if (summary.totalLessons > 0) {
+      isle.querySelector('.status')!.textContent = `⭐ ${summary.stars} / ${summary.maxStars}`;
+    }
+  }
+</script>
+
+<style>
+  .hello { display: flex; align-items: center; gap: 12px; padding: 0 32px; font-size: 22px; color: var(--muted); }
+  .hello p { margin: 0; }
+  .world { position: relative; height: 620px; margin: 8px 32px 32px; }
+  .world svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .isles { list-style: none; margin: 0; padding: 0; }
+  @media (max-width: 900px) {
+    .hello { padding: 0 16px; }
+    .world { height: auto; margin: 16px; }
+    .world svg { display: none; }
+    .isles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 24px; }
+  }
+</style>

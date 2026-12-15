@@ -1,0 +1,130 @@
+---
+import Base from '../../layouts/Base.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import MapStop from '../../components/MapStop.astro';
+import NextLesson from '../../components/NextLesson.astro';
+import LevelBars from '../../components/LevelBars.astro';
+import { mapPath } from '../../data/lessons.ts';
+import { paths, type LearningPath } from '../../data/paths.ts';
+import { MAX_STARS_PER_LESSON } from '../../lib/progress.ts';
+
+export function getStaticPaths() {
+  return paths.map((path) => ({ params: { path: path.id }, props: { path } }));
+}
+
+interface Props { path: LearningPath }
+const { path } = Astro.props;
+const { lessons } = path;
+const maxStars = lessons.length * MAX_STARS_PER_LESSON;
+---
+<Base title={path.title}>
+  <SiteHeader
+    title={`${path.icon} ${path.title}`}
+    stars={`⭐ 0 / ${maxStars}`}
+    starsLabel={`Tienes 0 estrellas de ${maxStars}`}
+    back={{ href: '/', label: '⬅ Caminos' }}
+  />
+
+  {lessons.length === 0 ? (
+    <main class="soon">
+      <span class="soon-icon" aria-hidden="true">{path.icon}</span>
+      <h2>¡Este camino está en construcción!</h2>
+      <LevelBars level={path.level} />
+      <p>{path.description}</p>
+      <a class="back" href="/">⬅ Elegir otro camino</a>
+    </main>
+  ) : (
+    <main class="layout" data-lesson-ids={JSON.stringify(lessons.map((l) => l.id))}>
+      <nav class="map" aria-label="Lecciones">
+        <svg class="path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path d={mapPath} fill="none" stroke="#fff" stroke-dasharray="3 2" stroke-linecap="round"
+            vector-effect="non-scaling-stroke" style="stroke-width:10px" />
+        </svg>
+        <ol class="stops">
+          {lessons.map((lesson) => <MapStop lesson={lesson} />)}
+        </ol>
+      </nav>
+
+      <div class="panel">
+        {lessons.map((lesson) => <NextLesson lesson={lesson} />)}
+        <aside class="finished" data-next="" hidden>
+          <h2>¡Terminaste el camino! 🎉</h2>
+          <p>Puedes repetir cualquier lección para ganar más estrellas.</p>
+          <a class="back" href="/">⬅ Elegir otro camino</a>
+        </aside>
+      </div>
+    </main>
+  )}
+</Base>
+
+<script>
+  import { mapState, parseProgress, STORAGE_KEY } from '../../lib/progress.ts';
+
+  const layout = document.querySelector<HTMLElement>('[data-lesson-ids]');
+  if (layout) {
+    let stored: string | null = null;
+    try {
+      stored = localStorage.getItem(STORAGE_KEY);
+    } catch {
+      // Storage blocked: show the map with no progress.
+    }
+    const ids: string[] = JSON.parse(layout.dataset.lessonIds!);
+    const state = mapState(ids, parseProgress(stored));
+
+    const total = document.getElementById('total')!;
+    total.textContent = `⭐ ${state.totalStars} / ${state.maxStars}`;
+    total.setAttribute('aria-label', `Tienes ${state.totalStars} estrellas de ${state.maxStars}`);
+
+    for (const stop of state.stops) {
+      const link = document.querySelector<HTMLAnchorElement>(`.stop[data-lesson="${stop.id}"]`)!;
+      link.classList.remove('done', 'now', 'locked');
+      link.classList.add(stop.status);
+      link.querySelector('.bubble')!.textContent = stop.status === 'locked' ? '🔒' : link.dataset.icon!;
+      const stars = link.querySelector<HTMLElement>('.st')!;
+      stars.hidden = stop.status === 'locked';
+      stars.textContent = '⭐'.repeat(stop.stars) + '☆'.repeat(3 - stop.stars);
+      stars.setAttribute('aria-label', stop.stars === 1 ? '1 estrella' : `${stop.stars} estrellas`);
+      if (stop.status === 'now') link.setAttribute('aria-current', 'step');
+      else link.removeAttribute('aria-current');
+      if (stop.status === 'locked') {
+        link.setAttribute('aria-disabled', 'true');
+        link.addEventListener('click', (e) => e.preventDefault());
+      }
+    }
+
+    const panelId = state.currentId ?? '';
+    for (const panel of document.querySelectorAll<HTMLElement>('[data-next]')) {
+      panel.hidden = panel.dataset.next !== panelId;
+    }
+  }
+</script>
+
+<style>
+  .layout { display: grid; grid-template-columns: 1fr 380px; gap: 24px; padding: 0 32px 32px; }
+  .map { position: relative; min-height: 640px; }
+  .path { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .stops { list-style: none; margin: 0; padding: 0; }
+  .finished, .soon {
+    background: var(--card); border-radius: 28px; border: 3px solid var(--line); padding: 24px;
+    box-shadow: 0 8px 0 var(--line); font-size: 20px;
+  }
+  .finished[hidden] { display: none; }
+  .soon {
+    max-width: 560px; margin: 24px auto; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+  .soon h2 { font-size: 30px; margin: 0; }
+  .soon p { margin: 0; color: var(--muted); line-height: 1.45; }
+  .soon-icon { font-size: 90px; line-height: 1; }
+  .back {
+    display: inline-block; text-decoration: none; font-size: 22px; font-weight: 800; padding: 14px 20px;
+    border-radius: 22px; background: var(--accent); color: #fff; box-shadow: 0 6px 0 var(--accent-dark);
+  }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; padding: 0 16px 24px; }
+    .map { min-height: 0; }
+    .path { display: none; }
+    .stops { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 16px; }
+    .soon { margin: 16px; }
+  }
+</style>

@@ -1,0 +1,58 @@
+---
+import LevelBars from './LevelBars.astro';
+import type { LearningPath } from '../data/paths.ts';
+
+interface Props { path: LearningPath }
+const { path } = Astro.props;
+---
+<li>
+  <a
+    class="isle"
+    href={`/camino/${path.id}/`}
+    data-path={path.id}
+    style={`left:${path.map.x}%;top:${path.map.y}%;--c:color-mix(in srgb, var(--${path.color}) 35%, #fff)`}
+  >
+    <span class="flag" hidden>Empieza aquí</span>
+    <span class="land" aria-hidden="true">{path.icon}</span>
+    <b>{path.title}</b>
+    <span class="meta">
+      <LevelBars level={path.level} />
+      <span aria-hidden="true">·</span>
+      <span class="status">
+        {path.lessons.length === 0 ? 'Muy pronto' : `⭐ 0 / ${path.lessons.length * 3}`}
+      </span>
+    </span>
+  </a>
+</li>
+
+<style>
+  .isle {
+    position: absolute; transform: translate(-50%, -50%); width: 250px;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    text-decoration: none; color: var(--ink);
+  }
+  .land {
+    width: 200px; height: 130px; display: grid; place-items: center; font-size: 64px;
+    border-radius: 50% 50% 46% 54% / 60% 60% 40% 40%; border: 6px solid #fff;
+    box-shadow: 0 10px 0 rgba(0, 0, 0, .15); background: var(--c); transition: transform .15s;
+  }
+  .isle:hover .land { transform: translateY(-4px); }
+  b { font-size: 24px; background: #fff; padding: 6px 16px; border-radius: 14px; }
+  .meta {
+    display: flex; gap: 10px; align-items: center; background: rgba(255, 255, 255, .92);
+    padding: 6px 12px; border-radius: 12px; font-size: 16px; font-weight: 700;
+  }
+  .flag {
+    font-size: 15px; font-weight: 800; color: #fff; background: var(--accent-dark);
+    padding: 4px 12px; border-radius: 999px;
+  }
+  .flag[hidden] { display: none; }
+  .rec .land { width: 230px; height: 150px; border-color: #ffe0ec; animation: bob 2.4s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-6px); } }
+  @media (prefers-reduced-motion: reduce) {
+    .land { transition: none; }
+    .isle:hover .land { transform: none; }
+    .rec .land { animation: none; }
+  }
+  @media (max-width: 900px) { .isle { position: static; transform: none; width: auto; } }
+</style>
