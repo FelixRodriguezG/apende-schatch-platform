@@ -26,6 +26,7 @@ Repo independiente en /home/felix/aprende-scratch. Fase actual: diseño visual.
 - S20: "El mensaje de Bienvenida es muy pequeño. Agrandalo. Ademas esta pagina es para Hugo."
 - S21: Handoff: "Implement the design artboard design/estructuras/01-escalera-recetas.html" — "Una escalera de 12 peldaños de fácil a difícil y una «receta» completa cada vez (bloques, ejemplo, escenario, fichas, lecciones y «se hace con» los peldaños anteriores): el orden de dificultad está muy claro; la combinación se ve ya hecha, no cómo crece, y la receta tiene mucho para 7 años". "Take colors, typography, spacing, radius and shadows from design/system.md". "This handoff itself commits nothing."
 - S22: "Quiero un apartado un poco mas tecnico donde eplicar Fisicas, como la gravedad, inercia, colisiones, etc"
+- S23: Handoff: "Implement the design artboard design/fisica/01-laboratorio.html" — "Un escenario de pruebas con «mesa de mandos»: enciende gravedad, suelo, rebote, rozamiento, salto… y el programa en Scratch crece y cambia sus números en directo; los 9 experimentos son puntos de partida. Es lo más técnico y libre (se aprende jugando con los números y mezclando); muchos mandos a la vez para 7 años y los conceptos se mezclan: al principio necesita a un adulto al lado". Usuario: "te envio por segunda vez la vista elegida del apartado de Física".
 - S10: "Mi idea es que haya diferentes paths y que la dificualtad augmente progresivamentes, mientras exploramos los diferentes bloques y estructuras de jogica"
 
 ## Tasks
@@ -42,7 +43,7 @@ Repo independiente en /home/felix/aprende-scratch. Fase actual: diseño visual.
 - [ ] T11 (S16, S21) Apartado "Estructuras" en /estructuras/ según artboard estructuras/01-escalera-recetas (diseño en 9ac8184) — worker — commit: 26f3b51
 - [x] T12 (S18, S19) Añadir al temario: Snake, Flappy Bird, piano musical, corredor tipo Dinosaurio de Google, naves simple, felicitación de Navidad personalizada y Quiz de preguntas — worker — commit: 51be853
 - [x] T13 (S20) Bienvenida más grande y personalizada para Hugo — inline — commit: f2ebeb6
-- [ ] T14 (S22) Apartado técnico de Física (gravedad, inercia, colisiones…) aplicada a Scratch; diseño primero — commit: pendiente
+- [ ] T14 (S22, S23) Apartado de Física en /fisica/ según artboard fisica/01-laboratorio (diseño en de1830f) — worker — commit: pendiente
 - [ ] T7 (S3, S5, S15) Contenido: guía de pasos para las 25 lecciones restantes, camino por camino (primero Iniciación) — worker — commit: pendiente
 
 ## Log
@@ -103,3 +104,5 @@ Repo independiente en /home/felix/aprende-scratch. Fase actual: diseño visual.
 - L48: Producción actualizada con Estructuras (https://aprende-scratch.vercel.app/estructuras/ 200). Diseño de Física commiteado en de1830f; pendiente de elección. Pregunta abierta: idioma del editor de Hugo (Español: «dar a … el valor» / «sumar a …»; Español latinoamericano: «fijar … a» / «cambiar … por»).
 - L49: Usuario: idioma del editor de Hugo = "Español" (es). Los bloques usan la redacción de Scratch es: «dar a … el valor», «sumar a …». Se sigue con T7 Juegos.
 - L50: T7 Juegos (8 guías) en 9a5b2b1 (worker): npm test 83/83 (RED previo 4 fallos), build 38 páginas, las 8 lecciones 200 sin "en construcción"; resto de páginas idéntico. Sprites de biblioteca renombrados en español en «Objeto». Sin probar en Scratch real: sonido "Pop", tiempos del salto, etiquetas del editor de pintura. Quedan las 9 guías de Creador.
+- L51: Producción actualizada con Juegos (https://aprende-scratch.vercel.app/leccion/laberinto/ 200, sin "en construcción"). Handoff de Física: elegido fisica/01-laboratorio (el primer aviso del canvas quedó en cola y no llegó). Comentario 55h3ihb3 en 02-cuaderno-experimentos resuelto: número del peldaño actual con --accent-dark (contraste AA).
+- L52: Worker de T7 Creador se detuvo (interaction_required): ScratchBlock no dibuja bloques redondos dentro de huecos ni booleanos en los dos huecos de «y»/«o». Decisión del padre: opción A — se amplía ScratchBlock.astro para huecos anidados (HTML de páginas existentes idéntico) y D1 (tarjeta «… = …» en Operadores, enseñada en atrapa-la-manzana-pro), D2 (bloque redondo de variable enseñado en pong; largo de snake introducedIn pong; variables y llamadas a mis bloques casan con su tarjeta sin importar el nombre), D3 (etiquetas «sumar a velocidad y -1» y «cambiar y por velocidad y»). Orden: primero T7 Creador (incluye los huecos anidados), luego T14 Física, que los reutiliza.

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "comments": [
+    {
+      "id": "vapdzmhj",
+      "file": "02-cuaderno-experimentos.html",
+      "selector": "#rungs > li:nth-of-type(3) > button > span:nth-of-type(1)",
+      "excerpt": "3",
+      "comment": "Accessibility check on #rungs > li:nth-of-type(3) > button > span:nth-of-type(1): Low contrast.\n\"3\" is 3.95 : 1 (#ffffff on #e0457b); WCAG AA needs 4.5 : 1.\nFix it so it meets WCAG 2.2 AA, keeping the design's tokens.",
+      "createdAt": "2026-12-15T16:42:08.805Z",
+      "status": "resolved",
+      "sentAt": "2026-12-15T16:42:08.840Z",
+      "resolvedAt": "2026-12-15T16:42:16.193Z"
+    },
+    {
+      "id": "55h3ihb3",
+      "file": "02-cuaderno-experimentos.html",
+      "selector": "#rungs > li:nth-of-type(3) > button > span:nth-of-type(1)",
+      "excerpt": "3",
+      "comment": "Accessibility check on #rungs > li:nth-of-type(3) > button > span:nth-of-type(1): Low contrast.\n\"3\" is 3.95 : 1 (#ffffff on #e0457b); WCAG AA needs 4.5 : 1.\nFix it so it meets WCAG 2.2 AA, keeping the design's tokens.",
+      "createdAt": "2026-12-15T16:50:02.253Z",
+      "status": "resolved",
+      "sentAt": "2026-12-15T16:50:02.287Z",
+      "resolvedAt": "2026-12-15T16:51:05.453Z",
+      "resolution": "El número del peldaño actual usa --accent-dark (#a82a59) en vez de --accent: blanco sobre él da 6,7:1 (AA)."
+    }
+  ]
+}
