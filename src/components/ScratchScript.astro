@@ -3,11 +3,21 @@
 import ScratchBlock from './ScratchBlock.astro';
 import { blockText, flattenScript, type ScriptNode } from '../lib/script.ts';
 
-interface Props { nodes: ScriptNode[]; newId?: string }
-const { nodes, newId } = Astro.props;
+interface Props {
+  nodes: ScriptNode[];
+  newId?: string;
+  /** Start of the screen reader description, such as "Programa de Gato". */
+  lead?: string;
+}
+const { nodes, newId, lead = 'Así queda' } = Astro.props;
 const blocks = flattenScript(nodes);
 const added = blocks.find((b) => b.id === newId);
-const label = `Así queda: ${blocks.map(blockText).join(', ')}.` + (added ? ` Nuevo: ${blockText(added)}.` : '');
+/* Words top to bottom; the «si no» arm of a «si … si no» is announced as such. */
+const words = (list: ScriptNode[]): string[] => list.flatMap((node) => [
+  blockText(node.block), ...words(node.children),
+  ...(node.otherwise?.length ? ['si no', ...words(node.otherwise)] : []),
+]);
+const label = `${lead}: ${words(nodes).join(', ')}.` + (added ? ` Nuevo: ${blockText(added)}.` : '');
 ---
 <div class="script" role="img" aria-label={label}>
   {nodes.map((node) => <ScratchBlock node={node} newId={newId} />)}

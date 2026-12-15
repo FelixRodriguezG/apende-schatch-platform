@@ -3,10 +3,10 @@
   "chosen": "01-escalera-recetas.html",
   "handoffs": {
     "01-escalera-recetas.html": {
-      "status": "sent",
+      "status": "in_progress",
       "queued": true,
       "sentAt": "2026-12-15T15:16:48.073Z",
-      "startedAt": null,
+      "startedAt": "2026-12-15T15:42:30.142Z",
       "implementedAt": null,
       "feature": "odd/tasks/aprende-scratch.md"
     }

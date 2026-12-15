@@ -39,6 +39,10 @@ export interface ScriptBlock {
   parts: BlockPart[];
   /** Id of the C-block this block goes inside; otherwise it goes under the script. */
   inside?: string;
+  /** Inside a «si … si no» (`c-else`): `else` puts the block in its «si no» mouth. */
+  branch?: 'else';
+  /** Yes/no block (`boolean`) drawn in this block's first hexagon slot. */
+  condition?: ScriptBlock;
 }
 
 /**
@@ -192,14 +196,14 @@ const danceGuide: LessonGuide = {
 };
 
 /* Drawn blocks of the Iniciación guides. Ids are unique inside each guide. */
-const flagBlock: ScriptBlock = {
+export const flagBlock: ScriptBlock = {
   id: 'flag', shape: 'hat', category: 'events', parts: ['al hacer clic en', { icon: '🏁', name: 'bandera verde' }],
 };
-const moveBlock = (id: string, steps: string, inside?: string): ScriptBlock =>
+export const moveBlock = (id: string, steps: string, inside?: string): ScriptBlock =>
   ({ id, shape: 'stack', category: 'motion', parts: ['mover', { input: steps }, 'pasos'], ...(inside ? { inside } : {}) });
-const gotoBlock = (x: string, y: string): ScriptBlock =>
+export const gotoBlock = (x: string, y: string): ScriptBlock =>
   ({ id: 'goto', shape: 'stack', category: 'motion', parts: ['ir a x:', { input: x }, 'y:', { input: y }] });
-const repeatBlock = (times: string): ScriptBlock =>
+export const repeatBlock = (times: string): ScriptBlock =>
   ({ id: 'repeat', shape: 'c-block', category: 'control', parts: ['repetir', { input: times }] });
 const keyBlock = (id: string, key: string): ScriptBlock =>
   ({ id, shape: 'hat', category: 'events', parts: ['al presionar tecla', { input: `flecha ${key} ▾` }] });
@@ -519,17 +523,17 @@ const keysGuide: LessonGuide = {
 
 /* Drawn blocks of the Animación guides. */
 const flagAt = (id: string): ScriptBlock => ({ ...flagBlock, id });
-const sayBlock = (id: string, text: string, secs = '2'): ScriptBlock => ({
+export const sayBlock = (id: string, text: string, secs = '2'): ScriptBlock => ({
   id, shape: 'stack', category: 'looks', parts: ['decir', { input: text }, 'durante', { input: secs }, 'segundos'],
 });
-const waitBlock = (id: string, secs: string): ScriptBlock =>
+export const waitBlock = (id: string, secs: string): ScriptBlock =>
   ({ id, shape: 'stack', category: 'control', parts: ['esperar', { input: secs }, 'segundos'] });
-const backdropBlock = (id: string, name: string): ScriptBlock =>
+export const backdropBlock = (id: string, name: string): ScriptBlock =>
   ({ id, shape: 'stack', category: 'looks', parts: ['cambiar fondo a', { input: `${name} ▾` }] });
 const startSoundBlock = (id: string, sound: string): ScriptBlock =>
   ({ id, shape: 'stack', category: 'sound', parts: ['iniciar sonido', { input: `${sound} ▾` }] });
-const broadcastBlock: ScriptBlock = { id: 'send', shape: 'stack', category: 'events', parts: ['enviar', { input: 'mensaje1 ▾' }] };
-const receiveBlock: ScriptBlock = { id: 'receive', shape: 'hat', category: 'events', parts: ['al recibir', { input: 'mensaje1 ▾' }] };
+export const broadcastBlock: ScriptBlock = { id: 'send', shape: 'stack', category: 'events', parts: ['enviar', { input: 'mensaje1 ▾' }] };
+export const receiveBlock: ScriptBlock = { id: 'receive', shape: 'hat', category: 'events', parts: ['al recibir', { input: 'mensaje1 ▾' }] };
 const sizeBlock = (id: string, by: string, inside: string): ScriptBlock =>
   ({ id, shape: 'stack', category: 'looks', parts: ['cambiar tamaño por', { input: by }], inside });
 /** «al presionar tecla <letter>» + «tocar nota <note> durante 0.25 pulsos». */

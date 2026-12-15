@@ -9,7 +9,9 @@ interface Props {
   kicker?: string;
 }
 const { title, stars, starsLabel, back, kicker } = Astro.props;
-const onCards = Astro.url.pathname.replace(/\/?$/, '/') === '/fichas/';
+const here = Astro.url.pathname.replace(/\/?$/, '/');
+const onCards = here === '/fichas/';
+const onStructures = here === '/estructuras/';
 ---
 <header>
   {back && <a class="pill" href={back.href}>{back.label}</a>}
@@ -17,6 +19,7 @@ const onCards = Astro.url.pathname.replace(/\/?$/, '/') === '/fichas/';
   <p class="pill total" id="total" aria-label={starsLabel}>{stars}</p>
   <slot name="actions" />
   <a class="pill" href="/fichas/" aria-current={onCards ? 'page' : undefined}>🧩 Fichas de bloques</a>
+  <a class="pill" href="/estructuras/" aria-current={onStructures ? 'page' : undefined}>🧱 Estructuras</a>
 </header>
 
 <style>

@@ -2,8 +2,9 @@
 /*
  * A Scratch-looking drawn block: hat, stack, cap, boolean (hexagon),
  * reporter (rounded) or C-block (with the blocks inside its mouth; `c-else`
- * adds the «si no» arm with a second, empty mouth). Text is always --ink
- * for contrast on every category.
+ * adds the «si no» arm with a second mouth, empty unless the node has
+ * `otherwise` blocks). A `condition` yes/no block fills the first hexagon
+ * slot. Text is always --ink for contrast on every category.
  * The block marked new gets a dashed accent ring plus a "¡nuevo!" tag.
  */
 import type { ScriptNode } from '../lib/script.ts';
@@ -15,7 +16,9 @@ interface Props {
   emptyText?: string;
 }
 const { node, newId, emptyText = 'aquí dentro, luego' } = Astro.props;
-const { block, children } = node;
+const { block, children, otherwise = [] } = node;
+/* A yes/no block (`condition`) is drawn in the first hexagon slot. */
+const conditionAt = block.condition ? block.parts.findIndex((p) => typeof p === 'object' && 'hex' in p) : -1;
 const isNew = block.id === newId;
 const color = `--c: var(--${block.category})`;
 const isC = block.shape === 'c-block' || block.shape === 'c-else';
@@ -23,10 +26,10 @@ const isC = block.shape === 'c-block' || block.shape === 'c-else';
 {isC ? (
   <div class:list={['cblk', { new: isNew }]} style={color} data-category={block.category}>
     <div class="blk c-top">
-      {block.parts.map((part) =>
+      {block.parts.map((part, i) =>
         typeof part === 'string' ? <span>{part}</span>
         : 'input' in part ? <span class="in">{part.input}</span>
-        : 'hex' in part ? <span class="hex">{part.hex}</span>
+        : 'hex' in part ? (i === conditionAt ? <Astro.self node={{ block: block.condition!, children: [] }} /> : <span class="hex">{part.hex}</span>)
         : <span aria-hidden="true">{part.icon}</span>)}
       {isNew && <span class="newtag">¡nuevo!</span>}
     </div>
@@ -38,17 +41,21 @@ const isC = block.shape === 'c-block' || block.shape === 'c-else';
     {block.shape === 'c-else' && (
       <>
         <div class="blk c-top c-mid"><span>si no</span></div>
-        <div class="c-mouth"><span class="slot">{emptyText}</span></div>
+        <div class="c-mouth">
+          {otherwise.length > 0
+            ? otherwise.map((child) => <Astro.self node={child} newId={newId} emptyText={emptyText} />)
+            : <span class="slot">{emptyText}</span>}
+        </div>
       </>
     )}
     <div class="c-bot"></div>
   </div>
 ) : (
   <div class:list={['blk', block.shape, { new: isNew }]} style={color} data-category={block.category}>
-    {block.parts.map((part) =>
+    {block.parts.map((part, i) =>
       typeof part === 'string' ? <span>{part}</span>
       : 'input' in part ? <span class="in">{part.input}</span>
-      : 'hex' in part ? <span class="hex">{part.hex}</span>
+      : 'hex' in part ? (i === conditionAt ? <Astro.self node={{ block: block.condition!, children: [] }} /> : <span class="hex">{part.hex}</span>)
       : <span aria-hidden="true">{part.icon}</span>)}
     {isNew && <span class="newtag">¡nuevo!</span>}
   </div>
@@ -73,6 +80,8 @@ const isC = block.shape === 'c-block' || block.shape === 'c-else';
     clip-path: polygon(22px 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 22px 100%, 0 50%);
   }
   .reporter { border-radius: 999px; padding: 10px 22px; }
+  /* A yes/no block sitting in another block's hexagon slot. */
+  .blk > .boolean { min-height: 40px; padding: 6px 26px; }
   .in {
     background: var(--card); color: var(--ink); border-radius: 999px; padding: 2px 14px;
     min-width: 44px; text-align: center;

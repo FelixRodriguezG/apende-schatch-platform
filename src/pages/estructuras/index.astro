@@ -1,0 +1,452 @@
+---
+/*
+ * Estructuras (artboard design/estructuras/01-escalera-recetas): the 12 logic
+ * structures as a ladder from easy to hard and one full «receta» at a time.
+ * A structure is learned when any of its lessons has a star (src/lib/structures.ts);
+ * /estructuras/#<id> opens that rung.
+ */
+import Base from '../../layouts/Base.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import ReadAloud from '../../components/ReadAloud.astro';
+import ScratchScript from '../../components/ScratchScript.astro';
+import LessonStage from '../../components/LessonStage.astro';
+import { families, structures } from '../../data/structures.ts';
+import { blockCards } from '../../data/blocks.ts';
+import { assetById } from '../../data/assets.ts';
+import { paths } from '../../data/paths.ts';
+import { cardName } from '../../lib/blocks.ts';
+import { exampleScript, stateLabel, structureStates, whereText, type StructureState } from '../../lib/structures.ts';
+
+const lessons = new Map(paths.flatMap((path) => path.lessons.map((lesson) => [lesson.id, { lesson, path }])));
+const lessonOf = (id: string) => {
+  const found = lessons.get(id);
+  if (!found) throw new Error(`Unknown lesson: ${id}`);
+  return found;
+};
+const cardOf = (id: string) => {
+  const card = blockCards.find((c) => c.id === id);
+  if (!card) throw new Error(`Unknown block card: ${id}`);
+  return card;
+};
+const nameOf = (id: string) => structures.find((s) => s.id === id)!;
+const pathLessons = paths.map((p) => ({ id: p.id, lessonIds: p.lessons.map((l) => l.id) }));
+const ladder = structures.map((s) => ({ id: s.id, lessons: s.lessons }));
+
+/* First visit (no stars): what the page shows until the script reads the progress. */
+const first = structureStates(structures, {});
+const stateClass: Record<StructureState, string> = { learned: 'ok', next: 'next', locked: 'no' };
+const mark: Record<StructureState, [string, string]> = {
+  learned: ['✓', 'aprendida'], next: ['👉', 'empieza aquí'], locked: ['🔒', 'aún no'],
+};
+---
+<Base title="Estructuras">
+  <SiteHeader
+    title="🧱 Estructuras"
+    kicker="Cómo se juntan los bloques"
+    stars="⭐ 0"
+    starsLabel="Tienes 0 estrellas"
+    back={{ href: '/', label: '⬅ Caminos' }}
+  />
+
+  <main class="ladder-page" data-structures={JSON.stringify(ladder)} data-paths={JSON.stringify(pathLessons)}>
+    <nav class="ladder panel" aria-labelledby="ladder-t">
+      <h2 id="ladder-t">🪜 De fácil a difícil</h2>
+      <p class="count" id="count">✓ Aprendidas {first.learned} de {structures.length}</p>
+      <span class="end" aria-hidden="true">⬆ fácil</span>
+      <ol class="rungs" id="rungs">
+        {structures.map((s, i) => {
+          const state = first.states[s.id];
+          return (
+            <li>
+              <a
+                class:list={['rung', stateClass[state]]} href={`#${s.id}`} data-rung={s.id}
+                aria-current={i === 0 ? 'true' : undefined}
+              >
+                <span class="n" aria-hidden="true">{i + 1}</span>
+                <span class="visually-hidden">Peldaño {i + 1}: </span>
+                <span class="ic" aria-hidden="true">{s.icon}</span>
+                <span class="nm">{s.short}</span>
+                <span aria-hidden="true" data-mark>{mark[state][0]}</span>
+                <span class="visually-hidden" data-mark-text>, {mark[state][1]}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+      <span class="end" aria-hidden="true">⬇ difícil</span>
+    </nav>
+
+    <div class="recipes">
+      {structures.map((s, i) => {
+        const state = first.states[s.id];
+        const family = families[s.family];
+        const start = lessonOf(s.lessons[0]);
+        const prev = structures[i - 1];
+        const next = structures[i + 1];
+        return (
+          <article
+            class:list={['recipe', 'panel', { learned: state === 'learned' }]} id={s.id} data-recipe={s.id}
+            tabindex="-1" aria-labelledby={`t-${s.id}`} hidden={i !== 0}
+          >
+            <div class="r-top">
+              <span class="tag">Peldaño {i + 1} de {structures.length} · {family.icon} {family.name}</span>
+              <span class:list={['state', stateClass[state]]} data-state>{stateLabel(state, false)}</span>
+            </div>
+            <div class="r-head">
+              <span class="r-ic" aria-hidden="true">{s.icon}</span>
+              <div>
+                <h2 id={`t-${s.id}`}>{s.name}</h2>
+                <p class="tech">En Scratch: {s.tech}</p>
+              </div>
+              <ReadAloud text={s.speak} label="Leer en voz alta esta estructura" />
+            </div>
+            <p class="analogy">{s.analogy}</p>
+            <p class="why" data-why hidden={state === 'learned'}>
+              <span>🔒 {whereText({ title: start.lesson.title, pathTitle: start.path.title })}</span>
+              <a class="btn" href={`/leccion/${start.lesson.id}/`}>
+                <span aria-hidden="true">{start.lesson.icon}</span> Ir a la lección
+              </a>
+            </p>
+            <p class="uses">
+              {s.uses.length === 0 ? (
+                <span>🪜 Es el primer peldaño: todas las demás lo usan.</span>
+              ) : (
+                <>
+                  <span>🪜 Se hace con:</span>
+                  {s.uses.map((id, j) => (
+                    <>
+                      {j > 0 && <span aria-hidden="true">+</span>}
+                      <a class="use" href={`#${id}`}><span aria-hidden="true">{nameOf(id).icon}</span> {nameOf(id).short}</a>
+                    </>
+                  ))}
+                  <span>+ algo nuevo</span>
+                </>
+              )}
+            </p>
+            <div class="r-split">
+              <section aria-labelledby={`h-code-${s.id}`}>
+                <h3 id={`h-code-${s.id}`}>🧩 Se hace así</h3>
+                <div class="code">
+                  {s.scripts.map((script) => {
+                    const sprite = assetById(script.sprite);
+                    return (
+                      <figure class="sc">
+                        <figcaption class="who">
+                          <img src={sprite.file} alt="" width="32" height="32" loading="lazy" />{sprite.name}
+                        </figcaption>
+                        <ScratchScript nodes={exampleScript(script.blocks)} lead={`Programa de ${sprite.name}`} />
+                      </figure>
+                    );
+                  })}
+                </div>
+              </section>
+              <div class="arrow" aria-hidden="true">➡</div>
+              <section aria-labelledby={`h-stage-${s.id}`}>
+                <h3 id={`h-stage-${s.id}`}>👀 En el escenario</h3>
+                <LessonStage view={s.stage.view} assets={s.stage.assets.map(assetById)} />
+              </section>
+            </div>
+            <div class="r-links">
+              <section aria-labelledby={`h-cards-${s.id}`}>
+                <h3 id={`h-cards-${s.id}`}>🧩 Sus bloques <small>· toca para ver la ficha</small></h3>
+                <ul class="chips">
+                  {s.cards.map((id) => {
+                    const card = cardOf(id);
+                    return (
+                      <li>
+                        <a class="fchip" style={`--c: var(--${card.category})`} href={`/fichas/#${card.id}`}>
+                          <span class="visually-hidden">Ficha de </span>{cardName(card)}
+                          <span class="go-ic" aria-hidden="true">🧩</span>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+              <section aria-labelledby={`h-les-${s.id}`}>
+                <h3 id={`h-les-${s.id}`}>🎮 La usas en</h3>
+                <ul class="lessons">
+                  {s.lessons.map((id) => {
+                    const { lesson, path } = lessonOf(id);
+                    return (
+                      <li>
+                        <a class="les" href={`/leccion/${lesson.id}/`}>
+                          <span class="ic" aria-hidden="true">{lesson.icon}</span>
+                          <span><b>{lesson.title}</b><small>{path.title} · lección {lesson.number}</small></span>
+                          <span class="st none" data-stars={lesson.id}>sin hacer</span>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            </div>
+            <nav class="r-nav" aria-label="Otra estructura">
+              {prev
+                ? <a class="btn" href={`#${prev.id}`}>⬅ Más fácil</a>
+                : <button class="btn" type="button" disabled>⬅ Más fácil</button>}
+              {next
+                ? <a class="go" href={`#${next.id}`}>Más difícil ➡</a>
+                : <button class="btn" type="button" disabled>Más difícil ➡</button>}
+            </nav>
+          </article>
+        );
+      })}
+    </div>
+  </main>
+</Base>
+
+<script>
+  import { lessonStars, parseProgress, STORAGE_KEY, MAX_STARS_PER_LESSON } from '../../lib/progress.ts';
+  import { pathSummaries } from '../../lib/paths.ts';
+  import { stateLabel, startStructureId, structureStates, type StructureState } from '../../lib/structures.ts';
+
+  const root = document.querySelector<HTMLElement>('[data-structures]')!;
+  const ladder: { id: string; lessons: string[] }[] = JSON.parse(root.dataset.structures!);
+  const rungs = [...root.querySelectorAll<HTMLAnchorElement>('[data-rung]')];
+  const recipes = [...root.querySelectorAll<HTMLElement>('[data-recipe]')];
+  const ids = ladder.map((s) => s.id);
+  const narrow = matchMedia('(max-width: 1000px)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function read(): string | null {
+    try {
+      return localStorage.getItem(STORAGE_KEY);
+    } catch {
+      return null; // Storage blocked: show the ladder with no progress.
+    }
+  }
+
+  const progress = parseProgress(read());
+  const total = document.getElementById('total')!;
+  const stars = pathSummaries(JSON.parse(root.dataset.paths!), progress).totalStars;
+  total.textContent = `⭐ ${stars}`;
+  total.setAttribute('aria-label', `Tienes ${stars} estrellas`);
+
+  // Learned / next / not yet, on the rungs and in every recipe.
+  const { states, learned } = structureStates(ladder, progress);
+  const any = learned > 0;
+  const stateClass: Record<StructureState, string> = { learned: 'ok', next: 'next', locked: 'no' };
+  const markOf = (state: StructureState): [string, string] =>
+    state === 'learned' ? ['✓', 'aprendida'] : state === 'next' ? ['👉', any ? 'la siguiente' : 'empieza aquí'] : ['🔒', 'aún no'];
+
+  document.getElementById('count')!.textContent = `✓ Aprendidas ${learned} de ${ladder.length}`;
+  for (const rung of rungs) {
+    const state = states[rung.dataset.rung!];
+    rung.classList.remove('ok', 'next', 'no');
+    rung.classList.add(stateClass[state]);
+    const [icon, words] = markOf(state);
+    rung.querySelector('[data-mark]')!.textContent = icon;
+    rung.querySelector('[data-mark-text]')!.textContent = `, ${words}`;
+  }
+  for (const recipe of recipes) {
+    const state = states[recipe.dataset.recipe!];
+    recipe.classList.toggle('learned', state === 'learned');
+    const tag = recipe.querySelector<HTMLElement>('[data-state]')!;
+    tag.className = `state ${stateClass[state]}`;
+    tag.textContent = stateLabel(state, any);
+    recipe.querySelector<HTMLElement>('[data-why]')!.hidden = state === 'learned';
+  }
+  for (const star of root.querySelectorAll<HTMLElement>('[data-stars]')) {
+    const count = lessonStars(progress, star.dataset.stars!);
+    star.classList.toggle('none', count === 0);
+    star.textContent = count > 0 ? '⭐'.repeat(count) : 'sin hacer';
+    if (count > 0) star.setAttribute('aria-label', `${count} de ${MAX_STARS_PER_LESSON} estrellas`);
+    else star.removeAttribute('aria-label');
+  }
+
+  // One recipe at a time: the one in the URL hash, else the last learned one.
+  let current = '';
+  function select(id: string, from: 'start' | 'rung' | 'recipe') {
+    current = id;
+    for (const rung of rungs) {
+      if (rung.dataset.rung === id) rung.setAttribute('aria-current', 'true');
+      else rung.removeAttribute('aria-current');
+    }
+    for (const recipe of recipes) recipe.hidden = recipe.dataset.recipe !== id;
+    if (from === 'start') return;
+    const recipe = recipes.find((r) => r.dataset.recipe === id)!;
+    const behavior: ScrollBehavior = reduced.matches ? 'auto' : 'smooth';
+    if (narrow.matches) rungs.find((r) => r.dataset.rung === id)!.scrollIntoView({ block: 'nearest', inline: 'center', behavior });
+    // Wide screens keep the focus on the rung; otherwise go to the recipe.
+    if (from === 'rung' && !narrow.matches) return;
+    recipe.focus({ preventScroll: true });
+    recipe.scrollIntoView({ block: 'start', behavior });
+  }
+
+  root.addEventListener('click', (event) => {
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
+    const id = link ? decodeURIComponent(link.hash.slice(1)) : '';
+    if (!link || !ids.includes(id)) return;
+    event.preventDefault();
+    if (location.hash !== `#${id}`) history.pushState(null, '', `#${id}`);
+    select(id, link.hasAttribute('data-rung') ? 'rung' : 'recipe');
+  });
+  // Back / forward and /estructuras/#<id> links from elsewhere on the page.
+  function fromHash() {
+    const id = startStructureId(location.hash, ladder, progress);
+    if (id !== current) select(id, 'recipe');
+  }
+  window.addEventListener('popstate', fromHash);
+  window.addEventListener('hashchange', fromHash);
+
+  select(startStructureId(location.hash, ladder, progress), 'start');
+  if (location.hash && narrow.matches) {
+    recipes.find((r) => r.dataset.recipe === current)!.scrollIntoView({ block: 'start' });
+  }
+</script>
+
+<style>
+  [hidden] { display: none !important; }
+  .panel { background: var(--card); border: 3px solid var(--line); border-radius: 28px; box-shadow: 0 8px 0 var(--line); }
+  .ladder-page {
+    display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 24px; padding: 0 32px 40px; align-items: start;
+  }
+
+  /* Buttons: primary (.go) and secondary (.btn). */
+  .go, .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-weight: 800;
+    text-decoration: none; cursor: pointer;
+  }
+  .go {
+    font-size: 24px; padding: 14px 26px; min-height: 64px; border: 0; border-radius: 22px;
+    background: var(--accent); color: #fff; box-shadow: 0 6px 0 var(--accent-dark);
+  }
+  .btn {
+    font-size: 20px; padding: 10px 20px; min-height: 56px; border-radius: 22px;
+    border: 3px solid var(--line); background: var(--card); color: var(--ink);
+  }
+  .btn:disabled { color: var(--muted); border-style: dashed; cursor: not-allowed; }
+
+  /* Ladder */
+  .ladder { padding: 18px 16px 20px; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
+  .ladder h2 { font-size: 22px; margin: 0; }
+  .count { margin: 4px 0 12px; font-size: 17px; font-weight: 800; color: var(--muted); }
+  .end { display: block; font-size: 16px; font-weight: 800; color: var(--muted); margin: 6px 0; }
+  .rungs { position: relative; list-style: none; margin: 0; padding: 0 14px; display: grid; gap: 8px; }
+  /* The two rails of the ladder. */
+  .rungs::before, .rungs::after {
+    content: ''; position: absolute; top: -6px; bottom: -6px; width: 8px; border-radius: 4px; background: var(--control);
+  }
+  .rungs::before { left: 0; }
+  .rungs::after { right: 0; }
+  .rung {
+    position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 10px;
+    font-size: 18px; font-weight: 800; color: var(--ink); text-decoration: none;
+    background: var(--card); border: 3px solid var(--line); border-radius: 14px;
+  }
+  .rung .n {
+    width: 32px; height: 32px; flex: none; border-radius: 50%; display: grid; place-items: center;
+    background: var(--sky); font-size: 19px;
+  }
+  .rung .ic { font-size: 22px; }
+  .rung .nm { flex: 1; }
+  .rung.ok .n { background: var(--ok); color: #fff; }
+  .rung.no { border-style: dashed; color: var(--muted); }
+  .rung.next { border-color: var(--accent); }
+  .rung[aria-current='true'] {
+    border-style: solid; border-color: var(--accent); box-shadow: 0 5px 0 var(--accent-dark); color: var(--ink);
+  }
+  .rung[aria-current='true'] .n { background: var(--accent); color: #fff; }
+
+  /* Recipe card */
+  .recipe { padding: 22px 28px 26px; display: grid; gap: 16px; scroll-margin-top: 12px; }
+  .recipe:focus-visible { outline-offset: 6px; border-radius: 28px; }
+  .r-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .tag { font-weight: 800; color: var(--accent-dark); font-size: 16px; }
+  /* Learned / next / not yet: word + icon, never color alone. */
+  .state {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 800; white-space: nowrap;
+    border: 3px solid var(--line); border-radius: 12px; padding: 2px 10px; background: var(--card);
+  }
+  .state.ok { color: var(--ok); border-color: var(--ok); }
+  .state.next { color: var(--accent-dark); border-color: var(--accent); }
+  .state.no { color: var(--muted); }
+  .r-head { display: flex; align-items: center; gap: 16px; }
+  .r-head :global(.speak) { margin-left: auto; flex: none; }
+  .r-ic {
+    width: 68px; height: 68px; flex: none; display: grid; place-items: center; font-size: 40px;
+    background: var(--sky); border-radius: 20px;
+  }
+  .r-head h2 { margin: 0; font-size: 30px; }
+  .tech { margin: 2px 0 0; font-size: 17px; font-weight: 800; color: var(--muted); }
+  .analogy { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.4; background: var(--sky); border-radius: 18px; padding: 12px 18px; }
+  .why {
+    margin: 0; display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; font-size: 18px; font-weight: 800;
+    background: var(--sky); border-radius: 16px; padding: 10px 14px;
+  }
+  .uses { margin: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 18px; font-weight: 800; }
+  .use {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 4px 14px; border-radius: 14px;
+    border: 3px solid var(--line); background: var(--card); color: var(--ink); text-decoration: none;
+  }
+  .r-split { display: grid; grid-template-columns: minmax(0, 1.4fr) 40px minmax(0, 1fr); gap: 12px; align-items: start; }
+  .r-split h3, .r-links h3 { margin: 0 0 10px; font-size: 20px; }
+  .r-links h3 small { font-size: 16px; color: var(--muted); }
+  .arrow { align-self: center; text-align: center; font-size: 36px; }
+
+  /* Example scripts, one per sprite. Blocks wrap instead of overflowing. */
+  .code {
+    display: flex; flex-wrap: wrap; gap: 18px 28px; align-items: flex-start;
+    background: var(--sky); border-radius: 20px; padding: 16px 18px 26px; overflow-x: auto;
+  }
+  .sc { margin: 0; display: grid; gap: 8px; justify-items: start; min-width: 0; max-width: 100%; }
+  .who {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 800; background: var(--card);
+    border: 3px solid var(--line); border-radius: 12px; padding: 2px 10px 2px 4px;
+  }
+  .who img { width: 32px; height: 32px; object-fit: contain; }
+  .code :global(.blk) { white-space: normal; flex-wrap: wrap; max-width: 100%; }
+  .code :global(.hat) { min-width: min(230px, 100%); }
+  .code :global(.c-top), .code :global(.c-bot) { min-width: min(210px, 100%); }
+  .code :global(.c-bot) { width: min(210px, 100%); }
+  /* Not learned yet: greyed drawing (white + --line edge, --muted text). */
+  .recipe:not(.learned) .code :global(.blk), .recipe:not(.learned) .code :global(.c-bot) {
+    background: var(--card); color: var(--muted); box-shadow: inset 0 0 0 3px var(--line);
+  }
+  .recipe:not(.learned) .code :global(.boolean) { background: var(--line); box-shadow: none; color: var(--ink); }
+  .recipe:not(.learned) .code :global(.c-mouth) { border-left-color: var(--line); }
+  .recipe:not(.learned) .code :global(.in) { box-shadow: inset 0 0 0 2px var(--line); color: var(--muted); }
+
+  /* Links to block cards (BlockChip look) and to lessons. */
+  .r-links { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+  .chips, .lessons { margin: 0; padding: 0; list-style: none; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .fchip {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 14px; border-radius: 8px;
+    background: var(--c); color: var(--ink); font-size: 19px; font-weight: 800; text-decoration: none;
+    box-shadow: inset 0 -4px rgba(0, 0, 0, .15);
+  }
+  .fchip .go-ic { background: var(--card); border-radius: 999px; padding: 0 8px; font-size: 16px; }
+  .lessons { display: grid; gap: 10px; }
+  .les {
+    display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 14px 6px 8px; border-radius: 18px;
+    border: 3px solid var(--line); background: var(--card); color: var(--ink); text-decoration: none;
+  }
+  .les .ic {
+    width: 40px; height: 40px; flex: none; display: grid; place-items: center; font-size: 24px;
+    background: var(--sky); border-radius: 12px;
+  }
+  .les b { display: block; font-size: 19px; }
+  .les small { display: block; font-size: 16px; font-weight: 700; color: var(--muted); }
+  .les .st { margin-left: auto; font-size: 16px; font-weight: 800; white-space: nowrap; }
+  .les .st.none { color: var(--muted); }
+  .r-nav { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+  /* Narrow screens: the ladder becomes a strip above the recipe. */
+  @media (max-width: 1000px) {
+    .ladder-page { grid-template-columns: 1fr; padding: 0 16px 28px; }
+    .ladder { position: static; max-height: none; }
+    .rungs { display: flex; gap: 10px; overflow-x: auto; padding: 4px 4px 12px; }
+    .rungs::before, .rungs::after, .end { display: none; }
+    .rungs li { flex: none; }
+    .r-split, .r-links { grid-template-columns: 1fr; }
+    .arrow { transform: rotate(90deg); }
+    .recipe { padding: 18px 16px 22px; }
+  }
+  @media (max-width: 600px) {
+    .r-head { flex-wrap: wrap; }
+    .r-head h2 { font-size: 26px; }
+    .analogy { font-size: 20px; }
+  }
+</style>
