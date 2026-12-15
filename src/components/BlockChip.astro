@@ -9,7 +9,10 @@ const { label, category } = Astro.props;
 <style>
   .chip {
     display: inline-block; padding: 8px 12px; border-radius: 8px;
-    background: var(--chip); color: var(--ink); font-weight: 700;
+    background: var(--chip); color: var(--ink); font-size: 19px; font-weight: 800;
   }
-  /* Dark --ink text on every category, like the drawn blocks (AA contrast). */
+  /*
+   * Dark --ink text on every category, like the drawn blocks. 19px/800 counts
+   * as large text, so the lighter categories (looks, sound) still meet AA.
+   */
 </style>

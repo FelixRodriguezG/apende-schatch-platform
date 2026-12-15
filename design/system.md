@@ -25,8 +25,8 @@ Source of every value: `src/styles/global.css` unless another path is named.
 | `--motion` | `#4c97ff` | Movimiento blocks (`src/styles/global.css`) |
 | `--looks` | `#9966ff` | Apariencia blocks (`src/styles/global.css`) |
 | `--sound` | `#cf63cf` | Sonido blocks (`src/styles/global.css`) |
-| `--events` | `#ffbf00` | Eventos blocks, dark text `#3d2a00` (`src/components/BlockChip.astro`) |
-| `--control` | `#ffab19` | Control blocks, dark text `#3d2a00` (`src/components/BlockChip.astro`) |
+| `--events` | `#ffbf00` | Eventos blocks (`src/styles/global.css`) |
+| `--control` | `#ffab19` | Control blocks (`src/styles/global.css`) |
 | `--sensing` | `#5cb1d6` | Sensores blocks (`src/styles/global.css`) |
 | `--operators` | `#59c059` | Operadores blocks (`src/styles/global.css`) |
 | `--variables` | `#ff8c1a` | Variables blocks (`src/styles/global.css`) |
@@ -53,5 +53,7 @@ Sizes in use (`src/pages/index.astro`, `src/components/*.astro`): page title 30p
 - **Panel** (`src/components/NextLesson.astro`): white card, 3px border, radius 28px, `0 8px 0 var(--line)` shadow.
 - **Primary button** (`.go`): `--accent`, white 24px 800 text, radius 22px, `--accent-dark` offset shadow.
 - **Read-aloud button** (`.speak`): 64px wide, white, 3px border, 🔊 with `aria-label`.
-- **Block chip** (`src/components/BlockChip.astro`): Scratch category color, radius 8px, white bold text (dark on events/control).
+- **Block chip** (`src/components/BlockChip.astro`): Scratch category color, radius 8px, dark `--ink` text at 19px/800 on every category (large text, AA on all categories).
+- **Scratch block** (`src/components/ScratchBlock.astro`): hat / stack / C-block shapes in the category color, dark `--ink` text 20px/800, "¡nuevo!" tag on new blocks.
+- **Cat helper** (`src/components/CatHelper.astro`): Scratch Cat with a speech bubble showing the read-aloud text; "🔁 Otra vez", ✕ or Escape to close.
 - Focus: 4px `--focus` outline, offset 4px. Text is minimal and very visual (emoji icons).
