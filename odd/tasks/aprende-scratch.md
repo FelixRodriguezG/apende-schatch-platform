@@ -20,6 +20,7 @@ Repo independiente en /home/felix/aprende-scratch. Fase actual: diseño visual.
 - S14: Temario y assets: "ok usa los assets oficiales" (respuesta a la propuesta de juegos por camino y a las opciones de imágenes: biblioteca oficial de Scratch)
 - S15: "En general me gusta, pero en juegos creo que los suyo seria que hubieran mas mini juegos. Y en creador implementar juegos un poco mas complejos a partir de estructuras ya construidas en lso mini juegos"
 - S16: "y tambien hay que crear un apartado que se expliquen los bloques y como conbinarlos para hacer estructuras de logica"
+- S17: Handoff: "Implement the design artboard design/fichas-bloques/01-album-cromos.html" — "Todas las fichas a la vista por páginas de color, con filtros y «solo las que me sé»: fácil de explorar y de ver qué falta; mucha cosa en pantalla para un niño de 7 años y el repaso es pasivo (mirar, no recordar)". "Take colors, typography, spacing, radius and shadows from design/system.md". "This handoff itself commits nothing."
 - S10: "Mi idea es que haya diferentes paths y que la dificualtad augmente progresivamentes, mientras exploramos los diferentes bloques y estructuras de jogica"
 
 ## Tasks
@@ -32,7 +33,7 @@ Repo independiente en /home/felix/aprende-scratch. Fase actual: diseño visual.
 - [x] T10 (S5, S6, S11, S12) Direcciones de diseño de la pantalla de lección en design/leccion-pasos/ — worker — commit: 141e2be
 - [x] T4 (S5, S6, S11, S13) Página de lección /leccion/<id>/ según artboard leccion-pasos/03-bloques-y-escenario: pasos con bloques dibujados + escenario, 🔊 con el gato, 3 estrellas guardadas en el progreso — worker — commit: 5ecb6cf
 - [x] T5 (S6) Estrellas / progreso guardado en el navegador — cubierto por T4 (saveStars) y T3 (mapState) — commit: 42dd42f, 5ecb6cf
-- [ ] T6 (S6, S8) Fichas de repaso por bloque: direcciones de diseño en design/fichas-bloques/ (worker), luego implementación en /fichas/ — commit: pendiente
+- [ ] T6 (S6, S8, S17) Fichas de repaso por bloque en /fichas/ según artboard fichas-bloques/01-album-cromos (diseño en a142880) — worker — commit: 5df0a36
 - [ ] T11 (S16) Apartado "Estructuras": cómo combinar bloques en estructuras de lógica, enlazado a las fichas y a las lecciones que las usan; diseño primero — commit: pendiente
 - [ ] T7 (S3) Contenido de las lecciones del temario — commit: pendiente
 
@@ -76,3 +77,5 @@ Repo independiente en /home/felix/aprende-scratch. Fase actual: diseño visual.
 - L32: Usuario: "cuando lo tengas despliegalo en vercel".
 - L33: T11 diseño (worker) en design/estructuras/: 01-escalera-recetas.html (Escalera de recetas), 02-taller-piezas.html (Taller de piezas, la estructura crece pieza a pieza), 03-mapa-familias.html (Mapa de familias + Mezclas). Las 12 estructuras de L30 con programa dibujado, comparación, escenario con sprites oficiales, lecciones de L29, enlaces a /fichas/#<bloque> y 🔊 con el gato; aprendida = alguna de sus lecciones con estrella. Pendiente de elección del usuario.
 - L34: Despliegue en Vercel (vercel deploy --temporary, primer despliegue → producción): https://aprende-scratch.vercel.app (proyecto en felixrodriguezgs-projects). Comprobado: /, /camino/juegos/, /leccion/el-gato-baila/ y /scratch/apple.svg responden 200. Diseño de Estructuras commiteado en 9ac8184; pendiente de elección.
+- L35: Handoff del canvas: elegido fichas-bloques/01-album-cromos; 02-memoria y 03-caja-herramientas quedan como alternativas. Preguntas abiertas sin respuesta del usuario; el padre decide (superyolo) seguir el artboard: un bloque cuenta como aprendido cuando la lección que lo enseña tiene al menos una estrella; "¡Me lo sé!" se guarda en localStorage con una clave nueva; las fichas bloqueadas muestran "❓ Sorpresa" y la lección donde se aprende.
+- L36: T6 implementado por worker en 5df0a36: /fichas/ con 45 fichas (src/data/blocks.ts, src/lib/blocks.ts, ScratchBlock con formas c-else/boolean/reporter/cap). Evidencia re-ejecutada por el padre: npm test 44/44 (RED previo), build 32 páginas, /fichas/ 200; HTML de las 31 páginas previas idéntico salvo CSS (comparación con build base). Pendiente revisión visual del usuario.
