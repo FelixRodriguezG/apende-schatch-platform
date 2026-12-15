@@ -1,0 +1,43 @@
+# aprende-scratch
+
+Web en Astro para que un niño de 7 años repase y practique Scratch con mini tutoriales encadenados.
+Repo independiente en /home/felix/aprende-scratch. Fase actual: diseño visual.
+
+## Specs
+
+- S1: "crear una web que sir de plataforma para aprender scratch"
+- S2: "Le doy clases a un niño de 7 años, pero creo que le cuesta entender y recordar algunas cosas y quiero que tenga un lugar donde repasar estructuras y practicar a crear cosas con pequeños tutoriales de programas."
+- S3: "Cada programa enseña algo que es aplicable en el siguiente hasta conocer todos los elementos de scratch."
+- S4: "La web la construiremos en Astro"
+- S5: Práctica: "Ver bloques + hacerlo en Scratch" — "La web muestra los pasos con bloques dibujados; él lo construye en el editor real de Scratch"
+- S6: Apoyos: "Botón para leer en voz alta", "Estrellas / progreso guardado", "Fichas de repaso por bloque", "Texto mínimo, muy visual"
+- S7: Ubicación: "Repo nuevo e independiente" en "/home/felix/aprende-scratch"
+- S8: Primer paso: "Diseño visual primero"
+- S9: "me gustaria una primera pagiana de bienvenida, donde se pueda elegir diferentes paths. Este,el actual sería el de iniciacion?"
+- S10: "Mi idea es que haya diferentes paths y que la dificualtad augmente progresivamentes, mientras exploramos los diferentes bloques y estructuras de jogica"
+
+## Tasks
+
+- [x] T1 (S1, S2, S5, S6, S8) Direcciones de diseño en design/leccion-scratch/ — inline — elegido 02-mapa-aventura — commit: 09cf1a0
+- [ ] T2 (S3, S10) Temario por caminos (Iniciación, Animación, Juegos, Creador): lecciones encadenadas y qué enseña cada una — inline — commit: pendiente
+- [x] T3 (S4, S7) Proyecto Astro base con el diseño elegido (portada mapa de aventura, artboard 02) — inline — commit: 6019785, 42dd42f
+- [ ] T8 (S9, S10) Página de bienvenida con selección de paths (artboard bienvenida-paths/01-islas); el mapa actual pasa a ser el path de iniciación — inline — commit: 693dfc3 (diseño en 09cf1a0)
+- [ ] T4 (S5, S6) Página de lección: bloques dibujados + leer en voz alta — commit: pendiente
+- [ ] T5 (S6) Estrellas / progreso guardado en el navegador — commit: pendiente
+- [ ] T6 (S6) Fichas de repaso por bloque — commit: pendiente
+- [ ] T7 (S3) Contenido de las lecciones del temario — commit: pendiente
+
+## Log
+
+- L1: "ok la idea es crear una web que sir de plataforma para aprender scratch. Le doy clases a un niño de 7 años, pero creo que le cuesta entender y recordar algunas cosas y quiero que tenga un lugar donde repasar estructuras y practicar a crear cosas con pequeños tutoriales de programas. Cada programa enseña algo que es aplicable en el siguiente hasta conocer todos los elementos de scratch. La web la construiremos en Astro"
+- L2: Respuestas del usuario: ubicación "Repo nuevo e independiente"; práctica "Ver bloques + hacerlo en Scratch"; apoyos "Botón para leer en voz alta, Estrellas / progreso guardado, Fichas de repaso por bloque, Texto mínimo, muy visual"; primer paso "Diseño visual primero"; ruta "/home/felix/aprende-scratch"; carpeta bcn_42_subjects/scratch: "Borrarla" (borrada).
+- L3: Diseño escrito en design/leccion-scratch/: 01-paso-a-paso.html (Paso a paso), 02-mapa-aventura.html (Mapa de aventura), 03-tira-y-fichas.html (Tira cómica + fichas). Pendiente de elección del usuario.
+- L4: Handoff del canvas: "Implement the design artboard design/leccion-scratch/02-mapa-aventura.html" — "Tradeoff: Portada tipo juego que muestra el camino y las estrellas, muy motivador; más decoración y hace falta otra pantalla para los pasos". "This handoff itself commits nothing." Se implementa dentro de T3; la pantalla de pasos queda para T4.
+- L5: T3 implementado sin commit: Astro 6.4.8 (Astro 7 exige Node >=22.23.4; aquí hay 22.22.2). Portada en src/pages/index.astro + components MapStop/NextLesson/BlockChip; lecciones provisionales en src/data/lessons.ts (las sustituye T2); lógica de progreso en src/lib/progress.ts (clave localStorage `aprende-scratch:progress`, {id: estrellas 0..3}). Evidencia: npm test 5/5 (RED observado antes), npm run build OK, HTML servido con 6 paradas y 7 paneles. Sin verificar en navegador: el cableado del script del lado del cliente (no hay navegador headless en WSL). npm audit: 6 avisos en Astro 6 (1 critical en astro), corregidos en Astro 7 al actualizar Node. Enlaces /leccion/<id>/ y /fichas/ dan 404 hasta T4/T6.
+- L6: Usuario: "actualiza node" → "listo esta actualizado" (Node 22.24.0 vía apt NodeSource). Proyecto subido a Astro 7.5.1 + `npm audit fix` (sin --force). Evidencia: npm test 5/5, build OK, dev server sirve la portada. Quedan 4 avisos moderados (css-what vía svgo dentro de astro; solo se arreglan con --force, que degradaría astro). Astro 7 deja `astro dev` en segundo plano: parar con `npx astro dev stop`.
+- L7: Usuario: "me gusta, pero me gustaria una primera pagiana de bienvenida, donde se pueda elegir diferentes paths. Este,el actual sería el de iniciacion? Mi idea es que haya diferentes paths y que la dificualtad augmente progresivamentes, mientras exploramos los diferentes bloques y estructuras de jogica". Reabre T2 (temario por paths) y añade T8.
+- L8: Respuestas del usuario: paths "4 paths: Iniciación, Animación, Juegos, Creador" (Iniciación: eventos, movimiento, repetir → Animación: apariencia, sonido, disfraces → Juegos: si/entonces, sensores, variables → Creador: operadores, listas, mis bloques, clones); desbloqueo "Todos abiertos, con nivel de dificultad visible"; diseño "Varias direcciones en el canvas y eliges".
+- L9: Sistema de diseño sincronizado desde src/styles/global.css en design/system.md + design/system.html. Diseño de bienvenida en design/bienvenida-paths/: 01-islas.html (Islas), 02-escalera.html (Escalera de tarjetas), 03-gato-guia.html (Gato guía). Pendiente de elección del usuario. Nota: los chips de bloque con texto blanco sobre algunos colores de Scratch (p. ej. movimiento #4c97ff) no llegan a contraste AA en texto pequeño; decidir al implementar.
+- L10: Handoff del canvas: "Implement the design artboard design/bienvenida-paths/01-islas.html" — "Tradeoff: Mundo de juego coherente con el mapa, muy motivador; muestra poca información de cada camino". "Take colors, typography, spacing, radius and shadows from design/system.md". "This handoff itself commits nothing." Elegido 01-islas; 02-escalera y 03-gato-guia quedan como alternativas.
+- L11: T8 implementado sin commit. `/` = bienvenida con islas (src/pages/index.astro, components Island/LevelBars/ReadAloud/SiteHeader); el mapa pasa a `/camino/<id>/` (src/pages/camino/[path].astro) con botón "⬅ Caminos"; caminos sin lecciones muestran "¡Este camino está en construcción!". Datos en src/data/paths.ts (solo Iniciación tiene lecciones hasta T2). Lógica en src/lib/paths.ts: todos los caminos abiertos; se recomienda ("Empieza aquí") el primer camino con lecciones pendientes. Evidencia: RED observado en tests/paths.test.ts, npm test 9/9, build OK (5 páginas), rutas 200. Desviación del artboard: la etiqueta "Empieza aquí" usa --accent-dark en vez de --accent para contraste AA con texto de 15px. Sin verificar en navegador el script del lado del cliente.
+- L12: Usuario: "comitea". Rama feat/aprende-scratch: 09cf1a0 docs(design), 6019785 build (Astro 7), 42dd42f feat(map), 693dfc3 feat(paths); este documento va en el commit siguiente. T8 sigue abierta hasta la revisión visual. Sin push.
