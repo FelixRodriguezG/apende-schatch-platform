@@ -31,12 +31,15 @@ Source of every value: `src/styles/global.css` unless another path is named.
 | `--operators` | `#59c059` | Operadores blocks (`src/styles/global.css`) |
 | `--variables` | `#ff8c1a` | Variables blocks (`src/styles/global.css`) |
 | `--myblocks` | `#ff6680` | Mis bloques (`src/styles/global.css`) |
+| `--music` | `#0fbd8c` | Música extension blocks, last in palette order (`src/styles/global.css`) |
 
 ## Typography
 
 | Token | Value | Usage |
 | --- | --- | --- |
 | `--font` | `ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif` | All text (`src/styles/global.css`) |
+
+Welcome greeting (`src/pages/index.astro`): "¡Hola, Hugo! 👋" 52px/800 `--ink`, subtitle 30px/700 `--muted` (38px / 24px on narrow screens).
 
 Sizes in use (`src/pages/index.astro`, `src/components/*.astro`): page title 30px; panel title 30px; body 20px / 1.45; labels 16–18px bold (700–800); primary button 24px 800.
 

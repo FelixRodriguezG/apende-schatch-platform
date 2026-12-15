@@ -4,9 +4,11 @@ import SiteHeader from '../components/SiteHeader.astro';
 import Island from '../components/Island.astro';
 import ReadAloud from '../components/ReadAloud.astro';
 import { paths, islandsPath } from '../data/paths.ts';
+import { learnerName } from '../data/learner.ts';
 
 const greeting =
-  '¡Hola! Elige un camino. Empieza por Iniciación y, cuando quieras, prueba los demás. ' +
+  `¡Hola, ${learnerName}! Elige un camino.` +
+  ' Empieza por Iniciación y, cuando quieras, prueba los demás. ' +
   'Cada camino es un poco más difícil que el anterior.';
 const pathLessons = paths.map((p) => ({ id: p.id, lessonIds: p.lessons.map((l) => l.id) }));
 ---
@@ -14,7 +16,10 @@ const pathLessons = paths.map((p) => ({ id: p.id, lessonIds: p.lessons.map((l) =
   <SiteHeader title="🐱 Aprende Scratch" stars="⭐ 0" starsLabel="Tienes 0 estrellas" />
 
   <div class="hello">
-    <p>¡Hola! Elige una isla para explorar.</p>
+    <div>
+      <h2>¡Hola, {learnerName}! 👋</h2>
+      <p>Elige una isla para explorar.</p>
+    </div>
     <ReadAloud text={greeting} />
   </div>
 
@@ -58,13 +63,16 @@ const pathLessons = paths.map((p) => ({ id: p.id, lessonIds: p.lessons.map((l) =
 </script>
 
 <style>
-  .hello { display: flex; align-items: center; gap: 12px; padding: 0 32px; font-size: 22px; color: var(--muted); }
-  .hello p { margin: 0; }
+  .hello { display: flex; align-items: center; gap: 20px; padding: 8px 32px 0; }
+  .hello h2 { margin: 0; font-size: 52px; line-height: 1.1; font-weight: 800; color: var(--ink); }
+  .hello p { margin: 6px 0 0; font-size: 30px; font-weight: 700; color: var(--muted); }
   .world { position: relative; height: 620px; margin: 8px 32px 32px; }
   .world svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .isles { list-style: none; margin: 0; padding: 0; }
   @media (max-width: 900px) {
     .hello { padding: 0 16px; }
+    .hello h2 { font-size: 38px; }
+    .hello p { font-size: 24px; }
     .world { height: auto; margin: 16px; }
     .world svg { display: none; }
     .isles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 24px; }

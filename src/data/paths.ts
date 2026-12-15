@@ -25,7 +25,7 @@ export const paths: LearningPath[] = [
   },
   {
     id: 'animacion', title: 'Animación', icon: '🎨', level: 2, color: 'looks',
-    description: 'Disfraces, sonidos y diálogos.',
+    description: 'Disfraces, sonidos, música y diálogos.',
     lessons: animacion, map: { x: 38, y: 34 },
   },
   {

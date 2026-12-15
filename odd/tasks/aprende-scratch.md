@@ -23,6 +23,7 @@ Repo independiente en /home/felix/aprende-scratch. Fase actual: diseño visual.
 - S17: Handoff: "Implement the design artboard design/fichas-bloques/01-album-cromos.html" — "Todas las fichas a la vista por páginas de color, con filtros y «solo las que me sé»: fácil de explorar y de ver qué falta; mucha cosa en pantalla para un niño de 7 años y el repaso es pasivo (mirar, no recordar)". "Take colors, typography, spacing, radius and shadows from design/system.md". "This handoff itself commits nothing."
 - S18: "quiero incluir el juego de SNAKE, flipybird, un piano musical, y el juego similar al del  Dinosayrio de Google, un juego de naves simple"
 - S19: "Tambien quiero incluir ocmo crear una felicitacion de Navidad personalizada. y un Quiz de preguntas"
+- S20: "El mensaje de Bienvenida es muy pequeño. Agrandalo. Ademas esta pagina es para Hugo."
 - S10: "Mi idea es que haya diferentes paths y que la dificualtad augmente progresivamentes, mientras exploramos los diferentes bloques y estructuras de jogica"
 
 ## Tasks
@@ -37,7 +38,8 @@ Repo independiente en /home/felix/aprende-scratch. Fase actual: diseño visual.
 - [x] T5 (S6) Estrellas / progreso guardado en el navegador — cubierto por T4 (saveStars) y T3 (mapState) — commit: 42dd42f, 5ecb6cf
 - [x] T6 (S6, S8, S17) Fichas de repaso por bloque en /fichas/ según artboard fichas-bloques/01-album-cromos (diseño en a142880) — worker — commit: 5df0a36
 - [ ] T11 (S16) Apartado "Estructuras": cómo combinar bloques en estructuras de lógica, enlazado a las fichas y a las lecciones que las usan; diseño primero — commit: pendiente
-- [ ] T12 (S18, S19) Añadir al temario: Snake, Flappy Bird, piano musical, corredor tipo Dinosaurio de Google, naves simple, felicitación de Navidad personalizada y Quiz de preguntas — worker — commit: pendiente
+- [x] T12 (S18, S19) Añadir al temario: Snake, Flappy Bird, piano musical, corredor tipo Dinosaurio de Google, naves simple, felicitación de Navidad personalizada y Quiz de preguntas — worker — commit: 51be853
+- [ ] T13 (S20) Bienvenida más grande y personalizada para Hugo — inline — commit: (ver L42)
 - [ ] T7 (S3, S5, S15) Contenido: guía de pasos para las 25 lecciones restantes, camino por camino (primero Iniciación) — worker — commit: pendiente
 
 ## Log
@@ -88,3 +90,5 @@ Repo independiente en /home/felix/aprende-scratch. Fase actual: diseño visual.
 - L40: Usuario: "quiero incluir el juego de SNAKE, flipybird, un piano musical, y el juego similar al del  Dinosayrio de Google, un juego de naves simple" y "Tambien quiero incluir ocmo crear una felicitacion de Navidad personalizada. y un Quiz de preguntas". Decisión del padre (superyolo) para colocarlos por dificultad:
   - Animación: + Piano musical [piano-musical] (al presionar tecla + tocar nota de la extensión Música, después de miau) y + Felicitación de Navidad [felicitacion-navidad] (último de Animación tras mi-primer-cuento: fondo, decir con el nombre de la familia, sonido, disfraces, mensajes; personalizable).
   - Creador, de menos a más difícil: atrapa-la-manzana-pro · lluvia-de-estrellas · pong · Dino corredor [dino-corredor] (reutiliza salta-la-roca; nuevo: clones de cactus que vienen) · Naves espaciales [naves] (reutiliza lluvia-de-estrellas; nuevo: disparos con clones) · Quiz de preguntas [quiz] (ya existía; se renombra "Quiz de preguntas" y permite escribir sus propias preguntas) · laberinto-niveles · Flappy Bird [vuela-el-loro, se mantiene el id; título "Flappy loro"] · Snake [snake] (el más difícil: la serpiente crece con clones o lista de posiciones; reutiliza teclas-magicas + atrapa-la-manzana + contador).
+- L41: T12 en 51be853 (worker): Animación 8 (piano-musical, felicitacion-navidad), Creador 9 (dino-corredor, naves, quiz "Quiz de preguntas", vuela-el-loro "Flappy loro", snake), categoría Música (--music #0fbd8c), 54 fichas, 32 archivos en public/scratch. Evidencia: npm test 62/62 (RED previo 11 fallos), build 37 páginas, rutas 200. Sin cactus en la biblioteca: el dino salta Rocas. Guías pendientes en T7 (ahora 25 lecciones sin guía: 7 Animación, 8 Juegos, 9 Creador + ya hechas Iniciación y el-gato-baila).
+- L42: Usuario: "El mensaje de Bienvenida es muy pequeño. Agrandalo. Ademas esta pagina es para Hugo." → saludo "¡Hola, Hugo! 👋" a 52px/800 y subtítulo 30px; nombre en src/data/learner.ts; también la voz dice "¡Hola, Hugo!". Descripción de Animación menciona música; design/system.md con --music y el saludo.

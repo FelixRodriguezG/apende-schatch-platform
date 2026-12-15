@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "chosen": "01-escalera-recetas.html",
+  "handoffs": {
+    "01-escalera-recetas.html": {
+      "status": "sent",
+      "queued": true,
+      "sentAt": "2026-12-15T15:16:48.073Z",
+      "startedAt": null,
+      "implementedAt": null,
+      "feature": "odd/tasks/aprende-scratch.md"
+    }
+  }
+}

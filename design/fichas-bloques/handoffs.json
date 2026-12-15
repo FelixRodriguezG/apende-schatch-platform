@@ -3,12 +3,14 @@
   "chosen": "01-album-cromos.html",
   "handoffs": {
     "01-album-cromos.html": {
-      "status": "in_progress",
+      "status": "implemented",
       "queued": true,
       "sentAt": "2026-12-15T14:27:20.248Z",
       "startedAt": "2026-12-15T14:48:34.141Z",
-      "implementedAt": null,
-      "feature": "odd/tasks/aprende-scratch.md"
+      "implementedAt": "2026-12-15T14:57:54.945Z",
+      "feature": "odd/tasks/aprende-scratch.md",
+      "note": "/fichas/ con 45 fichas por categoría, filtros, «Solo las que me sé», 🔊 con el gato. Aprendida = su primera lección tiene ⭐; «¡Me lo sé!» en aprende-scratch:known.",
+      "previewUrl": "http://127.0.0.1:4321/fichas/"
     }
   }
 }
