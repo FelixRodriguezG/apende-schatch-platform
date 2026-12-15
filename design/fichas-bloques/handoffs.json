@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "chosen": "01-album-cromos.html",
+  "handoffs": {
+    "01-album-cromos.html": {
+      "status": "sent",
+      "queued": true,
+      "sentAt": "2026-12-15T14:27:20.248Z",
+      "startedAt": null,
+      "implementedAt": null,
+      "feature": "odd/tasks/aprende-scratch.md"
+    }
+  }
+}
