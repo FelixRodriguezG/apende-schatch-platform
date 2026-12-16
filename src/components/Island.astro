@@ -1,17 +1,16 @@
 ---
 import LevelBars from './LevelBars.astro';
+import ReadAloud from './ReadAloud.astro';
 import type { LearningPath } from '../data/paths.ts';
 
 interface Props { path: LearningPath }
 const { path } = Astro.props;
 ---
-<li>
-  <a
-    class="isle"
-    href={`/camino/${path.id}/`}
-    data-path={path.id}
-    style={`left:${path.map.x}%;top:${path.map.y}%;--c:color-mix(in srgb, var(--${path.color}) 35%, #fff)`}
-  >
+<li
+  class="spot"
+  style={`left:${path.map.x}%;top:${path.map.y}%;--c:color-mix(in srgb, var(--${path.color}) 35%, #fff)`}
+>
+  <a class="isle" href={`/camino/${path.id}/`} data-path={path.id}>
     <span class="flag" hidden>Empieza aquí</span>
     <span class="land" aria-hidden="true">{path.icon}</span>
     <b>{path.title}</b>
@@ -25,6 +24,9 @@ const { path } = Astro.props;
       </span>
     </span>
   </a>
+  {path.lessons.length > 0 && (
+    <ReadAloud text={`${path.title}: ${path.description}`} label={`Escuchar la isla ${path.title}`} />
+  )}
 </li>
 
 <style>
@@ -32,8 +34,18 @@ const { path } = Astro.props;
    * The page places the island: grid cell, or map spot from left/top (index.astro).
    * On the map the page sets --u, one design pixel scaled to the map width; in the
    * grid it is unset and every size below is its full pixel value.
+   * The 🔊 is a sibling of the link (never inside it), centred under the stars.
    */
+  .spot {
+    display: flex; flex-direction: column; align-items: center; gap: calc(6 * var(--u, 1px));
+  }
+  /* Touch target: at least 48px even on the smallest map. */
+  .spot :global(.speak) {
+    font-size: calc(26 * var(--u, 1px));
+    min-width: max(48px, calc(64 * var(--u, 1px))); min-height: max(48px, calc(56 * var(--u, 1px)));
+  }
   .isle {
+    align-self: stretch;
     display: flex; flex-direction: column; align-items: center; gap: calc(6 * var(--u, 1px));
     text-decoration: none; color: var(--ink);
   }

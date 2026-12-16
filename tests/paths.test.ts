@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isReturning, pathSummaries, resumeCopy } from '../src/lib/paths.ts';
+import { greetingText, isReturning, pathSummaries, resumeCopy } from '../src/lib/paths.ts';
 
 const paths = [
   { id: 'ini', lessonIds: ['a', 'b'] },
@@ -77,4 +77,30 @@ test('the resume button says Empezar on a first visit and Seguir afterwards, in 
     verb: '¡Seguir!',
     speak: 'Sigue con El gato camina, en Iniciación.',
   });
+});
+
+test('a first visit hears to start with the easiest island', () => {
+  assert.equal(
+    greetingText('Hugo', 'Iniciación', false),
+    '¡Hola, Hugo! Elige una isla para explorar. Empieza por Iniciación: es la más fácil. ' +
+      'Cada isla es un poco más difícil que la anterior.',
+  );
+});
+
+test('a returning learner hears which island is waiting', () => {
+  assert.equal(
+    greetingText('Hugo', 'Animación', true),
+    '¡Hola, Hugo! Elige una isla para explorar. Te espera la isla Animación.',
+  );
+  assert.equal(
+    greetingText('Hugo', 'Iniciación', true),
+    '¡Hola, Hugo! Elige una isla para explorar. Te espera la isla Iniciación.',
+  );
+});
+
+test('with every island finished the greeting congratulates and invites to review', () => {
+  assert.equal(
+    greetingText('Hugo', null, true),
+    '¡Hola, Hugo! ¡Terminaste todas las islas! Puedes repasar la que quieras.',
+  );
 });

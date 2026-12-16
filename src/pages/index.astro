@@ -5,13 +5,11 @@ import Island from '../components/Island.astro';
 import ReadAloud from '../components/ReadAloud.astro';
 import { paths, islandsPath } from '../data/paths.ts';
 import { learnerName } from '../data/learner.ts';
-import { pathSummaries, resumeCopy } from '../lib/paths.ts';
+import { greetingText, pathSummaries, resumeCopy } from '../lib/paths.ts';
 
-const greeting =
-  `¡Hola, ${learnerName}! Elige un camino.` +
-  ' Empieza por Iniciación y, cuando quieras, prueba los demás. ' +
-  'Cada camino es un poco más difícil que el anterior.';
 const pathLessons = paths.map((p) => ({ id: p.id, lessonIds: p.lessons.map((l) => l.id) }));
+// Greeting 🔊: rendered for a first visit, then rebuilt from the recommended island.
+const islandTitles = Object.fromEntries(paths.map((p) => [p.id, p.title]));
 
 // "Seguir" button: rendered for a first visit, then updated from stored progress.
 const lessonInfo = Object.fromEntries(
@@ -20,11 +18,12 @@ const lessonInfo = Object.fromEntries(
 const firstVisit = pathSummaries(pathLessons, {}).resume;
 const start = firstVisit ? lessonInfo[firstVisit.lessonId] : null;
 const startCopy = start ? resumeCopy(start, false) : null;
+const greeting = greetingText(learnerName, firstVisit ? islandTitles[firstVisit.pathId] : null, false);
 ---
-<Base title="Elige tu camino" helperSide="left">
+<Base title="Elige tu isla" helperSide="left">
   <SiteHeader title="🐱 Aprende Scratch" stars="⭐ …" starsLabel="Cargando estrellas" />
 
-  <div class="hello">
+  <div class="hello" id="hello" data-name={learnerName} data-islands={JSON.stringify(islandTitles)}>
     <div>
       <h2>¡Hola, {learnerName}! 👋</h2>
     </div>
@@ -46,7 +45,7 @@ const startCopy = start ? resumeCopy(start, false) : null;
 
   <p class="others">Elige una isla para explorar.</p>
 
-  <nav class="world" aria-label="Caminos" data-paths={JSON.stringify(pathLessons)}>
+  <nav class="world" aria-label="Islas" data-paths={JSON.stringify(pathLessons)}>
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       <path d={islandsPath} fill="none" stroke="#fff" stroke-dasharray="3 2" stroke-linecap="round"
         vector-effect="non-scaling-stroke" style="stroke-width:12px" />
@@ -59,7 +58,7 @@ const startCopy = start ? resumeCopy(start, false) : null;
 
 <script>
   import { LAST_LESSON_KEY, parseProgress, STORAGE_KEY } from '../lib/progress.ts';
-  import { isReturning, pathSummaries, resumeCopy } from '../lib/paths.ts';
+  import { greetingText, isReturning, pathSummaries, resumeCopy } from '../lib/paths.ts';
   import { warnIfCannotSave } from '../lib/storage.ts';
 
   // Stars cannot be saved here (blocked or full storage): the cat says so once.
@@ -113,6 +112,19 @@ const startCopy = start ? resumeCopy(start, false) : null;
       if (speaker) speaker.dataset.speak = copy.speak;
     }
   }
+
+  // Greeting 🔊: name the recommended island (or congratulate when all are
+  // finished). It runs last and checks every lookup; an unknown island keeps
+  // the first-visit text rendered by the server.
+  const hello = document.getElementById('hello');
+  const greeter = hello?.querySelector<HTMLButtonElement>('[data-speak]');
+  if (hello?.dataset.name && hello.dataset.islands && greeter) {
+    const titles: Record<string, string> = JSON.parse(hello.dataset.islands);
+    const island = overview.recommendedId === null ? null : titles[overview.recommendedId];
+    if (island !== undefined) {
+      greeter.dataset.speak = greetingText(hello.dataset.name, island, isReturning(progress, lastLesson));
+    }
+  }
 </script>
 
 <style>
@@ -150,6 +162,11 @@ const startCopy = start ? resumeCopy(start, false) : null;
    * pixel at that scale (1px from a 1209px map up); Island.astro sizes the
    * land, emoji and text with it. The map starts at 928px, where the land is
    * still 150px wide and the title 18px: a 1024px tablet gets the map.
+   * Height: in map mode the island's 🔊 sits in the top-right corner of its
+   * own 250 column, out of the flow, so the island is as tall as before and
+   * the road still meets the land; 620 keeps every island on the map. The
+   * 🔊 stays inside the island's own column, so it never reaches a
+   * neighbour: the closest columns are 16px apart.
    */
   .world { container: world / inline-size; position: relative; margin: 8px 32px 32px; }
   .world svg { display: none; }
@@ -159,7 +176,8 @@ const startCopy = start ? resumeCopy(start, false) : null;
   @container world (min-width: 928px) {
     .world svg { display: block; position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
     .isles { --u: calc(min(250px, 22cqi - 16px) / 250); display: block; position: relative; height: calc(620 * var(--u)); }
-    .isles :global(.isle) { position: absolute; transform: translate(-50%, -50%); width: calc(250 * var(--u)); }
+    .isles :global(.spot) { position: absolute; transform: translate(-50%, -50%); width: calc(250 * var(--u)); }
+    .isles :global(.spot > .speak) { position: absolute; top: 0; right: 0; margin: 0; }
   }
   /*
    * Browsers without container queries (Safari < 16, Chromium < 105) keep the

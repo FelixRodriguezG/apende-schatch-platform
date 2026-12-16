@@ -68,3 +68,16 @@ export function resumeCopy(
     speak: `${returning ? 'Sigue' : 'Empieza'} con ${lesson.title}, en ${lesson.path}.`,
   };
 }
+
+/**
+ * What the home greeting 🔊 reads aloud. `island` is the title of the recommended
+ * island (on a first visit, the easiest one), or null when every island is finished.
+ */
+export function greetingText(name: string, island: string | null, returning: boolean): string {
+  const hello = `¡Hola, ${name}!`;
+  if (island === null) return `${hello} ¡Terminaste todas las islas! Puedes repasar la que quieras.`;
+  const choose = `${hello} Elige una isla para explorar.`;
+  return returning
+    ? `${choose} Te espera la isla ${island}.`
+    : `${choose} Empieza por ${island}: es la más fácil. Cada isla es un poco más difícil que la anterior.`;
+}
