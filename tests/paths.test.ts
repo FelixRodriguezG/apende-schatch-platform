@@ -37,3 +37,26 @@ test('paths without lessons are never recommended; all finished means none', () 
   const s = pathSummaries(paths, { a: 1, b: 1, c: 1 });
   assert.equal(s.recommendedId, null);
 });
+
+test('resume points at the current lesson of the recommended path', () => {
+  assert.deepEqual(pathSummaries(paths, {}).resume, { pathId: 'ini', lessonId: 'a' });
+  assert.deepEqual(pathSummaries(paths, { a: 2 }).resume, { pathId: 'ini', lessonId: 'b' });
+  assert.equal(pathSummaries(paths, { a: 1, b: 1, c: 1 }).resume, null);
+});
+
+test('the path of the last lesson played wins while it has lessons left', () => {
+  const s = pathSummaries(paths, { a: 1 }, 'c');
+  assert.equal(s.recommendedId, 'ani');
+  assert.deepEqual(s.resume, { pathId: 'ani', lessonId: 'c' });
+});
+
+test('reviewing a finished lesson resumes its path at the first lesson without stars', () => {
+  const s = pathSummaries(paths, { a: 3 }, 'a');
+  assert.deepEqual(s.resume, { pathId: 'ini', lessonId: 'b' });
+});
+
+test('a finished or unknown last lesson falls back to the first unfinished path', () => {
+  assert.deepEqual(pathSummaries(paths, { a: 1, b: 1 }, 'b').resume, { pathId: 'ani', lessonId: 'c' });
+  assert.deepEqual(pathSummaries(paths, {}, 'zzz').resume, { pathId: 'ini', lessonId: 'a' });
+  assert.equal(pathSummaries(paths, {}, 'zzz').recommendedId, 'ini');
+});

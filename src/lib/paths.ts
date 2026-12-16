@@ -10,22 +10,36 @@ export interface PathSummary {
 
 export interface PathsOverview {
   paths: PathSummary[];
-  /** First path, in difficulty order, that has lessons left to play. */
+  /**
+   * Path to suggest: the path of the last lesson played while it has lessons
+   * left, else the first path, in difficulty order, with lessons left.
+   */
   recommendedId: string | null;
+  /** Lesson the "Seguir" button opens: the current lesson of the recommended path. */
+  resume: { pathId: string; lessonId: string } | null;
   totalStars: number;
 }
 
-/** Progress per path, plus which path to suggest next. Every path stays open. */
+/**
+ * Progress per path, plus which path and lesson to suggest next. Every path
+ * stays open. `lastLessonId` is the last lesson opened, if known.
+ */
 export function pathSummaries(
   paths: { id: string; lessonIds: string[] }[],
   progress: Progress,
+  lastLessonId: string | null = null,
 ): PathsOverview {
-  let recommendedId: string | null = null;
+  let first: PathsOverview['resume'] = null;
+  let last: PathsOverview['resume'] = null;
   let totalStars = 0;
   const summaries = paths.map(({ id, lessonIds }) => {
     const state = mapState(lessonIds, progress);
     const doneLessons = state.stops.filter((s) => s.status === 'done').length;
-    if (recommendedId === null && state.currentId !== null) recommendedId = id;
+    if (state.currentId !== null) {
+      const here = { pathId: id, lessonId: state.currentId };
+      first ??= here;
+      if (lastLessonId !== null && lessonIds.includes(lastLessonId)) last = here;
+    }
     totalStars += state.totalStars;
     return {
       id,
@@ -35,5 +49,6 @@ export function pathSummaries(
       maxStars: state.maxStars,
     };
   });
-  return { paths: summaries, recommendedId, totalStars };
+  const resume = last ?? first;
+  return { paths: summaries, recommendedId: resume?.pathId ?? null, resume, totalStars };
 }

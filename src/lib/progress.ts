@@ -11,6 +11,8 @@ export interface MapState {
 }
 
 export const STORAGE_KEY = 'aprende-scratch:progress';
+/** Id of the last lesson opened, so the home page can resume its path. */
+export const LAST_LESSON_KEY = 'aprende-scratch:last-lesson';
 export const MAX_STARS_PER_LESSON = 3;
 
 const clamp = (n: number) => Math.max(0, Math.min(MAX_STARS_PER_LESSON, Math.round(n)));

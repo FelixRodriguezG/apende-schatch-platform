@@ -120,7 +120,7 @@ const assets = lessonAssets(lesson);
 </Base>
 
 <script>
-  import { lessonStars, mapState, parseProgress, saveStars, STORAGE_KEY, MAX_STARS_PER_LESSON } from '../../lib/progress.ts';
+  import { LAST_LESSON_KEY, lessonStars, mapState, parseProgress, saveStars, STORAGE_KEY, MAX_STARS_PER_LESSON } from '../../lib/progress.ts';
 
   const root = document.querySelector<HTMLElement>('[data-lesson-id]');
   if (root) {
@@ -167,6 +167,11 @@ const assets = lessonAssets(lesson);
 
     // Stars: earned stars stay earned and are saved under the lesson id.
     const lessonId = root.dataset.lessonId!;
+    try {
+      localStorage.setItem(LAST_LESSON_KEY, lessonId); // The home page resumes this lesson's path.
+    } catch {
+      // Storage blocked: the home page falls back to the first unfinished path.
+    }
     const pathLessons: string[] = JSON.parse(root.dataset.pathLessons!);
     const stars = [...root.querySelectorAll<HTMLButtonElement>('.star')];
     const savedText = document.getElementById('saved')!;

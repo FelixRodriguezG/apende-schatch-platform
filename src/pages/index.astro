@@ -5,12 +5,20 @@ import Island from '../components/Island.astro';
 import ReadAloud from '../components/ReadAloud.astro';
 import { paths, islandsPath } from '../data/paths.ts';
 import { learnerName } from '../data/learner.ts';
+import { pathSummaries } from '../lib/paths.ts';
 
 const greeting =
   `¡Hola, ${learnerName}! Elige un camino.` +
   ' Empieza por Iniciación y, cuando quieras, prueba los demás. ' +
   'Cada camino es un poco más difícil que el anterior.';
 const pathLessons = paths.map((p) => ({ id: p.id, lessonIds: p.lessons.map((l) => l.id) }));
+
+// "Seguir" button: rendered for a first visit, then updated from stored progress.
+const lessonInfo = Object.fromEntries(
+  paths.flatMap((p) => p.lessons.map((l) => [l.id, { title: l.title, icon: l.icon, path: p.title }])),
+);
+const firstVisit = pathSummaries(pathLessons, {}).resume;
+const start = firstVisit ? lessonInfo[firstVisit.lessonId] : null;
 ---
 <Base title="Elige tu camino">
   <SiteHeader title="🐱 Aprende Scratch" stars="⭐ 0" starsLabel="Tienes 0 estrellas" />
@@ -18,10 +26,24 @@ const pathLessons = paths.map((p) => ({ id: p.id, lessonIds: p.lessons.map((l) =
   <div class="hello">
     <div>
       <h2>¡Hola, {learnerName}! 👋</h2>
-      <p>Elige una isla para explorar.</p>
     </div>
     <ReadAloud text={greeting} />
   </div>
+
+  {firstVisit && start && (
+    <div class="resume-row" id="resume-row" data-lessons={JSON.stringify(lessonInfo)}>
+      <a class="resume" id="resume" href={`/leccion/${firstVisit.lessonId}/`}>
+        <span class="resume-icon" aria-hidden="true">{start.icon}</span>
+        <span class="resume-text">
+          <span class="resume-verb"><span aria-hidden="true">▶ </span><span class="resume-word">¡Empezar!</span></span>
+          <span class="resume-title">{start.title}</span>
+        </span>
+      </a>
+      <ReadAloud text={`Empieza con ${start.title}, en ${start.path}.`} label="Escuchar qué lección sigue" />
+    </div>
+  )}
+
+  <p class="others">Elige una isla para explorar.</p>
 
   <nav class="world" aria-label="Caminos" data-paths={JSON.stringify(pathLessons)}>
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -35,17 +57,39 @@ const pathLessons = paths.map((p) => ({ id: p.id, lessonIds: p.lessons.map((l) =
 </Base>
 
 <script>
-  import { parseProgress, STORAGE_KEY } from '../lib/progress.ts';
+  import { LAST_LESSON_KEY, parseProgress, STORAGE_KEY } from '../lib/progress.ts';
   import { pathSummaries } from '../lib/paths.ts';
 
   const world = document.querySelector<HTMLElement>('[data-paths]')!;
   let stored: string | null = null;
+  let lastLesson: string | null = null;
   try {
     stored = localStorage.getItem(STORAGE_KEY);
+    lastLesson = localStorage.getItem(LAST_LESSON_KEY);
   } catch {
     // Storage blocked: show the islands with no progress.
   }
-  const overview = pathSummaries(JSON.parse(world.dataset.paths!), parseProgress(stored));
+  const progress = parseProgress(stored);
+  const overview = pathSummaries(JSON.parse(world.dataset.paths!), progress, lastLesson);
+
+  // "Seguir": open the current lesson of the suggested path in one tap.
+  const row = document.getElementById('resume-row');
+  if (row) {
+    const lessons: Record<string, { title: string; icon: string; path: string }> = JSON.parse(row.dataset.lessons!);
+    const info = overview.resume ? lessons[overview.resume.lessonId] : undefined;
+    if (!overview.resume || !info) {
+      row.hidden = true; // Every path finished: the islands stay.
+    } else {
+      const returning = Object.keys(progress).length > 0 || lastLesson !== null;
+      const link = row.querySelector<HTMLAnchorElement>('#resume')!;
+      link.href = `/leccion/${overview.resume.lessonId}/`;
+      link.querySelector('.resume-icon')!.textContent = info.icon;
+      link.querySelector('.resume-word')!.textContent = returning ? '¡Seguir!' : '¡Empezar!';
+      link.querySelector('.resume-title')!.textContent = info.title;
+      row.querySelector<HTMLButtonElement>('[data-speak]')!.dataset.speak =
+        `${returning ? 'Sigue' : 'Empieza'} con ${info.title}, en ${info.path}.`;
+    }
+  }
 
   const total = document.getElementById('total')!;
   total.textContent = `⭐ ${overview.totalStars}`;
@@ -66,13 +110,40 @@ const pathLessons = paths.map((p) => ({ id: p.id, lessonIds: p.lessons.map((l) =
   .hello { display: flex; align-items: center; gap: 20px; padding: 8px 32px 0; }
   .hello h2 { margin: 0; font-size: 52px; line-height: 1.1; font-weight: 800; color: var(--ink); }
   .hello p { margin: 6px 0 0; font-size: 30px; font-weight: 700; color: var(--muted); }
+  .resume-row { display: flex; align-items: center; gap: 20px; padding: 24px 32px 8px; }
+  .resume-row[hidden] { display: none; }
+  .resume {
+    display: flex; align-items: center; gap: 22px; padding: 16px 36px 16px 16px;
+    background: var(--accent); color: #fff; text-decoration: none;
+    border: 4px solid #fff; border-radius: 32px; box-shadow: 0 10px 0 var(--accent-dark);
+    transition: transform .12s ease-out, box-shadow .12s ease-out;
+  }
+  .resume:hover { transform: translateY(-3px); box-shadow: 0 13px 0 var(--accent-dark); }
+  .resume:active { transform: translateY(6px); box-shadow: 0 4px 0 var(--accent-dark); }
+  .resume-icon {
+    width: 96px; height: 96px; display: grid; place-items: center; font-size: 56px;
+    background: #fff; border-radius: 26px;
+  }
+  .resume-text { display: grid; gap: 2px; }
+  .resume-verb { font-size: 40px; font-weight: 900; line-height: 1.05; }
+  .resume-title { font-size: 26px; font-weight: 800; line-height: 1.2; }
+  @media (prefers-reduced-motion: reduce) {
+    .resume { transition: none; }
+    .resume:hover, .resume:active { transform: none; }
+  }
+  .others { margin: 24px 32px 0; font-size: 30px; font-weight: 700; color: var(--muted); }
   .world { position: relative; height: 620px; margin: 8px 32px 32px; }
   .world svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .isles { list-style: none; margin: 0; padding: 0; }
   @media (max-width: 900px) {
     .hello { padding: 0 16px; }
     .hello h2 { font-size: 38px; }
-    .hello p { font-size: 24px; }
+    .resume-row { padding: 16px 16px 4px; gap: 12px; }
+    .resume { flex: 1; gap: 14px; padding: 12px 20px 12px 12px; }
+    .resume-icon { width: 72px; height: 72px; font-size: 42px; }
+    .resume-verb { font-size: 32px; }
+    .resume-title { font-size: 22px; }
+    .others { margin: 20px 16px 0; font-size: 24px; }
     .world { height: auto; margin: 16px; }
     .world svg { display: none; }
     .isles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 24px; }
