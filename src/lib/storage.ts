@@ -38,3 +38,37 @@ export function canSaveProgress(storage: StorageLike | null | undefined): boolea
     }
   }
 }
+
+/** The parts of `window` the storage warning uses. */
+export interface WarnHost {
+  readonly localStorage?: StorageLike;
+  readonly document: Pick<Document, 'readyState' | 'addEventListener' | 'dispatchEvent'>;
+  addEventListener(type: 'load', listener: () => void, options: { once: true }): void;
+}
+
+/**
+ * When progress cannot be saved (blocked or full storage), the Scratch Cat
+ * says {@link CANNOT_SAVE_TEXT} once per page load, by dispatching
+ * `cat-helper:say` on the document (ReadAloud listens for it). Page scripts
+ * are modules and run before DOMContentLoaded, when the cat's listener may not
+ * be attached yet, so the event waits for DOMContentLoaded; on an already
+ * loaded document it is sent right away, and `load` covers a call made after
+ * DOMContentLoaded. Returns whether the warning was scheduled.
+ */
+export function warnIfCannotSave(win: WarnHost): boolean {
+  if (canSaveProgress(storageOf(win))) return false;
+  const { document } = win;
+  let said = false;
+  const say = () => {
+    if (said) return;
+    said = true;
+    document.dispatchEvent(new CustomEvent('cat-helper:say', { detail: CANNOT_SAVE_TEXT }));
+  };
+  if (document.readyState === 'complete') {
+    say();
+  } else {
+    document.addEventListener('DOMContentLoaded', say, { once: true });
+    win.addEventListener('load', say, { once: true });
+  }
+  return true;
+}

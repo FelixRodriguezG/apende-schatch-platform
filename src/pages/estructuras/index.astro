@@ -43,8 +43,8 @@ const mark: Record<StructureState, [string, string]> = {
   <SiteHeader
     title="🧱 Estructuras"
     kicker="Cómo se juntan los bloques"
-    stars="⭐ 0"
-    starsLabel="Tienes 0 estrellas"
+    stars="⭐ …"
+    starsLabel="Cargando estrellas"
     back={{ href: '/', label: '⬅ Caminos' }}
   />
 
@@ -173,7 +173,9 @@ const mark: Record<StructureState, [string, string]> = {
                         <a class="les" href={`/leccion/${lesson.id}/`}>
                           <span class="ic" aria-hidden="true">{lesson.icon}</span>
                           <span><b>{lesson.title}</b><small>{path.title} · lección {lesson.number}</small></span>
-                          <span class="st none" data-stars={lesson.id}>sin hacer</span>
+                          <span class="st none" data-stars={lesson.id}>
+                            <span aria-hidden="true">⭐ …</span><span class="visually-hidden">Cargando estrellas</span>
+                          </span>
                         </a>
                       </li>
                     );

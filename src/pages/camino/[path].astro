@@ -22,8 +22,8 @@ const road = roadPath(stops);
 <Base title={path.title}>
   <SiteHeader
     title={`${path.icon} ${path.title}`}
-    stars={`⭐ 0 / ${maxStars}`}
-    starsLabel={`Tienes 0 estrellas de ${maxStars}`}
+    stars={lessons.length > 0 ? '⭐ …' : `⭐ 0 / ${maxStars}`}
+    starsLabel={lessons.length > 0 ? 'Cargando estrellas' : `Tienes 0 estrellas de ${maxStars}`}
     back={{ href: '/', label: '⬅ Caminos' }}
   />
 
@@ -69,9 +69,25 @@ const road = roadPath(stops);
    * advertises it, and stored progress is not changed. The stop shows a fill
    * only while it is being held.
    */
-  // Set once a hold opens a lesson, so a key still held (auto-repeat) while the
-  // next page loads cannot start a second navigation.
+  // Set once a hold opens a lesson, so a second hold cannot start another
+  // navigation while the next page loads. It is cleared after LEAVING_MS (a
+  // failed or aborted navigation must not disable the shortcut) and when the
+  // page comes back from the back/forward cache with its state intact.
+  const LEAVING_MS = 3000;
   let leaving = false;
+  let leavingTimer: ReturnType<typeof setTimeout> | undefined;
+  const holds: ReturnType<typeof createHold>[] = [];
+
+  function stopLeaving() {
+    clearTimeout(leavingTimer);
+    leaving = false;
+  }
+
+  window.addEventListener('pageshow', () => {
+    stopLeaving();
+    for (const hold of holds) hold.cancel();
+    for (const stop of document.querySelectorAll('.stop.holding')) stop.classList.remove('holding');
+  });
 
   function unlockByHolding(link: HTMLAnchorElement) {
     let pointerId: number | null = null;
@@ -86,9 +102,11 @@ const road = roadPath(stops);
         link.classList.remove('holding');
         if (leaving) return;
         leaving = true;
+        leavingTimer = setTimeout(stopLeaving, LEAVING_MS);
         window.location.assign(link.href);
       },
     });
+    holds.push(hold);
     const isActivationKey = (key: string) => key === 'Enter' || key === ' ';
 
     link.addEventListener('pointerdown', (e) => {
@@ -111,7 +129,10 @@ const road = roadPath(stops);
     link.addEventListener('keydown', (e) => {
       if (!isActivationKey(e.key)) return;
       e.preventDefault(); // Space would scroll the page.
-      hold.start(); // Ignored for auto-repeat while already holding.
+      // Auto-repeat never starts a hold: a key still down after a hold opened a
+      // lesson must not open it again once `leaving` is cleared.
+      if (e.repeat) return;
+      hold.start();
     });
     link.addEventListener('keyup', (e) => {
       if (isActivationKey(e.key)) hold.cancel();
