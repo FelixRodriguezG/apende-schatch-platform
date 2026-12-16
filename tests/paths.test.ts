@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pathSummaries } from '../src/lib/paths.ts';
+import { isReturning, pathSummaries, resumeCopy } from '../src/lib/paths.ts';
 
 const paths = [
   { id: 'ini', lessonIds: ['a', 'b'] },
@@ -59,4 +59,22 @@ test('a finished or unknown last lesson falls back to the first unfinished path'
   assert.deepEqual(pathSummaries(paths, { a: 1, b: 1 }, 'b').resume, { pathId: 'ani', lessonId: 'c' });
   assert.deepEqual(pathSummaries(paths, {}, 'zzz').resume, { pathId: 'ini', lessonId: 'a' });
   assert.equal(pathSummaries(paths, {}, 'zzz').recommendedId, 'ini');
+});
+
+test('a learner returns once there is stored progress or a last lesson', () => {
+  assert.equal(isReturning({}, null), false);
+  assert.equal(isReturning({ a: 1 }, null), true);
+  assert.equal(isReturning({}, 'a'), true);
+});
+
+test('the resume button says Empezar on a first visit and Seguir afterwards, in writing and aloud', () => {
+  const lesson = { title: 'El gato camina', path: 'Iniciación' };
+  assert.deepEqual(resumeCopy(lesson, false), {
+    verb: '¡Empezar!',
+    speak: 'Empieza con El gato camina, en Iniciación.',
+  });
+  assert.deepEqual(resumeCopy(lesson, true), {
+    verb: '¡Seguir!',
+    speak: 'Sigue con El gato camina, en Iniciación.',
+  });
 });

@@ -29,16 +29,16 @@ export function pathSummaries(
   progress: Progress,
   lastLessonId: string | null = null,
 ): PathsOverview {
-  let first: PathsOverview['resume'] = null;
-  let last: PathsOverview['resume'] = null;
+  let firstOpen: PathsOverview['resume'] = null;
+  let lastPlayed: PathsOverview['resume'] = null;
   let totalStars = 0;
   const summaries = paths.map(({ id, lessonIds }) => {
     const state = mapState(lessonIds, progress);
     const doneLessons = state.stops.filter((s) => s.status === 'done').length;
     if (state.currentId !== null) {
       const here = { pathId: id, lessonId: state.currentId };
-      first ??= here;
-      if (lastLessonId !== null && lessonIds.includes(lastLessonId)) last = here;
+      firstOpen ??= here;
+      if (lastLessonId !== null && lessonIds.includes(lastLessonId)) lastPlayed = here;
     }
     totalStars += state.totalStars;
     return {
@@ -49,6 +49,22 @@ export function pathSummaries(
       maxStars: state.maxStars,
     };
   });
-  const resume = last ?? first;
+  const resume = lastPlayed ?? firstOpen;
   return { paths: summaries, recommendedId: resume?.pathId ?? null, resume, totalStars };
+}
+
+/** A learner is returning once there is stored progress or a last lesson opened. */
+export function isReturning(progress: Progress, lastLessonId: string | null): boolean {
+  return Object.keys(progress).length > 0 || lastLessonId !== null;
+}
+
+/** Words of the "Seguir" button: the visible verb and what the 🔊 reads aloud. */
+export function resumeCopy(
+  lesson: { title: string; path: string },
+  returning: boolean,
+): { verb: string; speak: string } {
+  return {
+    verb: returning ? '¡Seguir!' : '¡Empezar!',
+    speak: `${returning ? 'Sigue' : 'Empieza'} con ${lesson.title}, en ${lesson.path}.`,
+  };
 }

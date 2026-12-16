@@ -5,7 +5,7 @@ import Island from '../components/Island.astro';
 import ReadAloud from '../components/ReadAloud.astro';
 import { paths, islandsPath } from '../data/paths.ts';
 import { learnerName } from '../data/learner.ts';
-import { pathSummaries } from '../lib/paths.ts';
+import { pathSummaries, resumeCopy } from '../lib/paths.ts';
 
 const greeting =
   `¡Hola, ${learnerName}! Elige un camino.` +
@@ -19,6 +19,7 @@ const lessonInfo = Object.fromEntries(
 );
 const firstVisit = pathSummaries(pathLessons, {}).resume;
 const start = firstVisit ? lessonInfo[firstVisit.lessonId] : null;
+const startCopy = start ? resumeCopy(start, false) : null;
 ---
 <Base title="Elige tu camino">
   <SiteHeader title="🐱 Aprende Scratch" stars="⭐ 0" starsLabel="Tienes 0 estrellas" />
@@ -30,16 +31,16 @@ const start = firstVisit ? lessonInfo[firstVisit.lessonId] : null;
     <ReadAloud text={greeting} />
   </div>
 
-  {firstVisit && start && (
+  {firstVisit && start && startCopy && (
     <div class="resume-row" id="resume-row" data-lessons={JSON.stringify(lessonInfo)}>
       <a class="resume" id="resume" href={`/leccion/${firstVisit.lessonId}/`}>
         <span class="resume-icon" aria-hidden="true">{start.icon}</span>
         <span class="resume-text">
-          <span class="resume-verb"><span aria-hidden="true">▶ </span><span class="resume-word">¡Empezar!</span></span>
+          <span class="resume-verb"><span aria-hidden="true">▶ </span><span class="resume-word">{startCopy.verb}</span></span>
           <span class="resume-title">{start.title}</span>
         </span>
       </a>
-      <ReadAloud text={`Empieza con ${start.title}, en ${start.path}.`} label="Escuchar qué lección sigue" />
+      <ReadAloud text={startCopy.speak} label="Escuchar qué lección sigue" />
     </div>
   )}
 
@@ -58,7 +59,7 @@ const start = firstVisit ? lessonInfo[firstVisit.lessonId] : null;
 
 <script>
   import { LAST_LESSON_KEY, parseProgress, STORAGE_KEY } from '../lib/progress.ts';
-  import { pathSummaries } from '../lib/paths.ts';
+  import { isReturning, pathSummaries, resumeCopy } from '../lib/paths.ts';
 
   const world = document.querySelector<HTMLElement>('[data-paths]')!;
   let stored: string | null = null;
@@ -72,25 +73,6 @@ const start = firstVisit ? lessonInfo[firstVisit.lessonId] : null;
   const progress = parseProgress(stored);
   const overview = pathSummaries(JSON.parse(world.dataset.paths!), progress, lastLesson);
 
-  // "Seguir": open the current lesson of the suggested path in one tap.
-  const row = document.getElementById('resume-row');
-  if (row) {
-    const lessons: Record<string, { title: string; icon: string; path: string }> = JSON.parse(row.dataset.lessons!);
-    const info = overview.resume ? lessons[overview.resume.lessonId] : undefined;
-    if (!overview.resume || !info) {
-      row.hidden = true; // Every path finished: the islands stay.
-    } else {
-      const returning = Object.keys(progress).length > 0 || lastLesson !== null;
-      const link = row.querySelector<HTMLAnchorElement>('#resume')!;
-      link.href = `/leccion/${overview.resume.lessonId}/`;
-      link.querySelector('.resume-icon')!.textContent = info.icon;
-      link.querySelector('.resume-word')!.textContent = returning ? '¡Seguir!' : '¡Empezar!';
-      link.querySelector('.resume-title')!.textContent = info.title;
-      row.querySelector<HTMLButtonElement>('[data-speak]')!.dataset.speak =
-        `${returning ? 'Sigue' : 'Empieza'} con ${info.title}, en ${info.path}.`;
-    }
-  }
-
   const total = document.getElementById('total')!;
   total.textContent = `⭐ ${overview.totalStars}`;
   total.setAttribute('aria-label', `Tienes ${overview.totalStars} estrellas`);
@@ -102,6 +84,29 @@ const start = firstVisit ? lessonInfo[firstVisit.lessonId] : null;
     isle.querySelector<HTMLElement>('.flag')!.hidden = !recommended;
     if (summary.totalLessons > 0) {
       isle.querySelector('.status')!.textContent = `⭐ ${summary.stars} / ${summary.maxStars}`;
+    }
+  }
+
+  // "Seguir": open the current lesson of the suggested path in one tap. It runs
+  // last and checks every element, so a missing one never stops the stars above.
+  const row = document.getElementById('resume-row');
+  if (row?.dataset.lessons) {
+    const lessons: Record<string, { title: string; icon: string; path: string }> = JSON.parse(row.dataset.lessons);
+    const info = overview.resume ? lessons[overview.resume.lessonId] : undefined;
+    if (!overview.resume || !info) {
+      row.hidden = true; // Every path finished: the islands stay.
+    } else {
+      const copy = resumeCopy(info, isReturning(progress, lastLesson));
+      const link = row.querySelector<HTMLAnchorElement>('#resume');
+      if (link) link.href = `/leccion/${overview.resume.lessonId}/`;
+      const icon = row.querySelector('.resume-icon');
+      if (icon) icon.textContent = info.icon;
+      const word = row.querySelector('.resume-word');
+      if (word) word.textContent = copy.verb;
+      const title = row.querySelector('.resume-title');
+      if (title) title.textContent = info.title;
+      const speaker = row.querySelector<HTMLButtonElement>('[data-speak]');
+      if (speaker) speaker.dataset.speak = copy.speak;
     }
   }
 </script>
