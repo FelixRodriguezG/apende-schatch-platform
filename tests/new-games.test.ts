@@ -54,9 +54,10 @@ test('every new lesson has an icon, a short summary, blocks and assets', () => {
     assert.ok(l.blocks.length >= 2, id);
     assert.ok(l.assets.length > 0, id);
   }
-  // T7 writes the guides path by path: the Animación ones are done, Creador comes later.
-  for (const id of ['dino-corredor', 'naves', 'snake']) assert.equal(lesson(id).guide, undefined, `${id}: guides come with T7`);
-  for (const id of ['piano-musical', 'felicitacion-navidad']) assert.ok(lesson(id).guide, `${id}: guide from T7`);
+  // T7 wrote the guides path by path: every new lesson has its step-by-step guide.
+  for (const id of ['piano-musical', 'felicitacion-navidad', 'dino-corredor', 'naves', 'snake']) {
+    assert.ok(lesson(id).guide, `${id}: guide from T7`);
+  }
 });
 
 test('new Creador games reuse the earlier mini games named in L40', () => {

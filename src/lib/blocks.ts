@@ -36,8 +36,20 @@ export function cardsForLabel(cards: BlockCard[], label: string): BlockCard[] {
  */
 const colourSwatches = new Set(['🟥', '🟧', '🟨', '🟩', '🟦', '🟪', '🟫', '⬛', '⬜']);
 
-/** A drawn block without its input values: its shape, words, icons and slots. */
-function blockSkeleton(shape: BlockShape, parts: BlockPart[]): string {
+/**
+ * Blocks whose words are a name the child chooses, like an input value: a
+ * variable's round block («velocidad y», «vidas») and a call to one of his
+ * own blocks («aletear», «siguiente nivel»).
+ */
+const namedByChild = (shape: BlockShape, category?: BlockCategory) =>
+  (category === 'variables' && shape === 'reporter') || (category === 'myblocks' && shape === 'stack');
+
+/**
+ * A drawn block without its input values: its shape, words, icons and slots.
+ * A slot holding a block counts as that slot (an input or a hexagon).
+ */
+function blockSkeleton(shape: BlockShape, parts: BlockPart[], category?: BlockCategory): string {
+  if (namedByChild(shape, category)) return `${category}|${shape}|name`;
   const piece = (part: BlockPart) =>
     typeof part === 'string' ? `w:${part}`
     : 'input' in part ? 'input'
@@ -49,14 +61,15 @@ function blockSkeleton(shape: BlockShape, parts: BlockPart[]): string {
 
 /**
  * Cards that a drawn guide block is: same shape, words and icons; the
- * numbers and menu choices typed in its inputs may differ.
+ * numbers and menu choices typed in its inputs (or the blocks sitting in its
+ * slots) may differ, and so may the name of a variable block or a my-block call.
  */
 export function cardsForBlock(
   cards: BlockCard[],
-  block: { shape: BlockShape; parts: BlockPart[] },
+  block: { shape: BlockShape; parts: BlockPart[]; category?: BlockCategory },
 ): BlockCard[] {
-  const wanted = blockSkeleton(block.shape, block.parts);
-  return cards.filter((card) => blockSkeleton(card.shape, card.parts) === wanted);
+  const wanted = blockSkeleton(block.shape, block.parts, block.category);
+  return cards.filter((card) => blockSkeleton(card.shape, card.parts, card.category) === wanted);
 }
 
 /**

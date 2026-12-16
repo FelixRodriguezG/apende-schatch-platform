@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { blockText, flattenScript, scriptAt } from '../src/lib/script.ts';
+import { blockText, flattenScript, scriptAt, slotBlocks } from '../src/lib/script.ts';
 import type { ScriptBlock } from '../src/data/lessons.ts';
 
 const flag: ScriptBlock = {
@@ -35,4 +35,44 @@ test('blockText reads inputs and icon names as words', () => {
 
 test('flattenScript lists blocks top to bottom, inner blocks included', () => {
   assert.deepEqual(flattenScript(scriptAt(steps, 3)).map((b) => b.id), ['flag', 'repeat', 'costume', 'wait']);
+});
+
+/* Nested slots (L52): a round block in an input, yes/no blocks in both hexagons of «… y …». */
+const randomX: ScriptBlock = {
+  id: 'random', shape: 'reporter', category: 'operators', parts: ['número aleatorio entre', { input: '-200' }, 'y', { input: '200' }],
+};
+const drop: ScriptBlock = {
+  id: 'drop', shape: 'stack', category: 'motion', parts: ['ir a x:', { input: '0', block: randomX }, 'y:', { input: '140' }],
+};
+const touchingBowl: ScriptBlock = { id: 'bowl', shape: 'boolean', category: 'sensing', parts: ['¿tocando', { input: 'Cuenco ▾' }, '?'] };
+const speed: ScriptBlock = { id: 'speed', shape: 'reporter', category: 'variables', parts: ['velocidad y'] };
+const fallen: ScriptBlock = {
+  id: 'equals', shape: 'boolean', category: 'operators', parts: [{ input: '', block: speed }, '=', { input: '5' }],
+};
+const both: ScriptBlock = {
+  id: 'and', shape: 'boolean', category: 'operators',
+  parts: [{ hex: '', block: touchingBowl }, 'y', { hex: '', block: fallen }],
+};
+const gold: ScriptBlock = { id: 'gold', shape: 'c-block', category: 'control', parts: ['si', { hex: '' }, 'entonces'], condition: both };
+
+test('blockText reads the blocks sitting in input and hexagon slots', () => {
+  assert.equal(blockText(drop), 'ir a x: número aleatorio entre -200 y 200 y: 140');
+  assert.equal(blockText(both), '¿tocando Cuenco ▾ ? y velocidad y = 5');
+  assert.equal(blockText(gold), 'si ¿tocando Cuenco ▾ ? y velocidad y = 5 entonces');
+  // A `condition` fills the first hexagon slot that holds no block of its own.
+  const half: ScriptBlock = { ...both, parts: [{ hex: '', block: touchingBowl }, 'y', { hex: '' }], condition: fallen };
+  assert.equal(blockText(half), '¿tocando Cuenco ▾ ? y velocidad y = 5');
+});
+
+test('slotBlocks lists the blocks in a block\'s slots, nested ones too, left to right', () => {
+  assert.deepEqual(slotBlocks(drop).map((b) => b.id), ['random']);
+  assert.deepEqual(slotBlocks(gold).map((b) => b.id), ['and', 'bowl', 'equals', 'speed']);
+  assert.deepEqual(slotBlocks(flag), []);
+});
+
+test('flattenScript lists the blocks held in slots right after their block; conditions stay out', () => {
+  const script = scriptAt([{ add: [flag, gold, { ...drop, inside: 'gold' }] }], 0);
+  assert.deepEqual(flattenScript(script).map((b) => b.id), ['flag', 'gold', 'drop', 'random']);
+  const held: ScriptBlock = { ...gold, condition: undefined, parts: ['si', { hex: '', block: both }, 'entonces'] };
+  assert.deepEqual(flattenScript(scriptAt([{ add: [held] }], 0)).map((b) => b.id), ['gold', 'and', 'bowl', 'equals', 'speed']);
 });

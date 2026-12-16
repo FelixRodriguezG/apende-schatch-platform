@@ -4,8 +4,8 @@
   "handoffs": {
     "01-laboratorio.html": {
       "status": "sent",
-      "queued": false,
-      "sentAt": "2026-12-15T16:51:01.263Z",
+      "queued": true,
+      "sentAt": "2026-12-15T16:51:25.614Z",
       "startedAt": null,
       "implementedAt": null,
       "feature": "odd/tasks/aprende-scratch.md"

@@ -176,3 +176,37 @@ test('cardVisible applies the color filter and "Solo las que me sé"', () => {
   assert.equal(cardVisible(lockedKnown, knownOnly), false);
   assert.equal(cardVisible(learnedKnown, { category: 'looks', knownOnly: true }), false);
 });
+
+/* L52 decisions D1-D3 for the Creador guides. */
+test('D1: «… = …» is an Operadores card first taught in Atrapa la manzana PRO', () => {
+  const equals = byId.get('equals')!;
+  assert.equal(equals.category, 'operators');
+  assert.equal(equals.shape, 'boolean');
+  assert.equal(cardName(equals), '= 50');
+  assert.equal(equals.lesson.id, 'atrapa-la-manzana-pro');
+  assert.deepEqual(cardsForLabel(blockCards, '… = …').map((c) => c.id), ['equals']);
+});
+
+test('D2: a variable block and a my-block call match their card whatever their name', () => {
+  const variable = (name: string) => cardsForBlock(blockCards, { shape: 'reporter', category: 'variables', parts: [name] }).map((c) => c.id);
+  assert.deepEqual(variable('velocidad y'), ['variable']);
+  assert.deepEqual(variable('vidas'), ['variable']);
+  assert.deepEqual(variable('largo'), ['variable']);
+  const call = (name: string) => cardsForBlock(blockCards, { shape: 'stack', category: 'myblocks', parts: [name] }).map((c) => c.id);
+  assert.deepEqual(call('aletear'), ['myblock']);
+  assert.deepEqual(call('siguiente nivel'), ['myblock']);
+  // Other round blocks keep their words: «respuesta» is not a variable.
+  assert.deepEqual(cardsForBlock(blockCards, { shape: 'reporter', category: 'sensing', parts: ['respuesta'] }).map((c) => c.id), ['answer']);
+  assert.deepEqual(cardsForBlock(blockCards, { shape: 'reporter', category: 'sensing', parts: ['velocidad y'] }), []);
+  // The round variable block is first taught in Pong («vidas»); Snake's «largo» builds on it.
+  assert.equal(byId.get('variable')!.lesson.id, 'pong');
+  const snake = ordered.find((l) => l.id === 'snake')!;
+  assert.equal(snake.blocks.find((b) => b.label === 'largo')!.introducedIn, 'pong');
+});
+
+test('D3: the physics labels say «velocidad y»', () => {
+  assert.deepEqual(cardsForLabel(blockCards, 'sumar a velocidad y -1').map((c) => c.id), ['score']);
+  assert.deepEqual(cardsForLabel(blockCards, 'cambiar y por velocidad y').map((c) => c.id), ['changey']);
+  assert.deepEqual(cardsForLabel(blockCards, 'sumar a velocidad -1'), []);
+  assert.deepEqual(cardsForLabel(blockCards, 'cambiar y por velocidad'), []);
+});

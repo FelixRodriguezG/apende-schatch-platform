@@ -12,6 +12,11 @@
  * paints (`painted`) and the `jump` scene, where the other sprites roll past
  * under the jumping main sprite; with reduced motion it stays in the air
  * with the obstacle right underneath.
+ * Creador games add copies of a sprite (`clones`: falling, rising shots or a
+ * snake-body trail), the answer box of «preguntar … y esperar» (`ask`), a
+ * list monitor (`list`), the `rally` scene (a ball coming down to the paddle)
+ * and more painted things (`maze2`, `floor`, `pipes`). With reduced motion
+ * the copies stand still, spread over the stage.
  */
 import type { StageView } from '../data/lessons.ts';
 import type { ScratchAsset } from '../data/assets.ts';
@@ -34,21 +39,38 @@ const cast = sprites.map((sprite, i) => ({ sprite, i })).filter(({ i }) => !view
 const main = sprites[0];
 const others = sprites.slice(1).filter((_, i) => !view.hidden?.includes(i + 1));
 const second = main?.costumes?.[0];
-const motion = ['left', 'walk', 'hop', 'return', 'turn', 'bounce', 'arrows', 'jump'].includes(view.scene);
+const motion = ['left', 'walk', 'hop', 'return', 'turn', 'bounce', 'arrows', 'jump', 'rally'].includes(view.scene);
+/* Copies of a sprite (clones) drawn over the stage. */
+const copies = (view.clones ?? []).flatMap(({ sprite, motion: move, count = 3 }) =>
+  sprites[sprite] ? Array.from({ length: count }, (_, k) => ({ file: sprites[sprite].file, move, k, count })) : []);
 const ghost = ['walk', 'hop', 'return'].includes(view.scene);
 ---
 <div class="stage-bar" aria-hidden="true"><span>🏁</span><span>🛑</span></div>
 <div
-  class:list={['stage', { backdrop: !!backdrop, maze: view.painted === 'maze' }]}
+  class:list={['stage', {
+    backdrop: !!backdrop, maze: view.painted === 'maze', maze2: view.painted === 'maze2',
+    floor: view.painted === 'floor', pipes: view.painted === 'pipes',
+    'has-clones': copies.length > 0, asking: view.ask !== undefined,
+  }]}
   role="img" aria-label={view.label} data-scene={view.scene}
   style={backdrop ? `background-image:url(${backdrop.file})` : undefined}
 >
   {nextBackdrop && <span class="next-backdrop" style={`background-image:url(${nextBackdrop.file})`}></span>}
-  {!!view.monitors?.length && (
+  {(!!view.monitors?.length || view.list) && (
     <span class="monitors">
-      {view.monitors.map((monitor) => <span class="monitor">{monitor.name} <b>{monitor.value}</b></span>)}
+      {(view.monitors ?? []).map((monitor) => <span class="monitor">{monitor.name} <b>{monitor.value}</b></span>)}
+      {view.list && (
+        <span class="list">
+          <span class="list-name">{view.list.name}</span>
+          <ol>{view.list.items.map((item) => <li>{item}</li>)}</ol>
+          <span class="list-len">longitud {view.list.items.length}</span>
+        </span>
+      )}
     </span>
   )}
+  {copies.map(({ file, move, k, count }) => (
+    <img class:list={['clone', `c-${move}`]} src={file} alt="" width="56" height="58" style={`--k:${k};--n:${count}`} />
+  ))}
   {actors ? cast.map(({ sprite, i }) => {
     const bubble = view.bubbles?.find((b) => b.sprite === i);
     const acts = i === focus && effects.includes(view.scene);
@@ -92,6 +114,9 @@ const ghost = ['walk', 'hop', 'return'].includes(view.scene);
     <img class:list={['pose', { roll: view.scene === 'jump' }]} src={sprite.file} alt="" width="120" height="126" />
   ))}
   {view.badge && <span class="zas">{view.badge}</span>}
+  {view.ask !== undefined && (
+    <span class="ask"><span class="ask-in">{view.ask}</span><span class="ask-ok" aria-hidden="true">✔</span></span>
+  )}
 </div>
 <p class="see">{view.see}</p>
 
@@ -234,11 +259,76 @@ const ghost = ['walk', 'hop', 'return'].includes(view.scene);
       var(--card);
   }
   .maze .pose { width: 64px; height: 66px; }
+  /* Level 2 of the maze: other walls and a yellow goal. */
+  .stage.maze2 {
+    --wall: #2f6fdf; --goal2: #f2c200;
+    background:
+      linear-gradient(var(--wall), var(--wall)) 30% 0 / 7% 60% no-repeat,
+      linear-gradient(var(--wall), var(--wall)) 70% 100% / 7% 60% no-repeat,
+      linear-gradient(var(--goal2), var(--goal2)) 96% 6% / 14% 18% no-repeat,
+      var(--card);
+  }
+  .maze2 .pose { width: 64px; height: 66px; }
+  /* Pong: a red strip painted along the bottom. */
+  .stage.floor { background: linear-gradient(#e03131, #e03131) 0 100% / 100% 6% no-repeat, var(--card); }
+  /* Flappy: a painted green pipe with a gap in the middle. */
+  .stage.pipes {
+    --pipe: #2fa84f;
+    background:
+      linear-gradient(var(--pipe), var(--pipe)) 82% 0 / 12% 32% no-repeat,
+      linear-gradient(var(--pipe), var(--pipe)) 82% 100% / 12% 32% no-repeat,
+      var(--card);
+  }
+  /* Rally: the main sprite comes down to the paddle and goes back up. */
+  .m-rally { animation: rally 2.4s ease-in-out infinite; }
+  @keyframes rally {
+    0%, 100% { transform: translate(-70%, -110%); }
+    50% { transform: translate(100%, -10%); }
+  }
+  /* Copies (clones) of a sprite: falling, rising shots or a still trail. */
+  .stage.has-clones { overflow: hidden; }
+  .clone { position: absolute; z-index: 1; width: 56px; height: 58px; object-fit: contain; }
+  .c-fall {
+    top: calc(8% + var(--k) * 26%); left: calc(12% + var(--k) * 28%);
+    animation: fall 3s linear infinite; animation-delay: calc(var(--k) * -3s / var(--n));
+  }
+  @keyframes fall { 0% { top: -60px; } 100% { top: 100%; } }
+  .c-rise {
+    bottom: calc(40% + var(--k) * 22%); left: calc(50% - 28px);
+    animation: rise 1.5s linear infinite; animation-delay: calc(var(--k) * -1.5s / var(--n));
+  }
+  @keyframes rise { 0% { bottom: 30%; } 100% { bottom: 105%; } }
+  .c-trail { bottom: 20px; right: calc(50% + 90px + var(--k) * 46px); }
+  /* «preguntar … y esperar»: the answer box along the bottom of the stage. */
+  .stage.asking { padding-bottom: 66px; }
+  .ask {
+    position: absolute; z-index: 3; left: 10px; right: 10px; bottom: 10px; display: flex; align-items: center; gap: 8px;
+    padding: 6px; background: var(--card); border: 2px solid var(--line); border-radius: 10px;
+  }
+  .ask-in {
+    flex: 1; min-height: 32px; padding: 3px 12px; font-size: 16px; font-weight: 800; color: var(--ink);
+    border: 2px solid var(--line); border-radius: 999px;
+  }
+  .ask-ok {
+    width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%;
+    font-weight: 800; color: var(--ink); background: var(--sensing);
+  }
+  /* A list monitor, as Scratch draws it: name, numbered items, length. */
+  .list {
+    display: grid; max-width: 190px; font-size: 14px; font-weight: 800; color: var(--ink);
+    background: var(--card); border: 2px solid var(--line); border-radius: 8px;
+  }
+  .list-name { padding: 2px 8px; text-align: center; border-bottom: 2px solid var(--line); }
+  .list ol { margin: 0; padding: 4px 6px 4px 26px; }
+  .list li { margin: 2px 0; padding: 0 6px; border-radius: 4px; background: var(--variables); }
+  .list-len { padding: 2px 8px; font-size: 12px; border-top: 2px solid var(--line); }
   .see { font-size: 20px; line-height: 1.45; font-weight: 700; margin: 14px 0 0; }
   @media (prefers-reduced-motion: reduce) {
     .dance, .c1, .c2 { animation: none; }
     .c2 { opacity: 0; }
     .m-walk, .m-hop, .m-return, .m-turn, .m-bounce, .m-arrows, .m-jump, .roll { animation: none; }
+    .m-rally, .c-fall, .c-rise { animation: none; }
+    .m-rally { transform: translate(100%, -10%); }
     .m-jump { transform: translateY(-70%); }
     .roll { transform: translateX(-117%); }
     .m-walk, .m-hop { transform: translateX(100%); }

@@ -28,8 +28,19 @@ export type BlockShape = 'hat' | 'stack' | 'c-block' | 'c-else' | 'boolean' | 'r
  * Piece of a drawn block: plain words, a white input bubble, an icon read
  * aloud by its name, or a hexagon slot where a yes/no block goes (read as
  * its text, or "…" when empty).
+ *
+ * Nested slots: an input may hold a round block (`reporter`), as in
+ * «cambiar y por (velocidad y)», and a hexagon slot a yes/no block
+ * (`boolean`), as in both slots of «<…> y <…>». The held block is drawn in
+ * place of the slot (its `input` text is then unused) and may hold blocks
+ * itself. Nested blocks need unique ids in their guide, never use `inside`,
+ * and may be a step's `newBlockId`.
  */
-export type BlockPart = string | { input: string } | { icon: string; name: string } | { hex: string };
+export type BlockPart =
+  | string
+  | { input: string; block?: ScriptBlock }
+  | { icon: string; name: string }
+  | { hex: string; block?: ScriptBlock };
 
 /** A block the child adds to the script in one step. */
 export interface ScriptBlock {
@@ -41,7 +52,7 @@ export interface ScriptBlock {
   inside?: string;
   /** Inside a «si … si no» (`c-else`): `else` puts the block in its «si no» mouth. */
   branch?: 'else';
-  /** Yes/no block (`boolean`) drawn in this block's first hexagon slot. */
+  /** Yes/no block (`boolean`) drawn in this block's first hexagon slot that holds no `block`. */
   condition?: ScriptBlock;
 }
 
@@ -54,6 +65,8 @@ export interface ScriptBlock {
  * `arrows` walks the four arrow-key directions.
  * `jump` jumps up and down while the other (not hidden) sprites roll past
  * underneath, from right to left.
+ * `rally` comes down diagonally to the other sprites and goes back up, like
+ * a ball on a paddle.
  * Looks and sound scenes act on the `focus` sprite: `sound` plays notes,
  * `grow` grows step by step, `pulse` grows and shrinks back, `color` pulses
  * while changing colour; `backdrop` switches to the next backdrop.
@@ -61,12 +74,26 @@ export interface ScriptBlock {
 export interface StageView {
   scene:
     | 'still' | 'blink' | 'two-costumes' | 'dance'
-    | 'left' | 'walk' | 'hop' | 'return' | 'turn' | 'bounce' | 'arrows' | 'jump'
+    | 'left' | 'walk' | 'hop' | 'return' | 'turn' | 'bounce' | 'arrows' | 'jump' | 'rally'
     | 'sound' | 'grow' | 'pulse' | 'color' | 'backdrop';
   /** Variable monitors in the top-left corner of the stage, as Scratch shows them («puntos 3»). */
   monitors?: { name: string; value: string }[];
-  /** A backdrop the child paints in the paint editor (no library asset): `maze` has blue walls and a green goal. */
-  painted?: 'maze';
+  /** A list monitor under the variable monitors («Crear una lista»), with its items in order. */
+  list?: { name: string; items: string[] };
+  /**
+   * Something the child paints (no library asset): `maze` has blue walls and a
+   * green goal, `maze2` other walls and a yellow goal (level 2), `floor` a red
+   * strip along the bottom, `pipes` a green pipe sprite with a gap.
+   */
+  painted?: 'maze' | 'maze2' | 'floor' | 'pipes';
+  /**
+   * Copies (clones) of a sprite drawn over the stage: `fall` from the top,
+   * `rise` from the bottom (shots), `trail` a row behind the main sprite (a
+   * snake body). `count` copies, 3 by default.
+   */
+  clones?: { sprite: number; motion: 'fall' | 'rise' | 'trail'; count?: number }[];
+  /** Answer box of «preguntar … y esperar» at the bottom of the stage, with what the child types. */
+  ask?: string;
   /** Short tag drawn on the stage, such as "💨 ¡zas!". */
   badge?: string;
   /** Speech («decir») or thought («pensar») bubbles over sprites. */

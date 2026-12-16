@@ -3,7 +3,9 @@
  * every distinct Scratch block the curriculum (./lessons.ts) teaches.
  *
  * `labels` lists the exact lesson labels that are this block (for example
- * every «sumar a …» variable). The lesson that first teaches a card is not
+ * every «sumar a …» variable). A variable's round block and a call to one of
+ * the child's own blocks match their card whatever their name
+ * (src/lib/blocks.ts, cardsForBlock). The lesson that first teaches a card is not
  * stored here: src/lib/blocks.ts derives it from the curriculum.
  * Ids are stable: /fichas/#<id> links (design/estructuras) point at them.
  */
@@ -97,7 +99,7 @@ export const blockCards: BlockCard[] = [
   },
   {
     id: 'changey', category: 'motion', shape: 'stack', parts: ['cambiar y por', { input: '10' }],
-    labels: ['cambiar y por 10', 'cambiar y por velocidad'],
+    labels: ['cambiar y por 10', 'cambiar y por velocidad y'],
     does: 'Sube un poquito hacia arriba.',
     fx: [{ sprite: 'gato', pose: 'faded' }, { icon: '⬆' }, { sprite: 'gato', pose: 'up' }],
     fxLabel: 'El gato sube un poco',
@@ -355,6 +357,12 @@ export const blockCards: BlockCard[] = [
     does: '¿Es más pequeño? Sí o no.',
     fx: [{ word: '2 < 5' }, arrow, { word: '✅ sí' }], fxLabel: 'Dos es más pequeño que cinco: sí',
   },
+  {
+    id: 'equals', category: 'operators', shape: 'boolean', parts: [{ input: ' ' }, '=', { input: '50' }],
+    labels: ['… = …'],
+    does: '¿Son iguales? Sí o no.',
+    fx: [{ word: '4 = 4' }, arrow, { word: '✅ sí' }], fxLabel: 'Cuatro es igual a cuatro: sí',
+  },
   // Variables
   {
     id: 'setvar', category: 'variables', shape: 'stack',
@@ -365,7 +373,7 @@ export const blockCards: BlockCard[] = [
   },
   {
     id: 'score', category: 'variables', shape: 'stack', parts: ['sumar a', { input: 'puntos ▾' }, { input: '1' }],
-    labels: ['sumar a puntos 1', 'sumar a tiempo -1', 'sumar a vidas -1', 'sumar a velocidad -1', 'sumar a largo 1'],
+    labels: ['sumar a puntos 1', 'sumar a tiempo -1', 'sumar a vidas -1', 'sumar a velocidad y -1', 'sumar a largo 1'],
     does: 'Los puntos suben 1.',
     fx: [{ word: '🏆 3' }, arrow, { word: '🏆 4' }], fxLabel: 'Los puntos pasan de 3 a 4',
   },
@@ -378,7 +386,7 @@ export const blockCards: BlockCard[] = [
   },
   {
     id: 'variable', category: 'variables', shape: 'reporter', parts: ['largo'],
-    labels: ['largo'],
+    labels: ['vidas', 'largo'],
     does: 'Usa el número que guarda la variable.',
     fx: [{ sprite: 'serpiente' }, { word: '📏 largo = 3' }], fxLabel: 'La serpiente mide tres: largo vale 3',
   },

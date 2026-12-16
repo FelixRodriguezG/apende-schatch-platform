@@ -3,11 +3,22 @@
  * A Scratch-looking drawn block: hat, stack, cap, boolean (hexagon),
  * reporter (rounded) or C-block (with the blocks inside its mouth; `c-else`
  * adds the «si no» arm with a second mouth, empty unless the node has
- * `otherwise` blocks). A `condition` yes/no block fills the first hexagon
- * slot. Text is always --ink for contrast on every category.
+ * `otherwise` blocks). Text is always --ink for contrast on every category.
  * The block marked new gets a dashed accent ring plus a "¡nuevo!" tag.
+ *
+ * Nested slots (generic, see `BlockPart` in src/data/lessons.ts): a slot
+ * holding a block draws that block in place of the slot, recursively.
+ *   - `{ input: '0', block: reporter }`: a round block in an input,
+ *     e.g. «cambiar y por (velocidad y)»:
+ *     parts: ['cambiar y por', { input: '10', block: { id: 'vy', shape: 'reporter', category: 'variables', parts: ['velocidad y'] } }]
+ *   - `{ hex: '', block: boolean }`: a yes/no block in a hexagon, e.g. both
+ *     sides of «<¿tocando Cuenco?> o <¿tocando borde?>».
+ *   - `condition`: the older shorthand; it fills the first hexagon slot that
+ *     holds no `block`.
+ * A nested block can be the step's new block (`newId`): its "¡nuevo!" tag
+ * sits above it. Words for screen readers come from blockText (src/lib/script.ts).
  */
-import type { ScriptNode } from '../lib/script.ts';
+import { conditionSlot, type ScriptNode } from '../lib/script.ts';
 
 interface Props {
   node: ScriptNode;
@@ -17,8 +28,8 @@ interface Props {
 }
 const { node, newId, emptyText = 'aquí dentro, luego' } = Astro.props;
 const { block, children, otherwise = [] } = node;
-/* A yes/no block (`condition`) is drawn in the first hexagon slot. */
-const conditionAt = block.condition ? block.parts.findIndex((p) => typeof p === 'object' && 'hex' in p) : -1;
+/* The `condition` yes/no block is drawn in the first hexagon slot without a `block` of its own. */
+const conditionAt = conditionSlot(block);
 const isNew = block.id === newId;
 const color = `--c: var(--${block.category})`;
 const isC = block.shape === 'c-block' || block.shape === 'c-else';
@@ -28,9 +39,11 @@ const isC = block.shape === 'c-block' || block.shape === 'c-else';
     <div class="blk c-top">
       {block.parts.map((part, i) =>
         typeof part === 'string' ? <span>{part}</span>
+        : 'icon' in part ? <span aria-hidden="true">{part.icon}</span>
+        : part.block ? <Astro.self node={{ block: part.block, children: [] }} newId={newId} />
         : 'input' in part ? <span class="in">{part.input}</span>
-        : 'hex' in part ? (i === conditionAt ? <Astro.self node={{ block: block.condition!, children: [] }} /> : <span class="hex">{part.hex}</span>)
-        : <span aria-hidden="true">{part.icon}</span>)}
+        : i === conditionAt ? <Astro.self node={{ block: block.condition!, children: [] }} newId={newId} />
+        : <span class="hex">{part.hex}</span>)}
       {isNew && <span class="newtag">¡nuevo!</span>}
     </div>
     <div class="c-mouth">
@@ -54,9 +67,11 @@ const isC = block.shape === 'c-block' || block.shape === 'c-else';
   <div class:list={['blk', block.shape, { new: isNew }]} style={color} data-category={block.category}>
     {block.parts.map((part, i) =>
       typeof part === 'string' ? <span>{part}</span>
+      : 'icon' in part ? <span aria-hidden="true">{part.icon}</span>
+      : part.block ? <Astro.self node={{ block: part.block, children: [] }} newId={newId} />
       : 'input' in part ? <span class="in">{part.input}</span>
-      : 'hex' in part ? (i === conditionAt ? <Astro.self node={{ block: block.condition!, children: [] }} /> : <span class="hex">{part.hex}</span>)
-      : <span aria-hidden="true">{part.icon}</span>)}
+      : i === conditionAt ? <Astro.self node={{ block: block.condition!, children: [] }} newId={newId} />
+      : <span class="hex">{part.hex}</span>)}
     {isNew && <span class="newtag">¡nuevo!</span>}
   </div>
 )}
@@ -82,6 +97,11 @@ const isC = block.shape === 'c-block' || block.shape === 'c-else';
   .reporter { border-radius: 999px; padding: 10px 22px; }
   /* A yes/no block sitting in another block's hexagon slot. */
   .blk > .boolean { min-height: 40px; padding: 6px 26px; }
+  /* A round block sitting in another block's input. */
+  .blk > .reporter { min-height: 40px; padding: 4px 16px; }
+  /* A new block inside a slot: ring close around it, tag above it. */
+  .blk > .new { outline-offset: 3px; }
+  .blk > .new > .newtag { left: 50%; top: auto; bottom: calc(100% + 10px); transform: translateX(-50%); z-index: 3; }
   .in {
     background: var(--card); color: var(--ink); border-radius: 999px; padding: 2px 14px;
     min-width: 44px; text-align: center;
