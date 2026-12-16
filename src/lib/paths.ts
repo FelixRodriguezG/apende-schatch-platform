@@ -53,6 +53,24 @@ export function pathSummaries(
   return { paths: summaries, recommendedId: resume?.pathId ?? null, resume, totalStars };
 }
 
+/** One dot per lesson under an island: filled once the lesson is done. */
+export type LessonDot = 'done' | 'todo';
+
+/**
+ * Lesson dots of an island, in lesson order: the first `doneLessons` are done
+ * (done lessons always come first, see mapState), plus what a screen reader hears.
+ */
+export function lessonDots(
+  summary: Pick<PathSummary, 'doneLessons' | 'totalLessons'>,
+): { dots: LessonDot[]; label: string } {
+  const total = summary.totalLessons;
+  const done = Math.min(Math.max(summary.doneLessons, 0), total);
+  return {
+    dots: Array.from({ length: total }, (_, i): LessonDot => (i < done ? 'done' : 'todo')),
+    label: `${done} de ${total} lecciones hechas`,
+  };
+}
+
 /** A learner is returning once there is stored progress or a last lesson opened. */
 export function isReturning(progress: Progress, lastLessonId: string | null): boolean {
   return Object.keys(progress).length > 0 || lastLessonId !== null;

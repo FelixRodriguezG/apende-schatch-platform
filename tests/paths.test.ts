@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { greetingText, isReturning, pathSummaries, resumeCopy } from '../src/lib/paths.ts';
+import { greetingText, isReturning, lessonDots, pathSummaries, resumeCopy } from '../src/lib/paths.ts';
 
 const paths = [
   { id: 'ini', lessonIds: ['a', 'b'] },
@@ -96,6 +96,40 @@ test('a returning learner hears which island is waiting', () => {
     greetingText('Hugo', 'Iniciación', true),
     '¡Hola, Hugo! Elige una isla para explorar. Te espera la isla Iniciación.',
   );
+});
+
+test('island dots: one per lesson, the done lessons filled first, and the words a screen reader hears', () => {
+  assert.deepEqual(lessonDots({ doneLessons: 0, totalLessons: 6 }), {
+    dots: ['todo', 'todo', 'todo', 'todo', 'todo', 'todo'],
+    label: '0 de 6 lecciones hechas',
+  });
+  assert.deepEqual(lessonDots({ doneLessons: 3, totalLessons: 8 }), {
+    dots: ['done', 'done', 'done', 'todo', 'todo', 'todo', 'todo', 'todo'],
+    label: '3 de 8 lecciones hechas',
+  });
+  assert.deepEqual(lessonDots({ doneLessons: 9, totalLessons: 9 }), {
+    dots: Array(9).fill('done'),
+    label: '9 de 9 lecciones hechas',
+  });
+});
+
+test('island dots never claim more done lessons than the path has, nor fewer than none', () => {
+  assert.deepEqual(lessonDots({ doneLessons: 7, totalLessons: 2 }), {
+    dots: ['done', 'done'],
+    label: '2 de 2 lecciones hechas',
+  });
+  assert.deepEqual(lessonDots({ doneLessons: -1, totalLessons: 2 }), {
+    dots: ['todo', 'todo'],
+    label: '0 de 2 lecciones hechas',
+  });
+});
+
+test('island dots follow the path summary: a lesson with any star is done', () => {
+  const [ini] = pathSummaries(paths, { a: 1 }).paths;
+  assert.deepEqual(lessonDots(ini), { dots: ['done', 'todo'], label: '1 de 2 lecciones hechas' });
+  // A star after the current lesson does not count yet, as in the path summary.
+  const [skipped] = pathSummaries(paths, { b: 3 }).paths;
+  assert.deepEqual(lessonDots(skipped), { dots: ['todo', 'todo'], label: '0 de 2 lecciones hechas' });
 });
 
 test('with every island finished the greeting congratulates and invites to review', () => {

@@ -1,13 +1,29 @@
 ---
-interface Props { level: number }
-const { level } = Astro.props;
+interface Props {
+  level: number;
+  /**
+   * Bars only, no "Nivel N" word (home islands). The level is still read aloud,
+   * and the bars scale with --u when an ancestor sets it (the island map).
+   */
+  barsOnly?: boolean;
+}
+const { level, barsOnly = false } = Astro.props;
 ---
-<span class="lvl" aria-label={`Nivel ${level} de 4`}>
-  <span class="bars" aria-hidden="true">
-    {[1, 2, 3, 4].map((n) => <i class:list={{ on: n <= level }} style={`height:${5 + n * 5}px`} />)}
+{barsOnly ? (
+  <span class="lvl">
+    <span class="bars" aria-hidden="true">
+      {[1, 2, 3, 4].map((n) => <i class:list={{ on: n <= level }} style={`height:calc(${4 + n * 8} * var(--u, 1px))`} />)}
+    </span>
+    <span class="visually-hidden">Nivel {level} de 4</span>
   </span>
-  <span aria-hidden="true">Nivel {level}</span>
-</span>
+) : (
+  <span class="lvl" aria-label={`Nivel ${level} de 4`}>
+    <span class="bars" aria-hidden="true">
+      {[1, 2, 3, 4].map((n) => <i class:list={{ on: n <= level }} style={`height:${5 + n * 5}px`} />)}
+    </span>
+    <span aria-hidden="true">Nivel {level}</span>
+  </span>
+)}
 
 <style>
   .lvl { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 16px; }

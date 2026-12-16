@@ -58,7 +58,7 @@ const greeting = greetingText(learnerName, firstVisit ? islandTitles[firstVisit.
 
 <script>
   import { LAST_LESSON_KEY, parseProgress, STORAGE_KEY } from '../lib/progress.ts';
-  import { greetingText, isReturning, pathSummaries, resumeCopy } from '../lib/paths.ts';
+  import { greetingText, isReturning, lessonDots, pathSummaries, resumeCopy } from '../lib/paths.ts';
   import { warnIfCannotSave } from '../lib/storage.ts';
 
   // Stars cannot be saved here (blocked or full storage): the cat says so once.
@@ -86,7 +86,12 @@ const greeting = greetingText(learnerName, firstVisit ? islandTitles[firstVisit.
     isle.classList.toggle('rec', recommended);
     isle.querySelector<HTMLElement>('.flag')!.hidden = !recommended;
     if (summary.totalLessons > 0) {
-      isle.querySelector('.status')!.textContent = `⭐ ${summary.stars} / ${summary.maxStars}`;
+      // One dot per lesson, filled once the lesson has a star.
+      const { dots, label } = lessonDots(summary);
+      isle.querySelectorAll<HTMLElement>('.dots i').forEach((dot, i) => {
+        dot.dataset.dot = dots[i] ?? 'todo';
+      });
+      isle.querySelector('.dots-label')!.textContent = label;
     }
   }
 
@@ -163,8 +168,10 @@ const greeting = greetingText(learnerName, firstVisit ? islandTitles[firstVisit.
    * land, emoji and text with it. The map starts at 928px, where the land is
    * still 150px wide and the title 18px: a 1024px tablet gets the map.
    * Height: in map mode the island's 🔊 sits in the top-right corner of its
-   * own 250 column, out of the flow, so the island is as tall as before and
-   * the road still meets the land; 620 keeps every island on the map. The
+   * own 250 column, out of the flow, and the ▶ badge sits on the land's
+   * top-left corner, also out of the flow. An island is at most 269 tall
+   * (suggested land 150, title, two rows of lesson dots), so even the
+   * lowest one (Iniciación, 70%) ends 52 above the bottom of the 620 map. The
    * 🔊 stays inside the island's own column, so it never reaches a
    * neighbour: the closest columns are 16px apart.
    */

@@ -29,7 +29,7 @@ const tools = [
 <header>
   {back && <a class="pill" href={back.href}>{back.label}</a>}
   <h1>{kicker && <small>{kicker}</small>}{title}</h1>
-  <p class="pill total" id="total" aria-label={starsLabel}>{stars}</p>
+  <p class="total" id="total" aria-label={starsLabel}>{stars}</p>
   <slot name="actions" />
   <div class="tools">
     {tools.map((tool) => (
@@ -48,7 +48,17 @@ const tools = [
   header { display: flex; align-items: center; gap: 16px; padding: 18px 32px; flex-wrap: wrap; }
   h1 { font-size: 30px; margin: 0; }
   h1 small { display: block; font-size: 16px; font-weight: 800; color: var(--accent-dark); }
-  .total { margin-left: auto; }
+  /*
+   * Star counter: a flat yellow tile (half the Scratch events yellow, #ffdf80),
+   * no border and no hover, so it never looks like the bordered white links.
+   * Ink on it is 10.9:1; the full #ffbf00 would swallow the yellow ⭐. The
+   * padding makes up for the missing 3px border: as tall as the links.
+   */
+  .total {
+    margin: 0 0 0 auto; padding: 13px 21px; border-radius: 18px;
+    background: color-mix(in srgb, var(--events) 50%, #fff); color: var(--ink);
+    font-size: 20px; font-weight: 800;
+  }
   a[aria-current='page'] { border-color: var(--accent); }
   .tools { display: flex; gap: 12px; flex-wrap: wrap; }
   .tool { display: flex; align-items: center; gap: 6px; }

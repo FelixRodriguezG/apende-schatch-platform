@@ -5,26 +5,38 @@ import type { LearningPath } from '../data/paths.ts';
 
 interface Props { path: LearningPath }
 const { path } = Astro.props;
+const lessonCount = path.lessons.length;
+// Lesson dots: at most five per row, rows balanced (6 → 3 + 3, 8 → 4 + 4, 9 → 5 + 4).
+const dotColumns = Math.ceil(lessonCount / Math.ceil(lessonCount / 5));
 ---
 <li
   class="spot"
-  style={`left:${path.map.x}%;top:${path.map.y}%;--c:color-mix(in srgb, var(--${path.color}) 35%, #fff)`}
+  style={`left:${path.map.x}%;top:${path.map.y}%;--c:color-mix(in srgb, var(--${path.color}) 35%, #fff);--pc:var(--${path.color})`}
 >
   <a class="isle" href={`/camino/${path.id}/`} data-path={path.id}>
-    <span class="flag" hidden>Empieza aquí</span>
-    <span class="land" aria-hidden="true">{path.icon}</span>
+    <span class="land">
+      <span class="flag" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5v15l12-7.5z" fill="currentColor" /></svg>
+        <span class="visually-hidden">Empieza aquí</span>
+      </span>
+      <span aria-hidden="true">{path.icon}</span>
+    </span>
     <b>{path.title}</b>
     <span class="meta">
-      <LevelBars level={path.level} />
-      <span aria-hidden="true">·</span>
+      <LevelBars level={path.level} barsOnly />
       <span class="status">
-        {path.lessons.length === 0 ? 'Muy pronto' : (
-          <><span aria-hidden="true">⭐ …</span><span class="visually-hidden">Cargando estrellas</span></>
+        {lessonCount === 0 ? 'Muy pronto' : (
+          <>
+            <span class="dots" aria-hidden="true" style={`--cols:${dotColumns}`}>
+              {path.lessons.map(() => <i data-dot="loading" />)}
+            </span>
+            <span class="dots-label visually-hidden">Cargando progreso</span>
+          </>
         )}
       </span>
     </span>
   </a>
-  {path.lessons.length > 0 && (
+  {lessonCount > 0 && (
     <ReadAloud text={`${path.title}: ${path.description}`} label={`Escuchar la isla ${path.title}`} />
   )}
 </li>
@@ -34,7 +46,7 @@ const { path } = Astro.props;
    * The page places the island: grid cell, or map spot from left/top (index.astro).
    * On the map the page sets --u, one design pixel scaled to the map width; in the
    * grid it is unset and every size below is its full pixel value.
-   * The 🔊 is a sibling of the link (never inside it), centred under the stars.
+   * The 🔊 is a sibling of the link (never inside it), centred under the dots.
    */
   .spot {
     display: flex; flex-direction: column; align-items: center; gap: calc(6 * var(--u, 1px));
@@ -50,6 +62,7 @@ const { path } = Astro.props;
     text-decoration: none; color: var(--ink);
   }
   .land {
+    position: relative;
     width: calc(200 * var(--u, 1px)); height: calc(130 * var(--u, 1px));
     display: grid; place-items: center; font-size: calc(64 * var(--u, 1px));
     border-radius: 50% 50% 46% 54% / 60% 60% 40% 40%; border: 6px solid #fff;
@@ -60,17 +73,35 @@ const { path } = Astro.props;
     font-size: calc(24 * var(--u, 1px)); background: #fff;
     padding: calc(6 * var(--u, 1px)) calc(16 * var(--u, 1px)); border-radius: calc(14 * var(--u, 1px));
   }
+  /* Level bars and lesson dots: no words, so a child who cannot read yet still gets them. */
   .meta {
-    display: flex; gap: calc(10 * var(--u, 1px)); align-items: center; background: rgba(255, 255, 255, .92);
-    padding: calc(6 * var(--u, 1px)) calc(12 * var(--u, 1px)); border-radius: calc(12 * var(--u, 1px));
-    font-size: calc(16 * var(--u, 1px)); font-weight: 700;
+    display: flex; gap: calc(12 * var(--u, 1px)); align-items: center; background: rgba(255, 255, 255, .92);
+    padding: calc(8 * var(--u, 1px)) calc(12 * var(--u, 1px)); border-radius: calc(14 * var(--u, 1px));
+    font-size: max(16px, calc(20 * var(--u, 1px))); font-weight: 800;
   }
-  /* "Nivel N" follows the meta size (LevelBars sets 16px, the full size). */
-  .meta :global(.lvl) { font-size: inherit; }
+  .meta :global(.bars i) { width: calc(9 * var(--u, 1px)); }
+  .status { display: flex; }
+  /*
+   * One dot per lesson, --cols per row. The width fits exactly --cols dots
+   * (+1px against rounding), so the rows never break differently.
+   */
+  .dots {
+    --d: calc(22 * var(--u, 1px)); --g: calc(6 * var(--u, 1px));
+    display: flex; flex-wrap: wrap; justify-content: center; gap: var(--g);
+    width: calc(var(--cols) * var(--d) + (var(--cols) - 1) * var(--g) + 1px);
+  }
+  /* Before the progress loads (or with JS off) the dots claim nothing: dashed grey. */
+  .dots i { width: var(--d); height: var(--d); border-radius: 50%; border: 3px dashed var(--locked); }
+  .dots i[data-dot='todo'] { border-style: solid; border-color: var(--ink); background: #fff; }
+  .dots i[data-dot='done'] { border-style: solid; border-color: var(--ink); background: var(--pc); }
+  /* "Empieza aquí": a big ▶ badge on the corner of the suggested island's land. */
   .flag {
-    font-size: calc(15 * var(--u, 1px)); font-weight: 800; color: #fff; background: var(--accent-dark);
-    padding: calc(4 * var(--u, 1px)) calc(12 * var(--u, 1px)); border-radius: 999px;
+    position: absolute; top: -6px; left: -6px;
+    width: calc(48 * var(--u, 1px)); height: calc(48 * var(--u, 1px));
+    display: grid; place-items: center; color: #fff; background: var(--accent);
+    border: 4px solid #fff; border-radius: 50%; box-shadow: 0 calc(4 * var(--u, 1px)) 0 var(--accent-dark);
   }
+  .flag svg { width: 62%; height: 62%; }
   .flag[hidden] { display: none; }
   .rec .land {
     width: calc(230 * var(--u, 1px)); height: calc(150 * var(--u, 1px));
