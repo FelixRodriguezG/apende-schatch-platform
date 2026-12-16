@@ -26,28 +26,42 @@ const { path } = Astro.props;
 </li>
 
 <style>
-  /* The page places the island: grid cell, or map spot from left/top (index.astro). */
+  /*
+   * The page places the island: grid cell, or map spot from left/top (index.astro).
+   * On the map the page sets --u, one design pixel scaled to the map width; in the
+   * grid it is unset and every size below is its full pixel value.
+   */
   .isle {
-    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    display: flex; flex-direction: column; align-items: center; gap: calc(6 * var(--u, 1px));
     text-decoration: none; color: var(--ink);
   }
   .land {
-    width: 200px; height: 130px; display: grid; place-items: center; font-size: 64px;
+    width: calc(200 * var(--u, 1px)); height: calc(130 * var(--u, 1px));
+    display: grid; place-items: center; font-size: calc(64 * var(--u, 1px));
     border-radius: 50% 50% 46% 54% / 60% 60% 40% 40%; border: 6px solid #fff;
-    box-shadow: 0 10px 0 rgba(0, 0, 0, .15); background: var(--c); transition: transform .15s;
+    box-shadow: 0 calc(10 * var(--u, 1px)) 0 rgba(0, 0, 0, .15); background: var(--c); transition: transform .15s;
   }
   .isle:hover .land { transform: translateY(-4px); }
-  b { font-size: 24px; background: #fff; padding: 6px 16px; border-radius: 14px; }
-  .meta {
-    display: flex; gap: 10px; align-items: center; background: rgba(255, 255, 255, .92);
-    padding: 6px 12px; border-radius: 12px; font-size: 16px; font-weight: 700;
+  b {
+    font-size: calc(24 * var(--u, 1px)); background: #fff;
+    padding: calc(6 * var(--u, 1px)) calc(16 * var(--u, 1px)); border-radius: calc(14 * var(--u, 1px));
   }
+  .meta {
+    display: flex; gap: calc(10 * var(--u, 1px)); align-items: center; background: rgba(255, 255, 255, .92);
+    padding: calc(6 * var(--u, 1px)) calc(12 * var(--u, 1px)); border-radius: calc(12 * var(--u, 1px));
+    font-size: calc(16 * var(--u, 1px)); font-weight: 700;
+  }
+  /* "Nivel N" follows the meta size (LevelBars sets 16px, the full size). */
+  .meta :global(.lvl) { font-size: inherit; }
   .flag {
-    font-size: 15px; font-weight: 800; color: #fff; background: var(--accent-dark);
-    padding: 4px 12px; border-radius: 999px;
+    font-size: calc(15 * var(--u, 1px)); font-weight: 800; color: #fff; background: var(--accent-dark);
+    padding: calc(4 * var(--u, 1px)) calc(12 * var(--u, 1px)); border-radius: 999px;
   }
   .flag[hidden] { display: none; }
-  .rec .land { width: 230px; height: 150px; border-color: #ffe0ec; animation: bob 2.4s ease-in-out infinite; }
+  .rec .land {
+    width: calc(230 * var(--u, 1px)); height: calc(150 * var(--u, 1px));
+    border-color: #ffe0ec; animation: bob 2.4s ease-in-out infinite;
+  }
   @keyframes bob { 50% { transform: translateY(-6px); } }
   @media (prefers-reduced-motion: reduce) {
     .land { transition: none; }
