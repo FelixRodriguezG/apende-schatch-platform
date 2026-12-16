@@ -26,7 +26,7 @@ const tools = [
   },
 ];
 ---
-<header>
+<header class:list={[{ 'no-back': !back }]}>
   {back && <a class="pill" href={back.href}>{back.label}</a>}
   <h1>{kicker && <small>{kicker}</small>}{title}</h1>
   <p class="total" id="total" aria-label={starsLabel}>{stars}</p>
@@ -68,8 +68,17 @@ const tools = [
   }
   .tool-ic { font-size: 34px; line-height: 1; }
   @media (max-width: 900px) { header { padding: 16px; } }
-  /* Phones: the two tiles share a row, icon above a name that may wrap. */
+  /*
+   * Phones: without a back link (the home page) the title takes the room
+   * left by the stars (flex-basis 0), so the stars stay on its row instead of
+   * dropping alone under it. Pages with a back link keep the title on its own
+   * full line, so long titles are not squeezed. The two tiles share the next
+   * row, icon above a name that may wrap.
+   */
   @media (max-width: 600px) {
+    header { gap: 12px; }
+    .no-back h1 { flex: 1 1 0; font-size: 24px; }
+    .total { padding: 13px 14px; font-size: 18px; }
     .tools { flex: 1 1 100%; flex-wrap: nowrap; gap: 8px; }
     .tool { flex: 1 1 0; min-width: 0; gap: 4px; }
     .tool .tool-link {
