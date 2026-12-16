@@ -19,7 +19,9 @@ const { path } = Astro.props;
       <LevelBars level={path.level} />
       <span aria-hidden="true">·</span>
       <span class="status">
-        {path.lessons.length === 0 ? 'Muy pronto' : `⭐ 0 / ${path.lessons.length * 3}`}
+        {path.lessons.length === 0 ? 'Muy pronto' : (
+          <><span aria-hidden="true">⭐ …</span><span class="visually-hidden">Cargando estrellas</span></>
+        )}
       </span>
     </span>
   </a>

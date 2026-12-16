@@ -22,7 +22,7 @@ const start = firstVisit ? lessonInfo[firstVisit.lessonId] : null;
 const startCopy = start ? resumeCopy(start, false) : null;
 ---
 <Base title="Elige tu camino" helperSide="left">
-  <SiteHeader title="🐱 Aprende Scratch" stars="⭐ 0" starsLabel="Tienes 0 estrellas" />
+  <SiteHeader title="🐱 Aprende Scratch" stars="⭐ …" starsLabel="Cargando estrellas" />
 
   <div class="hello">
     <div>
@@ -60,6 +60,17 @@ const startCopy = start ? resumeCopy(start, false) : null;
 <script>
   import { LAST_LESSON_KEY, parseProgress, STORAGE_KEY } from '../lib/progress.ts';
   import { isReturning, pathSummaries, resumeCopy } from '../lib/paths.ts';
+  import { canSaveProgress, CANNOT_SAVE_TEXT, storageOf } from '../lib/storage.ts';
+
+  // Stars cannot be saved here (blocked or full storage): the cat says so once.
+  // ReadAloud's script listens for this event; DOMContentLoaded waits for it.
+  if (!canSaveProgress(storageOf(window))) {
+    document.addEventListener(
+      'DOMContentLoaded',
+      () => document.dispatchEvent(new CustomEvent('cat-helper:say', { detail: CANNOT_SAVE_TEXT })),
+      { once: true },
+    );
+  }
 
   const world = document.querySelector<HTMLElement>('[data-paths]')!;
   let stored: string | null = null;

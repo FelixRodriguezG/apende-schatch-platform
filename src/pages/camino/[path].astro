@@ -61,6 +61,67 @@ const road = roadPath(stops);
 
 <script>
   import { mapState, parseProgress, STORAGE_KEY } from '../../lib/progress.ts';
+  import { createHold } from '../../lib/hold.ts';
+
+  /**
+   * Teacher shortcut: holding a locked stop for 2 seconds (finger, mouse, or
+   * Enter / Space) opens its lesson. A tap still does nothing, nothing on screen
+   * advertises it, and stored progress is not changed. The stop shows a fill
+   * only while it is being held.
+   */
+  // Set once a hold opens a lesson, so a key still held (auto-repeat) while the
+  // next page loads cannot start a second navigation.
+  let leaving = false;
+
+  function unlockByHolding(link: HTMLAnchorElement) {
+    let pointerId: number | null = null;
+    const hold = createHold({
+      onStart: () => link.classList.add('holding'),
+      onCancel: () => {
+        pointerId = null;
+        link.classList.remove('holding');
+      },
+      onComplete: () => {
+        pointerId = null;
+        link.classList.remove('holding');
+        if (leaving) return;
+        leaving = true;
+        window.location.assign(link.href);
+      },
+    });
+    const isActivationKey = (key: string) => key === 'Enter' || key === ' ';
+
+    link.addEventListener('pointerdown', (e) => {
+      if (hold.holding) {
+        hold.cancel(); // A second finger or button: not a hold.
+        return;
+      }
+      if (!e.isPrimary || e.button !== 0) return;
+      pointerId = e.pointerId;
+      hold.start(e.clientX, e.clientY);
+    });
+    link.addEventListener('pointermove', (e) => {
+      if (e.pointerId === pointerId) hold.move(e.clientX, e.clientY);
+    });
+    for (const type of ['pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture'] as const) {
+      link.addEventListener(type, (e) => {
+        if (e.pointerId === pointerId) hold.cancel();
+      });
+    }
+    link.addEventListener('keydown', (e) => {
+      if (!isActivationKey(e.key)) return;
+      e.preventDefault(); // Space would scroll the page.
+      hold.start(); // Ignored for auto-repeat while already holding.
+    });
+    link.addEventListener('keyup', (e) => {
+      if (isActivationKey(e.key)) hold.cancel();
+    });
+    link.addEventListener('blur', () => hold.cancel());
+    window.addEventListener('blur', () => hold.cancel());
+    // Long-press side effects on tablets: no context menu and no link drag.
+    link.addEventListener('contextmenu', (e) => e.preventDefault());
+    link.addEventListener('dragstart', (e) => e.preventDefault());
+  }
 
   const layout = document.querySelector<HTMLElement>('[data-lesson-ids]');
   if (layout) {
@@ -91,6 +152,7 @@ const road = roadPath(stops);
       if (stop.status === 'locked') {
         link.setAttribute('aria-disabled', 'true');
         link.addEventListener('click', (e) => e.preventDefault());
+        unlockByHolding(link);
       }
     }
 

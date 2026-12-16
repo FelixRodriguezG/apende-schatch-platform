@@ -12,6 +12,9 @@ const { text, label = 'Leer en voz alta' } = Astro.props;
   // The Scratch Cat helper (CatHelper.astro, in the Base layout) shows the
   // text written while the voice reads it. Without speech synthesis the cat
   // still appears with the written text.
+  // Page scripts can make the cat say something without a button by
+  // dispatching `new CustomEvent('cat-helper:say', { detail: text })` on
+  // document, after DOMContentLoaded so this listener is already in place.
   const helper = document.getElementById('cat-helper');
   const textEl = document.getElementById('cat-helper-text');
   const again = document.getElementById('cat-helper-again');
@@ -56,6 +59,10 @@ const { text, label = 'Leer en voz alta' } = Astro.props;
   if (again) again.hidden = !canSpeak;
   again?.addEventListener('click', () => speak(current));
   close?.addEventListener('click', hide);
+  document.addEventListener('cat-helper:say', (event) => {
+    const { detail } = event as CustomEvent<unknown>;
+    if (typeof detail === 'string' && detail) show(detail);
+  });
   document.addEventListener('keydown', ({ key }) => {
     if (key === 'Escape') hide();
   });

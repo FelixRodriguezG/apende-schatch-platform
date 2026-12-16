@@ -27,6 +27,8 @@ const { lesson, pos } = Astro.props;
   .stop {
     position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px;
     width: 130px; transform: translate(-50%, -50%); text-decoration: none; color: var(--ink);
+    /* Long press opens locked lessons (camino page): no callout, selection or drag image. */
+    -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none;
   }
   .bubble {
     width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center;
@@ -41,7 +43,17 @@ const { lesson, pos } = Astro.props;
   }
   .locked .bubble { background: #e9edf5; color: var(--locked); }
   .locked b { color: var(--muted); }
+  /* Held locked stop: the bubble fills from the bottom over the 2s hold (HOLD_MS). */
+  .locked.holding .bubble {
+    border-color: var(--accent); color: #fff;
+    background: linear-gradient(to top, var(--accent) 50%, #e9edf5 50%) 0 0 / 100% 200%;
+    animation: fill 2s linear forwards;
+  }
   @keyframes bob { 50% { transform: translateY(-6px); } }
-  @media (prefers-reduced-motion: reduce) { .now .bubble { animation: none; } }
+  @keyframes fill { to { background-position: 0 100%; } }
+  @media (prefers-reduced-motion: reduce) {
+    .now .bubble { animation: none; }
+    .locked.holding .bubble { animation: none; background: #ffe0ec; color: var(--accent-dark); }
+  }
   @media (max-width: 900px) { .stop { position: static; transform: none; width: auto; } }
 </style>
