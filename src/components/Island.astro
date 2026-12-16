@@ -26,8 +26,8 @@ const { path } = Astro.props;
 </li>
 
 <style>
+  /* The page places the island: grid cell, or map spot from left/top (index.astro). */
   .isle {
-    position: absolute; transform: translate(-50%, -50%); width: 250px;
     display: flex; flex-direction: column; align-items: center; gap: 6px;
     text-decoration: none; color: var(--ink);
   }
@@ -54,5 +54,4 @@ const { path } = Astro.props;
     .isle:hover .land { transform: none; }
     .rec .land { animation: none; }
   }
-  @media (max-width: 900px) { .isle { position: static; transform: none; width: auto; } }
 </style>
