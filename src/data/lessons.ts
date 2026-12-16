@@ -1627,6 +1627,918 @@ const mazeGuide: LessonGuide = {
   stars: ['Lo he construido', '¡Llego a la meta!', 'Reto: pinta un laberinto más difícil'],
 };
 
+/*
+ * Drawn blocks of the Creador guides. Their slots may hold blocks (see
+ * `BlockPart`): a round block in an input, yes/no blocks in both hexagons of
+ * «y»/«o». A block in a step's `condition` cannot be its «¡nuevo!» block.
+ */
+/** An input with a typed value, or holding a round block. */
+const slotOf = (value: string | ScriptBlock, empty = '10'): BlockPart =>
+  (typeof value === 'string' ? { input: value } : { input: empty, block: value });
+const varBlock = (id: string, name: string): ScriptBlock => ({ id, shape: 'reporter', category: 'variables', parts: [name] });
+const randomBlock = (id: string, from: string, to: string): ScriptBlock =>
+  ({ id, shape: 'reporter', category: 'operators', parts: ['número aleatorio entre', { input: from }, 'y', { input: to }] });
+const answerBlock = (id: string): ScriptBlock => ({ id, shape: 'reporter', category: 'sensing', parts: ['respuesta'] });
+const xyBlock = (id: string, x: string | ScriptBlock, y: string | ScriptBlock): ScriptBlock =>
+  ({ id, shape: 'stack', category: 'motion', parts: ['ir a x:', slotOf(x, '0'), 'y:', slotOf(y, '0')] });
+/** «<…> o <…>»: a yes/no block in each hexagon. */
+const orBlock = (id: string, left: ScriptBlock, right: ScriptBlock): ScriptBlock =>
+  ({ id, shape: 'boolean', category: 'operators', parts: [{ hex: '', block: left }, 'o', { hex: '', block: right }] });
+const andBlock = (id: string, left: ScriptBlock, right: ScriptBlock): ScriptBlock =>
+  ({ id, shape: 'boolean', category: 'operators', parts: [{ hex: '', block: left }, 'y', { hex: '', block: right }] });
+/** «… > …», «… < …» or «… = …» with a round block on the left. */
+const compareBlock = (id: string, left: ScriptBlock, op: '>' | '<' | '=', right: string): ScriptBlock =>
+  ({ id, shape: 'boolean', category: 'operators', parts: [slotOf(left, ' '), op, { input: right }] });
+const ifThenBlock = (id: string, condition: ScriptBlock): ScriptBlock =>
+  ({ id, shape: 'c-block', category: 'control', parts: ['si', { hex: '' }, 'entonces'], condition });
+const ifElseBlock = (id: string, condition: ScriptBlock): ScriptBlock =>
+  ({ id, shape: 'c-else', category: 'control', parts: ['si', { hex: '' }, 'entonces'], condition });
+const untilBlock = (id: string, condition: ScriptBlock): ScriptBlock =>
+  ({ id, shape: 'c-block', category: 'control', parts: ['repetir hasta que', { hex: '' }], condition });
+const waitUntilBlock = (id: string, condition: ScriptBlock): ScriptBlock =>
+  ({ id, shape: 'stack', category: 'control', parts: ['esperar hasta que', { hex: '' }], condition });
+const cloneBlock = (id: string, of = 'mí mismo'): ScriptBlock =>
+  ({ id, shape: 'stack', category: 'control', parts: ['crear clon de', { input: `${of} ▾` }] });
+const cloneStartBlock = (id: string): ScriptBlock => ({ id, shape: 'hat', category: 'control', parts: ['al comenzar como clon'] });
+const deleteCloneBlock = (id: string): ScriptBlock => ({ id, shape: 'cap', category: 'control', parts: ['eliminar este clon'] });
+const hideBlock = (id: string): ScriptBlock => ({ id, shape: 'stack', category: 'looks', parts: ['esconder'] });
+const showBlock = (id: string): ScriptBlock => ({ id, shape: 'stack', category: 'looks', parts: ['mostrar'] });
+const costumeBlock = (id: string): ScriptBlock => ({ id, shape: 'stack', category: 'looks', parts: ['siguiente disfraz'] });
+const bounceBlock = (id: string): ScriptBlock => ({ id, shape: 'stack', category: 'motion', parts: ['rebotar si toca un borde'] });
+const stopAt = (id: string): ScriptBlock => ({ ...stopBlock, id });
+const spaceKeyBlock = (id: string): ScriptBlock =>
+  ({ id, shape: 'hat', category: 'events', parts: ['al presionar tecla', { input: 'espacio ▾' }] });
+const keyPressedBlock = (id: string, key: string): ScriptBlock =>
+  ({ id, shape: 'boolean', category: 'sensing', parts: ['¿tecla', { input: `${key} ▾` }, 'presionada?'] });
+const changeXBlock = (id: string, by: string): ScriptBlock =>
+  ({ id, shape: 'stack', category: 'motion', parts: ['cambiar x por', { input: by }] });
+/** «cambiar y por» with a number or a round block («velocidad y»). */
+const changeYBy = (id: string, by: string | ScriptBlock): ScriptBlock =>
+  ({ id, shape: 'stack', category: 'motion', parts: ['cambiar y por', slotOf(by)] });
+const waitFor = (id: string, secs: string | ScriptBlock): ScriptBlock =>
+  ({ id, shape: 'stack', category: 'control', parts: ['esperar', slotOf(secs, '1'), 'segundos'] });
+const glideBlock = (id: string, secs: string, x: string, y: string): ScriptBlock =>
+  ({ id, shape: 'stack', category: 'motion', parts: ['deslizar en', { input: secs }, 'segs a x:', { input: x }, 'y:', { input: y }] });
+const defineBlock = (id: string, name: string): ScriptBlock =>
+  ({ id, shape: 'hat', category: 'myblocks', parts: ['definir', { input: name }] });
+const callBlock = (id: string, name: string): ScriptBlock => ({ id, shape: 'stack', category: 'myblocks', parts: [name] });
+const askBlock = (id: string, question: string): ScriptBlock =>
+  ({ id, shape: 'stack', category: 'sensing', parts: ['preguntar', { input: question }, 'y esperar'] });
+const listAddBlock = (id: string, what: ScriptBlock, list: string): ScriptBlock =>
+  ({ id, shape: 'stack', category: 'variables', parts: ['añadir', slotOf(what, 'cosa'), 'a', { input: `${list} ▾` }] });
+/** «decir ¡Has ganado! durante 2 segundos» + «detener todos». */
+const wonBlocks = (inside?: string): ScriptBlock[] => {
+  const blocks = [sayBlock('won', '¡Has ganado!'), stopAt('stop-won')];
+  return inside ? blocks.map((b) => within(b, inside)) : blocks;
+};
+
+const appleProGuide: LessonGuide = {
+  steps: [
+    {
+      tab: { icon: '🥣', label: 'Cuenco' },
+      title: 'La manzana y el cuenco, como antes',
+      speak: 'Paso 1. Empieza como en Atrapa la manzana: pulsa «Elige un objeto» y elige Apple. En la casilla «Objeto», llámala Manzana. Elige Bowl y llámalo Cuenco. En el cuenco, pon la bandera y «por siempre» con «ir a puntero del ratón» dentro.',
+      hint: { category: 'motion' },
+      add: bowlScript,
+      newBlockId: 'follow',
+      stage: {
+        scene: 'still', badge: '🥣 ➡ 🖱️', label: 'La manzana y el cuenco; el cuenco sigue al ratón',
+        see: 'Pulsa 🏁 y mueve el ratón: el cuenco lo sigue.',
+      },
+    },
+    {
+      tab: { icon: '🎲', label: 'Al azar' },
+      title: 'En la manzana: puntos y «número aleatorio»',
+      speak: 'Paso 2. Haz clic en la manzana. Como en Explota globos, ve a Variables, pulsa «Crear una variable» y escribe puntos. Pon la bandera y «dar a puntos el valor 0». Debajo, «repetir 10». Dentro, «ir a x: y:» con 140 en la y. Ve a Operadores, el color verde, y mete «número aleatorio entre» en el hueco de la x. Escribe -200 y 200.',
+      hint: { category: 'operators' },
+      add: [
+        flagAt('flag-manzana'), setVarBlock('set', 'puntos', '0'), repeatBlock('10'),
+        within(xyBlock('top', randomBlock('random-x', '-200', '200'), '140'), 'repeat'),
+      ],
+      newBlockId: 'random-x',
+      stage: {
+        scene: 'still', monitors: [{ name: 'puntos', value: '0' }], badge: '🎲 x',
+        label: 'La manzana arriba, en un sitio al azar',
+        see: 'Pulsa 🏁: la manzana sale arriba, cada vez en un sitio distinto.',
+      },
+    },
+    {
+      tab: { icon: '⬇', label: 'Cae' },
+      title: '«repetir hasta que» con «… o …»: la manzana cae',
+      speak: 'Paso 3. Mete «repetir hasta que», de Control, dentro de «repetir 10», debajo de «ir a». Ve a Operadores y mete «… o …» en su hueco. En el hueco de la izquierda, «¿tocando Cuenco?», de Sensores. En el de la derecha, «¿tocando borde?». Dentro, «cambiar y por -5»: la manzana cae.',
+      hint: { category: 'control' },
+      add: [
+        within(untilBlock('fall', orBlock('either', touchingBlock('touch-bowl', 'Cuenco'), touchingBlock('touch-edge', 'borde'))), 'repeat'),
+        changeYBlock('drop', '-5', 'fall'),
+      ],
+      newBlockId: 'fall',
+      stage: {
+        scene: 'still', hidden: [0], clones: [{ sprite: 0, motion: 'fall', count: 1 }],
+        monitors: [{ name: 'puntos', value: '0' }], badge: '🍎 ⬇ 🥣',
+        label: 'La manzana cae desde arriba hacia el cuenco',
+        see: 'La manzana cae hasta que toca el cuenco… o el borde de abajo.',
+      },
+    },
+    {
+      tab: { icon: '✨', label: 'Oro' },
+      title: '«… y …» con «… = …»: ¡la manzana de oro!',
+      speak: 'Paso 4. ¡Una sorpresa! Debajo de «repetir hasta que», fuera de su boca, mete «si entonces». Ve a Operadores y mete «… y …» en su hueco. A la izquierda, «¿tocando Cuenco?». A la derecha, «… = …». En su hueco de la izquierda, «número aleatorio entre 1 y 5»; en el de la derecha, escribe 5. Dentro de «si», «decir ¡Manzana de oro! durante 1 segundos» y «sumar a puntos 5».',
+      hint: { category: 'control' },
+      add: [
+        within(ifThenBlock('golden', andBlock('both', touchingBlock('touch-bowl-2', 'Cuenco'),
+          compareBlock('lucky', randomBlock('random-5', '1', '5'), '=', '5'))), 'repeat'),
+        within(sayBlock('gold', '¡Manzana de oro!', '1'), 'golden'), within(addVarBlock('add-gold', 'puntos', '5'), 'golden'),
+      ],
+      newBlockId: 'golden',
+      stage: {
+        scene: 'still', bubbles: [{ sprite: 0, text: '¡Manzana de oro!' }], monitors: [{ name: 'puntos', value: '5' }],
+        badge: '🎲 = 5 ✨', label: 'El cuenco atrapa la manzana y sale una manzana de oro',
+        see: 'A veces, al atraparla, sale el 5: ¡manzana de oro y 5 puntos!',
+      },
+    },
+    {
+      tab: { icon: '🛑', label: 'Se cayó' },
+      title: 'Si toca el suelo, pierdes; si no, suma 1',
+      speak: 'Paso 5. Debajo, dentro de «repetir 10», otro «si» con «¿tocando borde?». Dentro, «decir ¡Se cayó! durante 2 segundos» y «detener todos». Debajo de ese «si», «sumar a puntos 1»: cada manzana atrapada es un punto.',
+      hint: { category: 'control' },
+      add: [
+        within(ifThenBlock('fallen', touchingBlock('touch-edge-2', 'borde')), 'repeat'),
+        within(sayBlock('lost', '¡Se cayó!'), 'fallen'), within(stopAt('stop-lost'), 'fallen'),
+        within(addVarBlock('add', 'puntos', '1'), 'repeat'),
+      ],
+      newBlockId: 'fallen',
+      stage: {
+        scene: 'still', bubbles: [{ sprite: 0, text: '¡Se cayó!' }], monitors: [{ name: 'puntos', value: '3' }],
+        badge: '🍎 ➜ suelo 🛑', label: 'La manzana llega al suelo y dice ¡Se cayó!',
+        see: 'Si la manzana llega abajo, dice «¡Se cayó!» y el juego se para.',
+      },
+    },
+    playStep({
+      title: '«¡Has ganado!» y ¡a jugar!',
+      speak: 'Paso 6. Debajo de «repetir 10», fuera de su boca, «decir ¡Has ganado! durante 2 segundos» y «detener todos». ¡A jugar! Pulsa la bandera y mueve el cuenco con el ratón. Atrapa las 10 manzanas sin que se caiga ninguna. ¿Te sale una de oro?',
+      hint: { category: 'looks' },
+      add: wonBlocks(),
+      newBlockId: 'won',
+      stage: {
+        scene: 'still', bubbles: [{ sprite: 0, text: '¡Has ganado!' }], monitors: [{ name: 'puntos', value: '14' }],
+        badge: '🎮 🍎 x10', label: 'Las 10 manzanas atrapadas: la manzana dice ¡Has ganado!',
+        see: `Atrapa las 10 manzanas sin que se caiga ninguna. ${earnStars}`,
+      },
+    }),
+  ],
+  stars: ['Lo he construido', '¡Atrapo las 10 manzanas!', 'Reto: cambia -5 por -8: ¡caen más rápido!'],
+};
+
+const rainGuide: LessonGuide = {
+  steps: [
+    {
+      tab: { icon: '🚀', label: 'Cohete' },
+      title: 'La estrella y el cohete, que sigue al ratón',
+      speak: 'Paso 1. Pulsa «Elige un objeto» y elige Star. En la casilla «Objeto», llámala Estrella. Elige Rocketship y llámalo Cohete. Como el cuenco de Atrapa la manzana, el cohete sigue al ratón: en el cohete, pon la bandera, «fijar tamaño al 50 %» y «por siempre» con «ir a puntero del ratón» dentro.',
+      hint: { category: 'motion' },
+      add: [flagBlock, setSizeBlock('size', '50'), foreverBlock(), within(goToBlock('follow', 'puntero del ratón'), 'forever')],
+      newBlockId: 'follow',
+      stage: {
+        scene: 'still', badge: '🚀 ➡ 🖱️', label: 'La estrella y el cohete; el cohete sigue al ratón',
+        see: 'Pulsa 🏁 y mueve el ratón: el cohete lo sigue.',
+      },
+    },
+    {
+      tab: { icon: '⭐', label: 'Copias' },
+      title: 'En la estrella: 15 copias con «crear clon»',
+      speak: 'Paso 2. Haz clic en la estrella. Como en Explota globos, ve a Variables, pulsa «Crear una variable» y escribe puntos. Pon la bandera, «dar a puntos el valor 0» y «esconder». Debajo, «repetir 15». Dentro, de Control, «crear clon de mí mismo» y «esperar 1 segundos». Fuera de «repetir», «esperar 3 segundos» y, de Eventos, «enviar mensaje1».',
+      hint: { category: 'control' },
+      add: [
+        flagAt('flag-estrella'), setVarBlock('set', 'puntos', '0'), hideBlock('hide'), repeatBlock('15'),
+        within(cloneBlock('clone'), 'repeat'), within(waitBlock('wait', '1'), 'repeat'), waitBlock('wait-end', '3'), broadcastBlock,
+      ],
+      newBlockId: 'clone',
+      stage: {
+        scene: 'still', hidden: [0], monitors: [{ name: 'puntos', value: '0' }], badge: '⭐ x15',
+        label: 'La estrella se esconde y hace copias que no se ven',
+        see: 'La estrella se esconde y hace una copia cada segundo. Aún no se ven: ¡falta el paso 3!',
+      },
+    },
+    {
+      tab: { icon: '🌠', label: 'Caen' },
+      title: '«al comenzar como clon»: cada copia cae',
+      speak: 'Paso 3. Sigue en la estrella. De Control, pon «al comenzar como clon». Debajo, «ir a x: y:» con «número aleatorio entre -200 y 200» en la x y 150 en la y. Luego «mostrar». Como en Atrapa la manzana PRO, «repetir hasta que» con «… o …»: «¿tocando Cohete?» o «¿tocando borde?». Dentro, «cambiar y por -4».',
+      hint: { category: 'control' },
+      add: [
+        cloneStartBlock('clone-start'), xyBlock('top', randomBlock('random-x', '-200', '200'), '150'), showBlock('show'),
+        untilBlock('fall', orBlock('either', touchingBlock('touch-rocket', 'Cohete'), touchingBlock('touch-edge', 'borde'))),
+        changeYBlock('drop', '-4', 'fall'),
+      ],
+      newBlockId: 'clone-start',
+      stage: {
+        scene: 'still', hidden: [0], clones: [{ sprite: 0, motion: 'fall' }], monitors: [{ name: 'puntos', value: '0' }],
+        badge: '⭐ ⬇ ⭐ ⬇', label: 'Muchas estrellas caen desde arriba',
+        see: '¡Llueven estrellas! Cada copia cae desde un sitio distinto.',
+      },
+    },
+    {
+      tab: { icon: '💨', label: 'Atrapa' },
+      title: 'Suma 1 y «eliminar este clon»',
+      speak: 'Paso 4. Debajo, fuera de «repetir hasta que», pon «si ¿tocando borde? entonces» con «decir ¡Se escapó! durante 1 segundos» y «detener todos» dentro. Debajo del «si», «sumar a puntos 1». Al final, de Control, «eliminar este clon»: la copia desaparece.',
+      hint: { category: 'control' },
+      add: [
+        ifThenBlock('escaped', touchingBlock('touch-edge-2', 'borde')),
+        within(sayBlock('escape', '¡Se escapó!', '1'), 'escaped'), within(stopAt('stop-lost'), 'escaped'),
+        addVarBlock('add', 'puntos', '1'), deleteCloneBlock('delete'),
+      ],
+      newBlockId: 'delete',
+      stage: {
+        scene: 'still', hidden: [0], clones: [{ sprite: 0, motion: 'fall' }], monitors: [{ name: 'puntos', value: '3' }],
+        badge: '🚀 ✅ +1 💨', label: 'El cohete atrapa estrellas y los puntos suben',
+        see: 'Cada estrella que atrapa el cohete suma 1 y desaparece. Si una llega abajo, ¡se acabó!',
+      },
+    },
+    playStep({
+      title: '«al recibir mensaje1»: ¡Has ganado!',
+      speak: 'Paso 5. Haz clic en el cohete. Pon «al recibir mensaje1», de Eventos. Debajo, «decir ¡Has ganado! durante 2 segundos» y «detener todos». ¡A jugar! Pulsa la bandera y mueve el cohete con el ratón. Atrapa todas las estrellas: si una se escapa, pierdes.',
+      hint: { category: 'events' },
+      add: [receiveBlock, ...wonBlocks()],
+      newBlockId: 'receive',
+      stage: {
+        scene: 'still', hidden: [0], bubbles: [{ sprite: 1, text: '¡Has ganado!' }], monitors: [{ name: 'puntos', value: '15' }],
+        badge: '🎮 ⭐ x15', label: 'Las 15 estrellas atrapadas: el cohete dice ¡Has ganado!',
+        see: `Atrapa las 15 estrellas sin que se escape ninguna. ${earnStars}`,
+      },
+    }),
+  ],
+  stars: ['Lo he construido', '¡Atrapo las 15 estrellas!', 'Reto: cambia 15 por 25 en «repetir»'],
+};
+
+const pongGuide: LessonGuide = {
+  steps: [
+    {
+      tab: { icon: '🖌️', label: 'Suelo rojo' },
+      title: 'Pinta el suelo rojo; elige la pelota y la paleta',
+      speak: 'Paso 1. Es como No toques el borde, pero con pelota y paleta. Abajo a la derecha, haz clic en «Escenario». Arriba, pulsa la pestaña «Fondos». Elige el «Rectángulo», pon el «Relleno» rojo y pinta una raya roja por todo el borde de abajo: el suelo. Luego pulsa «Elige un objeto» y elige Ball. En la casilla «Objeto», llámala Pelota. Elige Paddle y llámala Paleta.',
+      hint: { icon: '🖌️', text: 'Escenario, pestaña Fondos' },
+      add: [],
+      stage: {
+        scene: 'still', painted: 'floor', label: 'La pelota y la paleta; abajo, una raya roja',
+        see: 'Una raya roja abajo: el suelo. Encima, la pelota y la paleta.',
+      },
+    },
+    {
+      tab: { icon: '🏓', label: 'Paleta' },
+      title: 'La paleta, abajo, va con las flechas',
+      speak: 'Paso 2. Haz clic en la paleta. Pon la bandera e «ir a x: 0 y: -150»: abajo del todo. Como en Teclas mágicas, pon «al presionar tecla flecha derecha», «apuntar en dirección 90» y «mover 20 pasos». Haz lo mismo con flecha izquierda y -90.',
+      hint: { category: 'events' },
+      add: [
+        flagBlock, { ...gotoBlock('0', '-150'), id: 'goto-paleta' },
+        ...steerScript('derecha', '90', '20'), ...steerScript('izquierda', '-90', '20'),
+      ],
+      newBlockId: 'key-derecha',
+      stage: {
+        scene: 'still', painted: 'floor', badge: '⬅ 🏓 ➡', label: 'La paleta abajo; va a los lados con las flechas',
+        see: 'Pulsa 🏁 y las flechas: la paleta va a un lado y a otro.',
+      },
+    },
+    {
+      tab: { icon: '⚽', label: 'Pelota' },
+      title: 'La pelota: vidas, puntos y a rebotar',
+      speak: 'Paso 3. Haz clic en la pelota. Ve a Variables y, con «Crear una variable», crea vidas y luego puntos. Pon la bandera, «dar a vidas el valor 3» y «dar a puntos el valor 0». Debajo, «ir a x: 0 y: 100» y «apuntar en dirección 150». Como en No toques el borde, «por siempre» con «mover 6 pasos» y «rebotar si toca un borde» dentro.',
+      hint: { category: 'variables' },
+      add: [
+        flagAt('flag-pelota'), setVarBlock('set-lives', 'vidas', '3'), setVarBlock('set-points', 'puntos', '0'),
+        { ...gotoBlock('0', '100'), id: 'goto-pelota' }, pointBlock('aim', '150'),
+        foreverBlock(), moveBlock('move', '6', 'forever'), within(bounceBlock('bounce'), 'forever'),
+      ],
+      newBlockId: 'set-lives',
+      stage: {
+        scene: 'bounce', painted: 'floor', monitors: [{ name: 'vidas', value: '3' }, { name: 'puntos', value: '0' }],
+        badge: '⚽ ↔', label: 'La pelota rebota por el escenario',
+        see: 'Pulsa 🏁: la pelota rebota en los bordes… ¡y también en el suelo!',
+      },
+    },
+    {
+      tab: { icon: '🎲', label: 'Rebota' },
+      title: 'Si toca la paleta: dirección al azar y +1',
+      speak: 'Paso 4. Mete «si entonces» dentro de «por siempre», con «¿tocando Paleta?» en su hueco. Dentro, «apuntar en dirección». Ve a Operadores y mete «número aleatorio entre» en su hueco: escribe -45 y 45. Debajo, «sumar a puntos 1» y «mover 15 pasos»: así la pelota se aleja de la paleta.',
+      hint: { category: 'operators' },
+      add: [
+        within(ifThenBlock('hit', touchingBlock('touch-paddle', 'Paleta')), 'forever'),
+        { id: 'bounce-off', shape: 'stack', category: 'motion', parts: ['apuntar en dirección', slotOf(randomBlock('random-dir', '-45', '45'), '90')], inside: 'hit' },
+        within(addVarBlock('add', 'puntos', '1'), 'hit'), moveBlock('away', '15', 'hit'),
+      ],
+      newBlockId: 'random-dir',
+      stage: {
+        scene: 'rally', painted: 'floor', monitors: [{ name: 'vidas', value: '3' }, { name: 'puntos', value: '1' }],
+        badge: '🏓 ✅ +1', label: 'La pelota baja hasta la paleta y vuelve a subir',
+        see: 'Si la pelota toca la paleta, sale hacia arriba y sumas 1 punto.',
+      },
+    },
+    {
+      tab: { icon: '❤️', label: 'Vidas' },
+      title: 'El suelo rojo quita vidas; «… < …» para perder',
+      speak: 'Paso 5. Otro «si» dentro de «por siempre», con «¿tocando el color?». Haz clic en su color, pulsa el cuentagotas y toca el suelo rojo. Dentro, «sumar a vidas -1», «ir a x: 0 y: 100» y «esperar 1 segundos». Debajo, otro «si». Ve a Operadores y mete «… < …» en su hueco. A la izquierda, el bloque redondo vidas, de Variables; a la derecha, 1. Dentro, «decir ¡Has perdido! durante 2 segundos» y «detener todos».',
+      hint: { category: 'control' },
+      add: [
+        within(ifThenBlock('floor', colourBlock('floor-colour', '🟥', 'rojo')), 'forever'),
+        within(addVarBlock('lose-life', 'vidas', '-1'), 'floor'), within({ ...gotoBlock('0', '100'), id: 'restart' }, 'floor'),
+        within(waitBlock('wait', '1'), 'floor'),
+        within(ifThenBlock('no-lives', compareBlock('lives-left', varBlock('lives', 'vidas'), '<', '1')), 'forever'),
+        within(sayBlock('lost', '¡Has perdido!'), 'no-lives'), within(stopAt('stop-lost'), 'no-lives'),
+      ],
+      newBlockId: 'floor',
+      stage: {
+        scene: 'still', painted: 'floor', monitors: [{ name: 'vidas', value: '2' }, { name: 'puntos', value: '3' }],
+        badge: '🟥 ➜ ❤️ -1', label: 'La pelota toca el suelo rojo y se pierde una vida',
+        see: 'Si la pelota toca el suelo rojo, pierdes una vida. Con 0 vidas, ¡has perdido!',
+      },
+    },
+    playStep({
+      title: '«… > …» para ganar y ¡a jugar!',
+      speak: 'Paso 6. El último «si», dentro de «por siempre», con «… > …»: a la izquierda, puntos; a la derecha, 9. Dentro, «decir ¡Has ganado! durante 2 segundos» y «detener todos». ¡A jugar! Pulsa la bandera y haz clic en el escenario. Mueve la paleta con las flechas: que la pelota no toque el suelo rojo. ¿Llegas a 10 puntos?',
+      hint: { category: 'control' },
+      add: [
+        within(ifThenBlock('win', compareBlock('enough', varBlock('points', 'puntos'), '>', '9')), 'forever'),
+        ...wonBlocks('win'),
+      ],
+      newBlockId: 'win',
+      stage: {
+        scene: 'rally', painted: 'floor', monitors: [{ name: 'vidas', value: '3' }, { name: 'puntos', value: '10' }],
+        badge: '🎮 🏆 10', label: 'La pelota rebota en la paleta una y otra vez',
+        see: `Llega a 10 puntos antes de perder las 3 vidas. ${earnStars}`,
+      },
+    }),
+  ],
+  stars: ['Lo he construido', '¡Llego a 10 puntos!', 'Reto: cambia 6 por 8: ¡la pelota va más rápido!'],
+};
+
+const dinoGuide: LessonGuide = {
+  steps: [
+    {
+      tab: { icon: '🦖', label: 'Dinosaurio' },
+      title: 'El desierto, el dinosaurio y las rocas',
+      speak: 'Paso 1. Es como Salta la roca, pero con un dinosaurio. Pulsa «Elige un fondo» y elige Desert. Pulsa «Elige un objeto» y elige Dinosaur4. En la casilla «Objeto», llámalo Dinosaurio. Elige Rocks y llámalas Rocas. Haz clic en el dinosaurio. Pon la bandera, «fijar tamaño al 50 %» e «ir a x: -150 y: -100».',
+      hint: { category: 'motion' },
+      add: [flagBlock, setSizeBlock('size', '50'), gotoBlock('-150', '-100')],
+      newBlockId: 'goto',
+      stage: {
+        scene: 'left', label: 'El dinosaurio a la izquierda, en el desierto',
+        see: 'Pulsa 🏁: el dinosaurio se hace pequeño y se pone a la izquierda.',
+      },
+    },
+    {
+      tab: { icon: '🪂', label: 'Gravedad' },
+      title: 'Salta con gravedad: «velocidad y»',
+      speak: 'Paso 2. Sigue en el dinosaurio. Ve a Variables, pulsa «Crear una variable» y escribe velocidad y. Pon «al presionar tecla espacio» y «dar a velocidad y el valor 12». Debajo, «repetir 25». Dentro, «cambiar y por» y mete en su hueco el bloque redondo velocidad y. Debajo, «sumar a velocidad y -1». Sube rápido, cada vez más despacio, y vuelve a bajar: ¡eso es la gravedad!',
+      hint: { category: 'variables' },
+      add: [
+        spaceKeyBlock('key'), setVarBlock('set', 'velocidad y', '12'), repeatBlock('25'),
+        within(changeYBy('rise', varBlock('vy', 'velocidad y')), 'repeat'), within(addVarBlock('gravity', 'velocidad y', '-1'), 'repeat'),
+      ],
+      newBlockId: 'vy',
+      stage: {
+        scene: 'jump', hidden: [1], monitors: [{ name: 'velocidad y', value: '5' }], badge: '⬆ 12 … ⬇',
+        label: 'El dinosaurio salta: sube rápido y baja',
+        see: 'Pulsa la barra espaciadora: sube, va más despacio arriba y vuelve a bajar. ¡Gravedad!',
+      },
+    },
+    {
+      tab: { icon: '🪨', label: 'Rocas' },
+      title: 'En las rocas: 10 copias, de vez en cuando',
+      speak: 'Paso 3. Haz clic en las rocas. Pon la bandera, «fijar tamaño al 50 %» y «esconder». Debajo, «repetir 10». Dentro, «esperar 1 segundos» y mete en su hueco «número aleatorio entre 1 y 3», de Operadores. Debajo, de Control, «crear clon de mí mismo». Fuera de «repetir», «esperar 3 segundos» y «enviar mensaje1», de Eventos.',
+      hint: { category: 'control' },
+      add: [
+        flagAt('flag-rocas'), setSizeBlock('size-rocas', '50'), hideBlock('hide'), { ...repeatBlock('10'), id: 'repeat-rocas' },
+        within(waitFor('wait-random', randomBlock('random-wait', '1', '3')), 'repeat-rocas'), within(cloneBlock('clone'), 'repeat-rocas'),
+        waitBlock('wait-end', '3'), broadcastBlock,
+      ],
+      newBlockId: 'clone',
+      stage: {
+        scene: 'still', hidden: [1], badge: '🪨 x10', label: 'Las rocas se esconden y hacen copias',
+        see: 'Las rocas se esconden y hacen 10 copias, de vez en cuando. Aún no se mueven.',
+      },
+    },
+    {
+      tab: { icon: '⬅', label: 'Vienen' },
+      title: 'Cada copia viene con «deslizar»',
+      speak: 'Paso 4. Sigue en las rocas. Pon «al comenzar como clon», de Control. Debajo, «ir a x: 240 y: -120»: a la derecha. Luego «mostrar». Ve a Movimiento y engancha «deslizar en 2 segs a x: -240 y: -120»: la roca cruza hasta la izquierda. Al final, «eliminar este clon».',
+      hint: { category: 'motion' },
+      add: [
+        cloneStartBlock('clone-start'), { ...gotoBlock('240', '-120'), id: 'goto-rocas' }, showBlock('show'),
+        glideBlock('glide', '2', '-240', '-120'), deleteCloneBlock('delete'),
+      ],
+      newBlockId: 'glide',
+      stage: {
+        scene: 'jump', badge: '🪨 ⬅', label: 'Las rocas vienen de la derecha y el dinosaurio salta por encima',
+        see: 'Las rocas vienen de la derecha, una a una. ¡Sáltalas!',
+      },
+    },
+    {
+      tab: { icon: '💥', label: '¡Ay!' },
+      title: '«esperar hasta que ¿tocando Rocas?»',
+      speak: 'Paso 5. Haz clic en el dinosaurio. Pon otra bandera y «esperar hasta que», de Control. Mete «¿tocando Rocas?», de Sensores, en su hueco. Debajo, «decir ¡Ay! durante 1 segundos» y «detener todos»: si una roca te toca, pierdes.',
+      hint: { category: 'control' },
+      add: [flagAt('flag-ay'), waitUntilBlock('until', touchingBlock('touch-rocks', 'Rocas')), sayBlock('ay', '¡Ay!', '1'), stopAt('stop-lost')],
+      newBlockId: 'until',
+      stage: {
+        scene: 'still', bubbles: [{ sprite: 0, text: '¡Ay!' }], badge: '🪨 ✅ ¡Ay!',
+        label: 'Una roca toca al dinosaurio, que dice ¡Ay!',
+        see: 'Si una roca toca al dinosaurio: «¡Ay!» y todo se para.',
+      },
+    },
+    playStep({
+      title: '«al recibir mensaje1»: ¡Has ganado!',
+      speak: 'Paso 6. Sigue en el dinosaurio. Pon «al recibir mensaje1», de Eventos, y debajo «decir ¡Has ganado! durante 2 segundos» y «detener todos». ¡A jugar! Pulsa la bandera, haz clic en el escenario y salta con la barra espaciadora. ¿Saltas las 10 rocas?',
+      hint: { category: 'events' },
+      add: [receiveBlock, ...wonBlocks()],
+      newBlockId: 'receive',
+      stage: {
+        scene: 'jump', badge: '🎮 ¡salta!', label: 'El dinosaurio salta las rocas que vienen',
+        see: `Salta las 10 rocas sin que te toque ninguna. ${earnStars}`,
+      },
+    }),
+  ],
+  stars: ['Lo he construido', '¡Salto las 10 rocas!', 'Reto: cambia 2 por 1.5 en «deslizar»: ¡vienen más rápido!'],
+};
+
+const shipsGuide: LessonGuide = {
+  steps: [
+    {
+      tab: { icon: '🚀', label: 'Cohete' },
+      title: 'El espacio, el cohete, el robot y el rayo',
+      speak: 'Paso 1. Como en Lluvia de estrellas, hay un cohete y cosas que caen, pero ahora disparas. Pulsa «Elige un fondo» y elige Space. Pulsa «Elige un objeto» y elige Rocketship. En la casilla «Objeto», llámalo Cohete. Elige Robot y llámalo Robot. Elige Lightning y llámalo Rayo. Haz clic en el cohete. Pon la bandera, «fijar tamaño al 50 %» e «ir a x: 0 y: -130».',
+      hint: { category: 'motion' },
+      add: [flagBlock, setSizeBlock('size', '50'), gotoBlock('0', '-130')],
+      newBlockId: 'goto',
+      stage: {
+        scene: 'still', label: 'El cohete, el robot y el rayo en el espacio',
+        see: 'Pulsa 🏁: el cohete se hace pequeño y se pone abajo.',
+      },
+    },
+    {
+      tab: { icon: '⬅', label: 'Mover' },
+      title: '«¿tecla presionada?» y «cambiar x»',
+      speak: 'Paso 2. Sigue en el cohete. Engancha «por siempre» y mete dentro «si entonces». Ve a Sensores y mete «¿tecla espacio presionada?» en su hueco; en el menú, elige flecha derecha. Dentro, de Movimiento, «cambiar x por 8». Haz otro «si» igual con flecha izquierda y -8.',
+      hint: { category: 'motion' },
+      add: [
+        foreverBlock(),
+        within(ifThenBlock('right', keyPressedBlock('right-key', 'flecha derecha')), 'forever'), within(changeXBlock('right-x', '8'), 'right'),
+        within(ifThenBlock('left', keyPressedBlock('left-key', 'flecha izquierda')), 'forever'), within(changeXBlock('left-x', '-8'), 'left'),
+      ],
+      newBlockId: 'right-x',
+      stage: {
+        scene: 'walk', badge: '⬅ 🚀 ➡', label: 'El cohete va a los lados con las flechas',
+        see: 'Mientras pulsas una flecha, el cohete se mueve. ¡Sin parar, más suave!',
+      },
+    },
+    {
+      tab: { icon: '⚡', label: 'Disparar' },
+      title: 'Espacio crea un clon del rayo, que sube',
+      speak: 'Paso 3. ¡A disparar! En el cohete, mete otro «si» en «por siempre», con «¿tecla espacio presionada?». Dentro, «crear clon de», de Control, con Rayo en el menú, y «esperar 0.3 segundos». Ahora haz clic en el rayo. Pon la bandera, «fijar tamaño al 50 %» y «esconder». Luego pon «al comenzar como clon», «ir a posición aleatoria» con Cohete en el menú, «mostrar» y «repetir 25» con «cambiar y por 15» dentro. Al final, «eliminar este clon».',
+      hint: { category: 'control' },
+      add: [
+        within(ifThenBlock('fire', keyPressedBlock('fire-key', 'espacio')), 'forever'),
+        within(cloneBlock('shoot', 'Rayo'), 'fire'), within(waitBlock('reload', '0.3'), 'fire'),
+        flagAt('flag-rayo'), setSizeBlock('size-rayo', '50'), hideBlock('hide-rayo'),
+        cloneStartBlock('start-rayo'), goToBlock('to-rocket', 'Cohete'), showBlock('show-rayo'),
+        { ...repeatBlock('25'), id: 'repeat-rayo' }, changeYBlock('up', '15', 'repeat-rayo'), deleteCloneBlock('delete-rayo'),
+      ],
+      newBlockId: 'shoot',
+      stage: {
+        scene: 'still', hidden: [2], clones: [{ sprite: 2, motion: 'rise' }], badge: '⚡ ⬆',
+        label: 'El cohete dispara rayos hacia arriba',
+        see: 'Pulsa la barra espaciadora: ¡salen rayos del cohete!',
+      },
+    },
+    {
+      tab: { icon: '🤖', label: 'Robots' },
+      title: 'En el robot: puntos y 10 copias',
+      speak: 'Paso 4. Haz clic en el robot. Ve a Variables, pulsa «Crear una variable» y escribe puntos. Pon la bandera, «fijar tamaño al 50 %», «dar a puntos el valor 0» y «esconder». Debajo, «repetir 10» con «crear clon de mí mismo» y «esperar 2 segundos» dentro.',
+      hint: { category: 'control' },
+      add: [
+        flagAt('flag-robot'), setSizeBlock('size-robot', '50'), setVarBlock('set', 'puntos', '0'), hideBlock('hide-robot'),
+        { ...repeatBlock('10'), id: 'repeat-robot' }, within(cloneBlock('clone-robot'), 'repeat-robot'), within(waitBlock('wait-robot', '2'), 'repeat-robot'),
+      ],
+      newBlockId: 'clone-robot',
+      stage: {
+        scene: 'still', hidden: [1, 2], monitors: [{ name: 'puntos', value: '0' }], badge: '🤖 x10',
+        label: 'El robot se esconde y hace copias',
+        see: 'El robot se esconde y hace una copia cada 2 segundos. Aún no se mueven.',
+      },
+    },
+    {
+      tab: { icon: '🎯', label: '¡Tocado!' },
+      title: 'Cada robot baja: si le da un rayo, +1',
+      speak: 'Paso 5. Sigue en el robot. Pon «al comenzar como clon». Debajo, «ir a x: y:» con «número aleatorio entre -200 y 200» en la x y 120 en la y, y «mostrar». Como en Lluvia de estrellas, «repetir hasta que» con «¿tocando Rayo?» o «¿tocando borde?», y dentro «cambiar y por -2». Debajo, «si entonces, si no» con «¿tocando Rayo?». Arriba, «sumar a puntos 1». En «si no», «decir ¡Nos invaden! durante 1 segundos» y «detener todos». Al final, «eliminar este clon».',
+      hint: { category: 'control' },
+      add: [
+        cloneStartBlock('start-robot'), xyBlock('top', randomBlock('random-x', '-200', '200'), '120'), showBlock('show-robot'),
+        untilBlock('fall', orBlock('either', touchingBlock('touch-ray', 'Rayo'), touchingBlock('touch-edge', 'borde'))),
+        changeYBlock('down', '-2', 'fall'),
+        ifElseBlock('hit', touchingBlock('touch-ray-2', 'Rayo')), within(addVarBlock('add', 'puntos', '1'), 'hit'),
+        within(sayBlock('invaded', '¡Nos invaden!', '1'), 'hit', 'else'), within(stopAt('stop-lost'), 'hit', 'else'),
+        deleteCloneBlock('delete-robot'),
+      ],
+      newBlockId: 'hit',
+      stage: {
+        scene: 'still', hidden: [1, 2], clones: [{ sprite: 1, motion: 'fall' }, { sprite: 2, motion: 'rise', count: 2 }],
+        monitors: [{ name: 'puntos', value: '2' }], badge: '⚡ ➜ 🤖 +1',
+        label: 'Los robots bajan y los rayos suben a por ellos',
+        see: 'Los robots bajan despacio. Si les da un rayo, sumas 1. Si uno llega abajo, ¡nos invaden!',
+      },
+    },
+    playStep({
+      title: '«esperar hasta que (puntos) > 9» y ¡a jugar!',
+      speak: 'Paso 6. Haz clic en el cohete. Pon otra bandera y «esperar hasta que». Ve a Operadores y mete «… > …» en su hueco: a la izquierda, puntos; a la derecha, 9. Debajo, «decir ¡Has ganado! durante 2 segundos» y «detener todos». ¡A jugar! Pulsa la bandera y haz clic en el escenario. Muévete con las flechas y dispara con la barra espaciadora. ¿Paras a los 10 robots?',
+      hint: { category: 'control' },
+      add: [
+        flagAt('flag-win'), waitUntilBlock('until-win', compareBlock('enough', varBlock('points', 'puntos'), '>', '9')),
+        ...wonBlocks(),
+      ],
+      newBlockId: 'until-win',
+      stage: {
+        scene: 'still', hidden: [1, 2], clones: [{ sprite: 1, motion: 'fall' }, { sprite: 2, motion: 'rise', count: 2 }],
+        monitors: [{ name: 'puntos', value: '10' }], badge: '🎮 🤖 x10',
+        label: 'El cohete dispara a los robots que bajan',
+        see: `Para a los 10 robots antes de que lleguen abajo. ${earnStars}`,
+      },
+    }),
+  ],
+  stars: ['Lo he construido', '¡Paro a los 10 robots!', 'Reto: cambia -2 por -3: ¡bajan más rápido!'],
+};
+
+/** «si (respuesta) = <answer> entonces» with «¡Bien!» + 1 point, or «¡Era <answer>!». */
+const checkAnswer = (n: string, answer: string): ScriptBlock[] => [
+  ifElseBlock(`check-${n}`, compareBlock(`same-${n}`, answerBlock(`answer-${n}`), '=', answer)),
+  within(sayBlock(`right-${n}`, '¡Bien!', '1'), `check-${n}`), within(addVarBlock(`add-${n}`, 'puntos', '1'), `check-${n}`),
+  within(sayBlock(`wrong-${n}`, `¡Era ${answer}!`, '1'), `check-${n}`, 'else'),
+];
+const quizGuide: LessonGuide = {
+  steps: [
+    {
+      tab: { icon: '❓', label: 'Preguntar' },
+      title: 'Puntos a 0 y «preguntar y esperar»',
+      speak: 'Paso 1. El gato te hace preguntas y cuenta puntos, como en Explota globos. Ve a Variables, pulsa «Crear una variable» y escribe puntos. Pon la bandera y «dar a puntos el valor 0». Ve a Sensores, el color azul clarito, y engancha «preguntar y esperar». Escribe dentro: ¿Cuánto es 2 + 2?',
+      hint: { category: 'sensing' },
+      add: [flagBlock, setVarBlock('set', 'puntos', '0'), askBlock('ask-1', '¿Cuánto es 2 + 2?')],
+      newBlockId: 'ask-1',
+      stage: {
+        scene: 'still', bubbles: [{ sprite: 0, text: '¿Cuánto es 2 + 2?' }], ask: '4', monitors: [{ name: 'puntos', value: '0' }],
+        label: 'El gato pregunta; abajo hay una caja para escribir',
+        see: 'Pulsa 🏁: el gato pregunta y abajo sale una caja. Escribe y pulsa ✔.',
+      },
+    },
+    {
+      tab: { icon: '✅', label: '¿Bien?' },
+      title: '«si (respuesta) = 4 entonces … si no»',
+      speak: 'Paso 2. Como en Pez hambriento, engancha «si entonces, si no», de Control. Ve a Operadores y mete «… = …» en su hueco. A la izquierda, mete «respuesta», de Sensores; a la derecha, escribe 4. Arriba: «decir ¡Bien! durante 1 segundos» y «sumar a puntos 1». En «si no»: «decir ¡Era 4! durante 1 segundos».',
+      hint: { category: 'control' },
+      add: checkAnswer('1', '4'),
+      newBlockId: 'check-1',
+      stage: {
+        scene: 'still', bubbles: [{ sprite: 0, text: '¡Bien!' }], monitors: [{ name: 'puntos', value: '1' }], badge: '4 = 4 ✅',
+        label: 'Escribes 4 y el gato dice ¡Bien!',
+        see: 'Si escribes 4, el gato dice «¡Bien!» y sumas 1. Si no, te dice la buena.',
+      },
+    },
+    {
+      tab: { icon: '☁️', label: 'Otra' },
+      title: 'Una segunda pregunta, igual',
+      speak: 'Paso 3. Otra pregunta. Engancha otro «preguntar y esperar» y escribe: ¿De qué color es el cielo? Debajo, otro «si entonces, si no» igual que el del paso 2, pero con azul en vez de 4. Truco: clic derecho en el primer «si» y «Duplicar».',
+      hint: { category: 'sensing' },
+      add: [askBlock('ask-2', '¿De qué color es el cielo?'), ...checkAnswer('2', 'azul')],
+      newBlockId: 'ask-2',
+      stage: {
+        scene: 'still', bubbles: [{ sprite: 0, text: '¿De qué color es el cielo?' }], ask: 'azul',
+        monitors: [{ name: 'puntos', value: '1' }], label: 'El gato hace la segunda pregunta',
+        see: 'Después de la primera, el gato hace otra pregunta.',
+      },
+    },
+    {
+      tab: { icon: '🏆', label: '¿Ganas?' },
+      title: '«si (puntos) > 1»: ¡las dos bien!',
+      speak: 'Paso 4. ¿Las dos bien? Engancha otro «si entonces, si no». Mete «… > …», de Operadores, en su hueco: a la izquierda, puntos; a la derecha, 1. Arriba, «decir ¡Has ganado! durante 2 segundos». En «si no», «decir ¡Otra vez! durante 2 segundos».',
+      hint: { category: 'control' },
+      add: [
+        ifElseBlock('result', compareBlock('enough', varBlock('points', 'puntos'), '>', '1')),
+        within(sayBlock('won', '¡Has ganado!'), 'result'), within(sayBlock('again', '¡Otra vez!'), 'result', 'else'),
+      ],
+      newBlockId: 'result',
+      stage: {
+        scene: 'still', bubbles: [{ sprite: 0, text: '¡Has ganado!' }], monitors: [{ name: 'puntos', value: '2' }],
+        badge: '🏆 2 > 1', label: 'Con las dos bien, el gato dice ¡Has ganado!',
+        see: 'Con las dos bien, ¡has ganado! Si no, el gato dice «¡Otra vez!».',
+      },
+    },
+    {
+      tab: { icon: '📋', label: 'Tu pregunta' },
+      title: 'Tu propia pregunta, en una lista',
+      speak: 'Paso 5. ¡Ahora tu propia pregunta! Ve a Variables y pulsa «Crear una lista». Escribe preguntas y pulsa «Aceptar». Engancha otro «preguntar y esperar» y escribe: Escribe una pregunta nueva. Debajo, «añadir cosa a preguntas» y mete «respuesta» en el hueco de cosa. Al final, «decir ¡Apuntada en tu lista! durante 2 segundos».',
+      hint: { category: 'variables' },
+      add: [
+        askBlock('ask-new', 'Escribe una pregunta nueva'), listAddBlock('remember', answerBlock('answer-new'), 'preguntas'),
+        sayBlock('saved', '¡Apuntada en tu lista!'),
+      ],
+      newBlockId: 'remember',
+      stage: {
+        scene: 'still', bubbles: [{ sprite: 0, text: 'Escribe una pregunta nueva' }], ask: '¿Cuántas patas tiene un gato?',
+        list: { name: 'preguntas', items: ['¿Cuántas patas tiene un gato?'] },
+        label: 'Escribes una pregunta y se apunta en la lista preguntas',
+        see: 'Lo que escribes se apunta en la lista «preguntas». ¡Ya es tuya!',
+      },
+    },
+    playStep({
+      title: 'Juego: ¡contesta y escribe!',
+      speak: 'Paso 6. ¡A jugar! Pulsa la bandera y contesta las preguntas del gato: escribe abajo y pulsa ✔. Al final, escribe tu propia pregunta: se apunta en tu lista. ¿Aciertas las dos?',
+      hint: { icon: '⌨️', text: 'Escribe abajo, en el escenario' },
+      add: [],
+      stage: {
+        scene: 'still', bubbles: [{ sprite: 0, text: '¿Cuánto es 2 + 2?' }], ask: '4',
+        list: { name: 'preguntas', items: ['¿Cuántas patas tiene un gato?', '¿Qué come el loro?'] },
+        monitors: [{ name: 'puntos', value: '0' }], badge: '🎮 ❓',
+        label: 'El gato pregunta y la lista guarda tus preguntas',
+        see: `Acierta las dos preguntas y apunta una tuya. ${earnStars}`,
+      },
+    }),
+  ],
+  stars: ['Lo he construido', '¡Acierto las dos preguntas!', 'Reto: añade una tercera pregunta al quiz'],
+};
+
+const levelsGuide: LessonGuide = {
+  steps: [
+    {
+      tab: { icon: '🌀', label: 'Laberinto' },
+      title: 'Abre tu Laberinto y vacía la meta verde',
+      speak: 'Paso 1. Empieza con tu Laberinto: ábrelo con el menú «Archivo», «Cargar desde tu ordenador». ¿No lo guardaste? Hazlo otra vez con la lección Laberinto. En el «si» de la meta verde, quita «decir ¡He ganado!» y «detener todos»: arrástralos a los bloques de la izquierda y se borran.',
+      hint: { category: 'control' },
+      add: [
+        flagBlock, setSizeBlock('size', '40'), mazeStart('goto'), foreverBlock(),
+        ifBlock('wall', colourBlock('wall-colour', '🟦', 'azul'), 'forever'), within(mazeStart('restart'), 'wall'),
+        ifBlock('goal', colourBlock('goal-colour', '🟩', 'verde'), 'forever'),
+        ...steerScript('derecha', '90', '5'), ...steerScript('izquierda', '-90', '5'),
+        ...steerScript('arriba', '0', '5'), ...steerScript('abajo', '180', '5'),
+      ],
+      newBlockId: 'goal',
+      stage: {
+        scene: 'arrows', painted: 'maze', badge: '🦇 nivel 1', label: 'El murciélago en el laberinto de paredes azules',
+        see: 'Tu laberinto de siempre. Ahora la meta verde no hace nada: ¡aún!',
+      },
+    },
+    {
+      tab: { icon: '🖌️', label: 'Nivel 2' },
+      title: 'Duplica el fondo: el nivel 2',
+      speak: 'Paso 2. Haz clic en «Escenario» y en la pestaña «Fondos». Haz clic derecho en tu laberinto y elige «duplicar»: aparece fondo2. En fondo2, cambia las paredes de sitio. Borra la meta verde y pinta una meta de color amarillo.',
+      hint: { icon: '🖌️', text: 'Escenario, pestaña Fondos' },
+      add: [],
+      stage: {
+        scene: 'still', painted: 'maze2', label: 'El nivel 2: otras paredes y una meta amarilla',
+        see: 'fondo2 es el nivel 2: otras paredes y una meta amarilla.',
+      },
+    },
+    {
+      tab: { icon: '🧩', label: 'Mi bloque' },
+      title: 'Inventa el bloque «siguiente nivel»',
+      speak: 'Paso 3. Haz clic en el murciélago. Ve a Mis bloques, el color rosa, y pulsa «Crear un bloque». Escribe siguiente nivel y pulsa «Aceptar». Aparece «definir siguiente nivel». Debajo, como en Cambio de escenario, «cambiar fondo a fondo2», de Apariencia. Luego «ir a x: -190 y: -130»: de vuelta a la salida.',
+      hint: { category: 'myblocks' },
+      add: [defineBlock('define', 'siguiente nivel'), backdropBlock('level-2', 'fondo2'), mazeStart('restart-2')],
+      newBlockId: 'define',
+      stage: {
+        scene: 'left', painted: 'maze2', badge: '🧩 ✨', label: 'El murciélago en la salida del nivel 2',
+        see: '«siguiente nivel» cambia al fondo2 y lleva al murciélago a la salida.',
+      },
+    },
+    {
+      tab: { icon: '🟩', label: 'Úsalo' },
+      title: 'La meta verde llama a «siguiente nivel»',
+      speak: 'Paso 4. Arrastra tu bloque nuevo «siguiente nivel», de Mis bloques, dentro del «si» de la meta verde. Pon otra bandera y, debajo, «cambiar fondo a fondo1»: así siempre empiezas en el nivel 1.',
+      hint: { category: 'myblocks' },
+      add: [within(callBlock('next', 'siguiente nivel'), 'goal'), flagAt('flag-level'), backdropBlock('level-1', 'fondo1')],
+      newBlockId: 'next',
+      stage: {
+        scene: 'still', painted: 'maze', badge: '🟩 ➜ nivel 2', label: 'El murciélago llega a la meta verde y pasa al nivel 2',
+        see: 'Al llegar a la meta verde, ¡pasas al nivel 2!',
+      },
+    },
+    playStep({
+      title: 'La meta amarilla y ¡a jugar!',
+      speak: 'Paso 5. En «Escenario», haz clic en fondo2 para verlo. En el murciélago, mete otro «si entonces» dentro de «por siempre», con «¿tocando el color?». Con el cuentagotas, toca la meta amarilla. Dentro, «decir ¡He ganado! durante 2 segundos» y «detener todos». ¡A jugar! Pulsa la bandera y pasa los dos niveles sin tocar las paredes.',
+      hint: { category: 'control' },
+      add: [
+        ifBlock('win-goal', colourBlock('win-colour', '🟨', 'amarillo'), 'forever'),
+        within(sayBlock('won', '¡He ganado!'), 'win-goal'), within(stopBlock, 'win-goal'),
+      ],
+      newBlockId: 'win-goal',
+      stage: {
+        scene: 'still', painted: 'maze2', bubbles: [{ sprite: 0, text: '¡He ganado!' }], badge: '🟨 ¡meta!',
+        label: 'El murciélago llega a la meta amarilla del nivel 2 y dice ¡He ganado!',
+        see: `Pasa los dos niveles sin tocar las paredes. ${earnStars}`,
+      },
+    }),
+  ],
+  stars: ['Lo he construido', '¡Paso los dos niveles!', 'Reto: pinta un nivel 2 más difícil'],
+};
+
+const parrotGuide: LessonGuide = {
+  steps: [
+    {
+      tab: { icon: '🦜', label: 'Loro' },
+      title: 'El loro y la variable «velocidad y»',
+      speak: 'Paso 1. Es como Salta la roca, pero el loro vuela. Pulsa «Elige un objeto» y elige Parrot. En la casilla «Objeto», llámalo Loro. Ve a Variables, pulsa «Crear una variable» y escribe velocidad y. Pon la bandera, «fijar tamaño al 40 %», «ir a x: -120 y: 0» y «dar a velocidad y el valor 0».',
+      hint: { category: 'variables' },
+      add: [flagBlock, setSizeBlock('size', '40'), gotoBlock('-120', '0'), setVarBlock('set', 'velocidad y', '0')],
+      newBlockId: 'set',
+      stage: {
+        scene: 'left', monitors: [{ name: 'velocidad y', value: '0' }], label: 'El loro pequeño, a la izquierda',
+        see: 'Pulsa 🏁: el loro se hace pequeño y se pone a la izquierda.',
+      },
+    },
+    {
+      tab: { icon: '⬇', label: 'Gravedad' },
+      title: 'La gravedad: el loro cae',
+      speak: 'Paso 2. ¡La gravedad! Engancha «por siempre». Dentro, «sumar a velocidad y -1». Debajo, «cambiar y por» y mete en su hueco el bloque redondo velocidad y. Pulsa la bandera: el loro cae, cada vez más rápido.',
+      hint: { category: 'variables' },
+      add: [
+        foreverBlock(), within(addVarBlock('gravity', 'velocidad y', '-1'), 'forever'),
+        within(changeYBy('fall', varBlock('vy', 'velocidad y')), 'forever'),
+      ],
+      newBlockId: 'vy',
+      stage: {
+        scene: 'still', monitors: [{ name: 'velocidad y', value: '-12' }], badge: '⬇ gravedad',
+        label: 'El loro cae cada vez más rápido', see: 'El loro cae, cada vez más rápido. ¡Hay que aletear!',
+      },
+    },
+    {
+      tab: { icon: '🧩', label: 'Aletear' },
+      title: 'Inventa el bloque «aletear»',
+      speak: 'Paso 3. Inventa un bloque. Ve a Mis bloques y pulsa «Crear un bloque». Escribe aletear y pulsa «Aceptar». Debajo de «definir aletear», «dar a velocidad y el valor 8» y «siguiente disfraz». Luego pon «al presionar tecla espacio» y, debajo, tu bloque «aletear».',
+      hint: { category: 'myblocks' },
+      add: [
+        defineBlock('define', 'aletear'), setVarBlock('flap', 'velocidad y', '8'), costumeBlock('wings'),
+        spaceKeyBlock('key'), callBlock('call', 'aletear'),
+      ],
+      newBlockId: 'define',
+      stage: {
+        scene: 'jump', monitors: [{ name: 'velocidad y', value: '8' }], badge: '🪽 ¡aletea!',
+        label: 'El loro sube al aletear y vuelve a caer', see: 'Pulsa la barra espaciadora: el loro aletea y sube. Luego cae otra vez.',
+      },
+    },
+    {
+      tab: { icon: '🖌️', label: 'Tubo' },
+      title: 'Pinta el tubo y haz copias',
+      speak: 'Paso 4. Pinta el tubo: pon el ratón sobre «Elige un objeto» y pulsa «Pinta», el pincel. Elige el «Rectángulo» verde y pinta un tubo arriba y otro abajo, con un hueco en medio. En la casilla «Objeto», llámalo Tubo. Como en Lluvia de estrellas, haz copias: ve a Variables, pulsa «Crear una variable» y escribe puntos. Pon la bandera, «dar a puntos el valor 0», «esconder» y «por siempre» con «crear clon de mí mismo» y «esperar 2 segundos» dentro.',
+      hint: { category: 'control' },
+      add: [
+        flagAt('flag-tubo'), setVarBlock('set-points', 'puntos', '0'), hideBlock('hide'), foreverBlock('forever-tubo'),
+        within(cloneBlock('clone'), 'forever-tubo'), within(waitBlock('wait', '2'), 'forever-tubo'),
+      ],
+      newBlockId: 'clone',
+      stage: {
+        scene: 'still', painted: 'pipes', monitors: [{ name: 'velocidad y', value: '0' }, { name: 'puntos', value: '0' }],
+        label: 'El loro y un tubo verde con un hueco', see: 'Un tubo verde con un hueco: el loro tiene que pasar por él.',
+      },
+    },
+    {
+      tab: { icon: '⬅', label: 'Vienen' },
+      title: 'Cada tubo viene desde la derecha',
+      speak: 'Paso 5. Sigue en el tubo. Pon «al comenzar como clon». Debajo, «ir a x: 240 y:» con «número aleatorio entre -40 y 40» en la y, y «mostrar». Luego «repetir 80» con «cambiar x por -6» dentro: el tubo cruza hacia la izquierda. Al final, «sumar a puntos 1» y «eliminar este clon».',
+      hint: { category: 'control' },
+      add: [
+        cloneStartBlock('start'), xyBlock('right', '240', randomBlock('random-y', '-40', '40')), showBlock('show'),
+        repeatBlock('80'), within(changeXBlock('slide', '-6'), 'repeat'), addVarBlock('add', 'puntos', '1'), deleteCloneBlock('delete'),
+      ],
+      newBlockId: 'start',
+      stage: {
+        scene: 'still', painted: 'pipes', monitors: [{ name: 'velocidad y', value: '0' }, { name: 'puntos', value: '1' }],
+        badge: '⬅ tubos', label: 'Los tubos vienen de la derecha, uno tras otro',
+        see: 'Cada 2 segundos viene un tubo, más alto o más bajo. Cada tubo que pasa suma 1.',
+      },
+    },
+    playStep({
+      title: '«… o …» para perder, «… > …» para ganar',
+      speak: 'Paso 6. Haz clic en el loro. Dentro de «por siempre», «si entonces» con «… o …»: «¿tocando borde?» o «¿tocando Tubo?». Dentro, «decir ¡Ay! durante 1 segundos» y «detener todos». Debajo, otro «si» con «… > …»: puntos y 9. Dentro, «decir ¡Has ganado! durante 2 segundos» y «detener todos». ¡A jugar! Pulsa la bandera y aletea con la barra espaciadora. ¿Pasas 10 tubos?',
+      hint: { category: 'control' },
+      add: [
+        within(ifThenBlock('crash', orBlock('either', touchingBlock('touch-edge', 'borde'), touchingBlock('touch-pipe', 'Tubo'))), 'forever'),
+        within(sayBlock('ay', '¡Ay!', '1'), 'crash'), within(stopAt('stop-lost'), 'crash'),
+        within(ifThenBlock('win', compareBlock('enough', varBlock('points', 'puntos'), '>', '9')), 'forever'),
+        ...wonBlocks('win'),
+      ],
+      newBlockId: 'crash',
+      stage: {
+        scene: 'jump', painted: 'pipes', monitors: [{ name: 'velocidad y', value: '8' }, { name: 'puntos', value: '10' }],
+        badge: '🎮 🦜', label: 'El loro aletea y pasa por el hueco del tubo',
+        see: `Pasa 10 tubos sin tocarlos ni tocar el borde. ${earnStars}`,
+      },
+    }),
+  ],
+  stars: ['Lo he construido', '¡Paso 10 tubos!', 'Reto: cambia 8 por 10 en «aletear»'],
+};
+
+/** «si ¿tecla flecha … presionada? entonces» + «apuntar en dirección …», inside «por siempre». */
+const turnIf = (key: string, direction: string): ScriptBlock[] => [
+  within(ifThenBlock(`if-${key}`, keyPressedBlock(`key-${key}`, `flecha ${key}`)), 'forever'),
+  within(pointBlock(`point-${key}`, direction), `if-${key}`),
+];
+/** «ir a x: (número aleatorio entre -200 y 200) y: (número aleatorio entre -140 y 140)». */
+const somewhere = (id: string): ScriptBlock =>
+  xyBlock(id, randomBlock(`${id}-x`, '-200', '200'), randomBlock(`${id}-y`, '-140', '140'));
+const snakeGuide: LessonGuide = {
+  steps: [
+    {
+      tab: { icon: '🐍', label: 'Serpiente' },
+      title: 'La serpiente, la manzana y la variable largo',
+      speak: 'Paso 1. Juntas Teclas mágicas, Atrapa la manzana y Explota globos. Pulsa «Elige un objeto» y elige Snake. En la casilla «Objeto», llámala Serpiente. Elige Apple y llámala Manzana. Haz clic en la serpiente. Ve a Variables, pulsa «Crear una variable» y escribe largo. Pon la bandera, «fijar tamaño al 15 %», «ir a x: 0 y: 0», «apuntar en dirección 90» y «dar a largo el valor 3».',
+      hint: { category: 'variables' },
+      add: [flagBlock, setSizeBlock('size', '15'), gotoBlock('0', '0'), pointBlock('aim', '90'), setVarBlock('set', 'largo', '3')],
+      newBlockId: 'set',
+      stage: {
+        scene: 'still', monitors: [{ name: 'largo', value: '3' }], label: 'La serpiente pequeña en el centro y la manzana',
+        see: 'Pulsa 🏁: la serpiente se hace pequeña y va al centro. largo vale 3.',
+      },
+    },
+    {
+      tab: { icon: '⬆', label: 'Flechas' },
+      title: 'Anda sola; las flechas la giran',
+      speak: 'Paso 2. Engancha «por siempre». Dentro, «esperar 0.2 segundos». Luego, como en Teclas mágicas pero con «si»: «si entonces» con «¿tecla espacio presionada?», de Sensores; en el menú, elige flecha derecha. Dentro, «apuntar en dirección 90». Igual con flecha izquierda y -90, arriba y 0, abajo y 180. Debajo, «mover 35 pasos».',
+      hint: { category: 'control' },
+      add: [
+        foreverBlock(), within(waitBlock('tick', '0.2'), 'forever'),
+        ...turnIf('derecha', '90'), ...turnIf('izquierda', '-90'), ...turnIf('arriba', '0'), ...turnIf('abajo', '180'),
+        moveBlock('move', '35', 'forever'),
+      ],
+      newBlockId: 'if-derecha',
+      stage: {
+        scene: 'arrows', monitors: [{ name: 'largo', value: '3' }], badge: '⬆ ⬇ ⬅ ➡',
+        label: 'La serpiente anda a saltitos y gira con las flechas',
+        see: 'La serpiente anda sola, a saltitos. Con las flechas, gira.',
+      },
+    },
+    {
+      tab: { icon: '💥', label: '¡Ay!' },
+      title: '«¿tocando borde?» o «¿tocando el color naranja?»',
+      speak: 'Paso 3. Mete «si entonces» dentro de «por siempre», debajo de «mover». Ve a Operadores y mete «… o …» en su hueco. A la izquierda, «¿tocando borde?». A la derecha, «¿tocando el color?». Haz clic en su color, pulsa el cuentagotas y toca lo naranja de la serpiente. Dentro, «decir ¡Ay! durante 1 segundos» y «detener todos».',
+      hint: { category: 'control' },
+      add: [
+        within(ifThenBlock('crash', orBlock('either', touchingBlock('touch-edge', 'borde'), colourBlock('touch-body', '🟧', 'naranja'))), 'forever'),
+        within(sayBlock('ay', '¡Ay!', '1'), 'crash'), within(stopAt('stop-lost'), 'crash'),
+      ],
+      newBlockId: 'crash',
+      stage: {
+        scene: 'still', bubbles: [{ sprite: 0, text: '¡Ay!' }], monitors: [{ name: 'largo', value: '3' }], badge: '🧱 ¡Ay!',
+        label: 'La serpiente toca el borde y dice ¡Ay!',
+        see: 'Si la serpiente toca el borde, dice «¡Ay!» y todo se para.',
+      },
+    },
+    {
+      tab: { icon: '🟧', label: 'Cuerpo' },
+      title: 'El cuerpo: un clon en cada paso',
+      speak: 'Paso 4. ¡El cuerpo! Sigue en la serpiente. Debajo del «si», dentro de «por siempre», «crear clon de mí mismo». Pon «al comenzar como clon». Debajo, «repetir» y mete en su hueco el bloque redondo largo, de Variables. Dentro, «esperar 0.2 segundos». Al final, «eliminar este clon»: cada trozo dura largo pasos.',
+      hint: { category: 'variables' },
+      add: [
+        within(cloneBlock('clone'), 'forever'), cloneStartBlock('clone-start'),
+        { id: 'body', shape: 'c-block', category: 'control', parts: ['repetir', slotOf(varBlock('length', 'largo'))] },
+        within(waitBlock('body-wait', '0.2'), 'body'), deleteCloneBlock('delete'),
+      ],
+      newBlockId: 'length',
+      stage: {
+        scene: 'still', clones: [{ sprite: 0, motion: 'trail', count: 2 }], monitors: [{ name: 'largo', value: '3' }],
+        badge: '🐍 x3', label: 'La serpiente deja detrás un cuerpo de copias',
+        see: 'Detrás de la cabeza va un cuerpo de copias: tantas como dice largo.',
+      },
+    },
+    {
+      tab: { icon: '🍎', label: 'Manzana' },
+      title: 'La manzana hace crecer la serpiente',
+      speak: 'Paso 5. Haz clic en la manzana. Pon la bandera y «fijar tamaño al 50 %». Debajo, «ir a x: y:» y mete «número aleatorio entre» en los dos huecos: -200 y 200 en la x, -140 y 140 en la y. Luego «por siempre» con «si ¿tocando Serpiente? entonces». Dentro, «sumar a largo 1» y otro «ir a x: y:» igual: clic derecho y «Duplicar».',
+      hint: { category: 'control' },
+      add: [
+        flagAt('flag-manzana'), setSizeBlock('size-manzana', '50'), somewhere('place'), foreverBlock('forever-manzana'),
+        within(ifThenBlock('eaten', touchingBlock('touch-snake', 'Serpiente')), 'forever-manzana'),
+        within(addVarBlock('grow', 'largo', '1'), 'eaten'), within(somewhere('replace'), 'eaten'),
+      ],
+      newBlockId: 'eaten',
+      stage: {
+        scene: 'still', clones: [{ sprite: 0, motion: 'trail', count: 3 }], monitors: [{ name: 'largo', value: '4' }],
+        badge: '🍎 ➜ largo +1', label: 'La serpiente come la manzana y su cuerpo crece',
+        see: 'Cuando la serpiente se come la manzana, largo sube 1 y el cuerpo crece.',
+      },
+    },
+    playStep({
+      title: '«si (largo) > 9» y ¡a jugar!',
+      speak: 'Paso 6. Haz clic en la serpiente. Al final de «por siempre», otro «si» con «… > …»: a la izquierda, largo; a la derecha, 9. Dentro, «decir ¡Has ganado! durante 2 segundos» y «detener todos». ¡A jugar! Pulsa la bandera y haz clic en el escenario. Lleva la serpiente con las flechas hasta las manzanas, sin tocar el borde ni tu cuerpo.',
+      hint: { category: 'control' },
+      add: [
+        within(ifThenBlock('win', compareBlock('long', varBlock('length-2', 'largo'), '>', '9')), 'forever'),
+        ...wonBlocks('win'),
+      ],
+      newBlockId: 'win',
+      stage: {
+        scene: 'still', clones: [{ sprite: 0, motion: 'trail', count: 4 }], monitors: [{ name: 'largo', value: '10' }],
+        badge: '🎮 🐍 10', label: 'Una serpiente larga va a por la manzana',
+        see: `Haz que largo llegue a 10 sin chocar. ${earnStars}`,
+      },
+    }),
+  ],
+  stars: ['Lo he construido', '¡Mi serpiente llega a largo 10!', 'Reto: cambia 0.2 por 0.15 en los dos «esperar»'],
+};
+
 type LessonData = Omit<Lesson, 'number'>;
 
 /** Numbers the lessons of a path 1..N in the order they are listed. */
@@ -1906,6 +2818,7 @@ export const creador: Lesson[] = numbered([
     ],
     assets: ['manzana', 'cuenco'],
     reuses: ['atrapa-la-manzana', 'explota-globos', 'contrarreloj'],
+    guide: appleProGuide,
   },
   {
     id: 'lluvia-de-estrellas', title: 'Lluvia de estrellas', icon: '🌠',
@@ -1917,6 +2830,7 @@ export const creador: Lesson[] = numbered([
     ],
     assets: ['estrella', 'cohete'],
     reuses: ['atrapa-la-manzana', 'explota-globos'],
+    guide: rainGuide,
   },
   {
     id: 'pong', title: 'Pong', icon: '🏓',
@@ -1929,6 +2843,7 @@ export const creador: Lesson[] = numbered([
     ],
     assets: ['pelota', 'paleta'],
     reuses: ['no-toques-el-borde', 'atrapa-al-raton'],
+    guide: pongGuide,
   },
   {
     id: 'dino-corredor', title: 'Dino corredor', icon: '🦖',
@@ -1941,6 +2856,7 @@ export const creador: Lesson[] = numbered([
     ],
     assets: ['dinosaurio', 'rocas', 'desierto'],
     reuses: ['salta-la-roca'],
+    guide: dinoGuide,
   },
   {
     id: 'naves', title: 'Naves espaciales', icon: '🛸',
@@ -1953,6 +2869,7 @@ export const creador: Lesson[] = numbered([
     ],
     assets: ['cohete', 'robot', 'rayo', 'espacio'],
     reuses: ['lluvia-de-estrellas'],
+    guide: shipsGuide,
   },
   {
     id: 'quiz', title: 'Quiz de preguntas', icon: '❓',
@@ -1964,6 +2881,7 @@ export const creador: Lesson[] = numbered([
     ],
     assets: ['gato'],
     reuses: ['explota-globos', 'pez-hambriento'],
+    guide: quizGuide,
   },
   {
     id: 'laberinto-niveles', title: 'Laberinto con niveles', icon: '🏰',
@@ -1975,6 +2893,7 @@ export const creador: Lesson[] = numbered([
     ],
     assets: ['murcielago'],
     reuses: ['laberinto', 'cambio-de-escenario', 'mi-primer-cuento'],
+    guide: levelsGuide,
   },
   {
     id: 'vuela-el-loro', title: 'Flappy loro', icon: '🦜',
@@ -1987,6 +2906,7 @@ export const creador: Lesson[] = numbered([
     ],
     assets: ['loro'],
     reuses: ['salta-la-roca', 'lluvia-de-estrellas', 'contrarreloj'],
+    guide: parrotGuide,
   },
   {
     id: 'snake', title: 'Snake', icon: '🐍',
@@ -1999,5 +2919,6 @@ export const creador: Lesson[] = numbered([
     ],
     assets: ['serpiente', 'manzana'],
     reuses: ['teclas-magicas', 'atrapa-la-manzana', 'explota-globos'],
+    guide: snakeGuide,
   },
 ]);
