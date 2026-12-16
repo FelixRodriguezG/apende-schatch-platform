@@ -33,8 +33,8 @@ const assets = lessonAssets(lesson);
   <SiteHeader
     title={`${lesson.icon} ${lesson.title}`}
     kicker={`Lección ${lesson.number} · ${path.title}`}
-    stars={guide ? '⭐ …' : `⭐ 0 / ${maxStars}`}
-    starsLabel={guide ? 'Cargando estrellas' : `Tienes 0 estrellas de ${maxStars}`}
+    stars="⭐ …"
+    starsLabel="Cargando estrellas"
     back={{ href: mapHref, label: '⬅ Mapa' }}
   >
     <a slot="actions" class="pill scratch" href="https://scratch.mit.edu/projects/editor/" target="_blank" rel="noopener">
@@ -43,7 +43,7 @@ const assets = lessonAssets(lesson);
   </SiteHeader>
 
   {!guide ? (
-    <main class="soon">
+    <main class="soon" data-soon-path-lessons={JSON.stringify(path.lessons.map((l) => l.id))}>
       <span class="soon-icon" aria-hidden="true">{lesson.icon}</span>
       <h2>¡Esta lección está en construcción!</h2>
       <p>{lesson.summary}</p>
@@ -125,8 +125,22 @@ const assets = lessonAssets(lesson);
   import { LAST_LESSON_KEY, lessonStars, mapState, parseProgress, saveStars, STORAGE_KEY, MAX_STARS_PER_LESSON } from '../../lib/progress.ts';
   import { warnIfCannotSave } from '../../lib/storage.ts';
 
-  // Only lessons with a guide (stars to earn) have this root. Without one the
-  // header keeps its server-rendered count: nothing here replaces it.
+  // Lessons without a guide ("en construcción") still show the path's real star total.
+  const soon = document.querySelector<HTMLElement>('[data-soon-path-lessons]');
+  const soonTotal = document.getElementById('total');
+  if (soon && soonTotal) {
+    let raw: string | null = null;
+    try {
+      raw = localStorage.getItem(STORAGE_KEY);
+    } catch {
+      // Storage blocked: count no stars.
+    }
+    const state = mapState(JSON.parse(soon.dataset.soonPathLessons!), parseProgress(raw));
+    soonTotal.textContent = `⭐ ${state.totalStars} / ${state.maxStars}`;
+    soonTotal.setAttribute('aria-label', `Tienes ${state.totalStars} estrellas de ${state.maxStars}`);
+  }
+
+  // Only lessons with a guide (stars to earn) have this root.
   const root = document.querySelector<HTMLElement>('[data-lesson-id]');
   if (root) {
     // Stars cannot be saved here (blocked or full storage): the cat says so once.
