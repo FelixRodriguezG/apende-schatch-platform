@@ -1,4 +1,6 @@
 ---
+import ReadAloud from './ReadAloud.astro';
+
 interface Props {
   title: string;
   /** Initial star counter text; a page script may update #total. */
@@ -12,21 +14,78 @@ const { title, stars, starsLabel, back, kicker } = Astro.props;
 const here = Astro.url.pathname.replace(/\/?$/, '/');
 const onCards = here === '/fichas/';
 const onStructures = here === '/estructuras/';
+// Review pages, icon first; each 🔊 says what is inside.
+const tools = [
+  {
+    href: '/fichas/', icon: '🧩', name: 'Fichas de bloques', current: onCards,
+    speak: 'Fichas de bloques: tu álbum con una ficha para cada bloque, que se abre cuando lo aprendes.',
+  },
+  {
+    href: '/estructuras/', icon: '🧱', name: 'Combina bloques', current: onStructures,
+    speak: 'Combina bloques: aquí ves cómo se juntan los bloques para hacer cosas, de lo más fácil a lo más difícil.',
+  },
+];
 ---
-<header>
+<header class:list={[{ 'no-back': !back }]}>
   {back && <a class="pill" href={back.href}>{back.label}</a>}
   <h1>{kicker && <small>{kicker}</small>}{title}</h1>
-  <p class="pill total" id="total" aria-label={starsLabel}>{stars}</p>
+  <p class="total" id="total" aria-label={starsLabel}>{stars}</p>
   <slot name="actions" />
-  <a class="pill" href="/fichas/" aria-current={onCards ? 'page' : undefined}>🧩 Fichas de bloques</a>
-  <a class="pill" href="/estructuras/" aria-current={onStructures ? 'page' : undefined}>🧱 Estructuras</a>
+  <div class="tools">
+    {tools.map((tool) => (
+      <div class="tool">
+        <a class="pill tool-link" href={tool.href} aria-current={tool.current ? 'page' : undefined}>
+          <span class="tool-ic" aria-hidden="true">{tool.icon}</span>
+          <span class="tool-name">{tool.name}</span>
+        </a>
+        <ReadAloud text={tool.speak} label={`Escuchar qué hay en ${tool.name}`} />
+      </div>
+    ))}
+  </div>
 </header>
 
 <style>
   header { display: flex; align-items: center; gap: 16px; padding: 18px 32px; flex-wrap: wrap; }
   h1 { font-size: 30px; margin: 0; }
   h1 small { display: block; font-size: 16px; font-weight: 800; color: var(--accent-dark); }
-  .total { margin-left: auto; }
+  /*
+   * Star counter: a flat yellow tile (half the Scratch events yellow, #ffdf80),
+   * no border and no hover, so it never looks like the bordered white links.
+   * Ink on it is 10.9:1; the full #ffbf00 would swallow the yellow ⭐. The
+   * padding makes up for the missing 3px border: as tall as the links.
+   */
+  .total {
+    margin: 0 0 0 auto; padding: 13px 21px; border-radius: 18px;
+    background: color-mix(in srgb, var(--events) 50%, #fff); color: var(--ink);
+    font-size: 20px; font-weight: 800;
+  }
   a[aria-current='page'] { border-color: var(--accent); }
+  .tools { display: flex; gap: 12px; flex-wrap: wrap; }
+  .tool { display: flex; align-items: center; gap: 6px; }
+  /* .tool .tool-link outranks the global .pill padding. */
+  .tool .tool-link {
+    display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding: 4px 18px 4px 10px;
+  }
+  .tool-ic { font-size: 34px; line-height: 1; }
   @media (max-width: 900px) { header { padding: 16px; } }
+  /*
+   * Phones: without a back link (the home page) the title takes the room
+   * left by the stars (flex-basis 0), so the stars stay on its row instead of
+   * dropping alone under it. Pages with a back link keep the title on its own
+   * full line, so long titles are not squeezed. The two tiles share the next
+   * row, icon above a name that may wrap.
+   */
+  @media (max-width: 600px) {
+    header { gap: 12px; }
+    .no-back h1 { flex: 1 1 0; font-size: 24px; }
+    .total { padding: 13px 14px; font-size: 18px; }
+    .tools { flex: 1 1 100%; flex-wrap: nowrap; gap: 8px; }
+    .tool { flex: 1 1 0; min-width: 0; gap: 4px; }
+    .tool .tool-link {
+      flex: 1; min-width: 0; flex-direction: column; gap: 2px; padding: 6px;
+      font-size: 16px; line-height: 1.15; text-align: center; overflow-wrap: break-word;
+    }
+    .tool-ic { font-size: 30px; }
+    .tool :global(.speak) { flex: none; min-width: 48px; min-height: 48px; font-size: 22px; }
+  }
 </style>

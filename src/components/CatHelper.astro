@@ -5,8 +5,13 @@
  * The Scratch Cat (public/scratch-cat.svg, official Scratch costume) is a
  * trademark of the Scratch Foundation; used here for private teaching.
  */
+interface Props {
+  /** Screen corner the cat sits in. Pages default to the bottom right. */
+  side?: 'left' | 'right';
+}
+const { side = 'right' } = Astro.props;
 ---
-<div class="helper" id="cat-helper" hidden>
+<div class:list={['helper', { left: side === 'left' }]} id="cat-helper" hidden>
   <div class="bubble" role="status" aria-live="polite">
     <p id="cat-helper-text"></p>
     <div class="actions">
@@ -24,6 +29,9 @@
     animation: enter .25s ease-out;
   }
   .helper[hidden] { display: none; }
+  /* Bottom-left variant: the cat sits on the left and the tail points at it. */
+  .left { right: auto; left: 24px; flex-direction: row-reverse; }
+  .left .bubble::after { right: auto; left: -16px; transform: rotate(135deg); }
   .bubble {
     position: relative; background: var(--card); border: 3px solid var(--line); border-radius: 28px;
     padding: 18px 20px; box-shadow: 0 8px 0 var(--line); margin-bottom: 70px;
@@ -50,7 +58,7 @@
     .helper, .talking .cat { animation: none; }
   }
   @media (max-width: 600px) {
-    .helper { right: 8px; left: 8px; bottom: 8px; max-width: none; }
+    .helper, .left { right: 8px; left: 8px; bottom: 8px; max-width: none; }
     .cat { width: 96px; }
     .bubble { margin-bottom: 44px; }
     p { font-size: 20px; }

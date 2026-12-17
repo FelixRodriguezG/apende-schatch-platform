@@ -39,13 +39,13 @@ const mark: Record<StructureState, [string, string]> = {
   learned: ['✓', 'aprendida'], next: ['👉', 'empieza aquí'], locked: ['🔒', 'aún no'],
 };
 ---
-<Base title="Estructuras">
+<Base title="Combina bloques">
   <SiteHeader
-    title="🧱 Estructuras"
+    title="🧱 Combina bloques"
     kicker="Cómo se juntan los bloques"
-    stars="⭐ 0"
-    starsLabel="Tienes 0 estrellas"
-    back={{ href: '/', label: '⬅ Caminos' }}
+    stars="⭐ …"
+    starsLabel="Cargando estrellas"
+    back={{ href: '/', label: '⬅ Islas' }}
   />
 
   <main class="ladder-page" data-structures={JSON.stringify(ladder)} data-paths={JSON.stringify(pathLessons)}>
@@ -173,7 +173,9 @@ const mark: Record<StructureState, [string, string]> = {
                         <a class="les" href={`/leccion/${lesson.id}/`}>
                           <span class="ic" aria-hidden="true">{lesson.icon}</span>
                           <span><b>{lesson.title}</b><small>{path.title} · lección {lesson.number}</small></span>
-                          <span class="st none" data-stars={lesson.id}>sin hacer</span>
+                          <span class="st none" data-stars={lesson.id}>
+                            <span aria-hidden="true">⭐ …</span><span class="visually-hidden">Cargando estrellas</span>
+                          </span>
                         </a>
                       </li>
                     );

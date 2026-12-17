@@ -22,9 +22,9 @@ const road = roadPath(stops);
 <Base title={path.title}>
   <SiteHeader
     title={`${path.icon} ${path.title}`}
-    stars={`⭐ 0 / ${maxStars}`}
-    starsLabel={`Tienes 0 estrellas de ${maxStars}`}
-    back={{ href: '/', label: '⬅ Caminos' }}
+    stars={lessons.length > 0 ? '⭐ …' : `⭐ 0 / ${maxStars}`}
+    starsLabel={lessons.length > 0 ? 'Cargando estrellas' : `Tienes 0 estrellas de ${maxStars}`}
+    back={{ href: '/', label: '⬅ Islas' }}
   />
 
   {lessons.length === 0 ? (
@@ -61,6 +61,88 @@ const road = roadPath(stops);
 
 <script>
   import { mapState, parseProgress, STORAGE_KEY } from '../../lib/progress.ts';
+  import { createHold } from '../../lib/hold.ts';
+
+  /**
+   * Teacher shortcut: holding a locked stop for 2 seconds (finger, mouse, or
+   * Enter / Space) opens its lesson. A tap still does nothing, nothing on screen
+   * advertises it, and stored progress is not changed. The stop shows a fill
+   * only while it is being held.
+   */
+  // Set once a hold opens a lesson, so a second hold cannot start another
+  // navigation while the next page loads. It is cleared after LEAVING_MS (a
+  // failed or aborted navigation must not disable the shortcut) and when the
+  // page comes back from the back/forward cache with its state intact.
+  const LEAVING_MS = 3000;
+  let leaving = false;
+  let leavingTimer: ReturnType<typeof setTimeout> | undefined;
+  const holds: ReturnType<typeof createHold>[] = [];
+
+  function stopLeaving() {
+    clearTimeout(leavingTimer);
+    leaving = false;
+  }
+
+  window.addEventListener('pageshow', () => {
+    stopLeaving();
+    for (const hold of holds) hold.cancel();
+    for (const stop of document.querySelectorAll('.stop.holding')) stop.classList.remove('holding');
+  });
+
+  function unlockByHolding(link: HTMLAnchorElement) {
+    let pointerId: number | null = null;
+    const hold = createHold({
+      onStart: () => link.classList.add('holding'),
+      onCancel: () => {
+        pointerId = null;
+        link.classList.remove('holding');
+      },
+      onComplete: () => {
+        pointerId = null;
+        link.classList.remove('holding');
+        if (leaving) return;
+        leaving = true;
+        leavingTimer = setTimeout(stopLeaving, LEAVING_MS);
+        window.location.assign(link.href);
+      },
+    });
+    holds.push(hold);
+    const isActivationKey = (key: string) => key === 'Enter' || key === ' ';
+
+    link.addEventListener('pointerdown', (e) => {
+      if (hold.holding) {
+        hold.cancel(); // A second finger or button: not a hold.
+        return;
+      }
+      if (!e.isPrimary || e.button !== 0) return;
+      pointerId = e.pointerId;
+      hold.start(e.clientX, e.clientY);
+    });
+    link.addEventListener('pointermove', (e) => {
+      if (e.pointerId === pointerId) hold.move(e.clientX, e.clientY);
+    });
+    for (const type of ['pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture'] as const) {
+      link.addEventListener(type, (e) => {
+        if (e.pointerId === pointerId) hold.cancel();
+      });
+    }
+    link.addEventListener('keydown', (e) => {
+      if (!isActivationKey(e.key)) return;
+      e.preventDefault(); // Space would scroll the page.
+      // Auto-repeat never starts a hold: a key still down after a hold opened a
+      // lesson must not open it again once `leaving` is cleared.
+      if (e.repeat) return;
+      hold.start();
+    });
+    link.addEventListener('keyup', (e) => {
+      if (isActivationKey(e.key)) hold.cancel();
+    });
+    link.addEventListener('blur', () => hold.cancel());
+    window.addEventListener('blur', () => hold.cancel());
+    // Long-press side effects on tablets: no context menu and no link drag.
+    link.addEventListener('contextmenu', (e) => e.preventDefault());
+    link.addEventListener('dragstart', (e) => e.preventDefault());
+  }
 
   const layout = document.querySelector<HTMLElement>('[data-lesson-ids]');
   if (layout) {
@@ -91,6 +173,7 @@ const road = roadPath(stops);
       if (stop.status === 'locked') {
         link.setAttribute('aria-disabled', 'true');
         link.addEventListener('click', (e) => e.preventDefault());
+        unlockByHolding(link);
       }
     }
 
